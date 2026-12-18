@@ -1,0 +1,20 @@
+{
+  "app": {
+    "bundleName": "com.fxerkan.dhikrer",
+    "vendor": "fxerkan",
+    "version": { "code": 200015, "name": "1.3.2" }
+  },
+  "deviceConfig": {},
+  "module": {
+    "package": "com.fxerkan.dhikrer",
+    "name": ".MyApplication",
+    "deviceType": ["liteWearable"],
+    "distro": { "deliveryWithInstall": true, "moduleName": "entry", "moduleType": "entry" },
+    "abilities": [
+      { "name": "default", "icon": "$media:icon", "label": "Zikirci", "type": "page", "visible": true }
+    ],
+    "js": [
+      { "name": "default", "pages": ["pages/index/index", "pages/list/list", "pages/stats/stats", "pages/settings/settings"] }
+    ]
+  }
+}

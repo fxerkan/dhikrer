@@ -1,0 +1,8 @@
+<!-- Counter: the whole round screen is the tap area. Swipe left for the list. -->
+<div class="page" onswipe="swipe" onclick="tap" onlongpress="undo">
+    <progress class="ring" type="arc" percent="{{percent}}"></progress>
+    <text class="name">{{name}}</text>
+    <text class="count" style="color: {{accent}};">{{count}}</text>
+    <text class="target">{{targetText}}</text>
+    <text class="pending" show="{{pending}}">• {{t.synced}}</text>
+</div>

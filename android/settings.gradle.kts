@@ -10,6 +10,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Huawei Wear Engine, only for Huawei watch builds (huawei/watch/README.md).
+        if (file("huawei.properties").exists() || providers.gradleProperty("huaweiWatch").isPresent) {
+            maven("https://developer.huawei.com/repo/")
+        }
     }
 }
 rootProject.name = "Zikirci"

@@ -1,0 +1,6 @@
+<div class="page" onswipe="swipe">
+    <text class="title">{{t.settings}}</text>
+    <div class="row"><text class="k">{{t.tapHaptic}}</text><switch class="sw" checked="{{s.tapHaptic}}" onchange="toggle('tapHaptic')"></switch></div>
+    <div class="row"><text class="k">{{t.milestoneHaptic}}</text><switch class="sw" checked="{{s.milestoneHaptic}}" onchange="toggle('milestoneHaptic')"></switch></div>
+    <div class="row"><text class="k">{{t.swipeNav}}</text><switch class="sw" checked="{{s.swipeNav}}" onchange="toggle('swipeNav')"></switch></div>
+</div>

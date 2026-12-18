@@ -107,12 +107,14 @@ by `gen_app.mjs`) and native glue: `WearSync.kt` (`window.ZikirWear`, Data Layer
 the phone applies it once, so counts never double. The watch core rules exist twice
 (`android/wear/.../core/*.kt`, `ios/App/DhikrerWatch/Core.swift`): change both together.
 Wear OS must share the phone's applicationId and signing key. The Apple Watch Xcode target
-is added once on the Mac (steps in `docs/watch.md`). Tests: `npm run test:watch`,
-`./gradlew :wear:test`.
+is added once on the Mac (steps in `docs/watch.md`). Huawei Watch GT: `huawei/watch/`
+(lite-wearable JS, third copy of the core rules in `common/core.js`) plus
+`android/app/src/huawei/java/HuaweiLink.kt`, built only when `android/huawei.properties`
+exists. Tests: `npm run test:watch`, `./gradlew :wear:test`.
 
 ## Roadmap (planned, not yet built)
 
-Huawei Watch GT app · Bluetooth headset integration ·
+Bluetooth headset integration ·
 statistics home-screen widget · dhikr sharing. Full list lives in `README.md`.
 
 Note: Full Arabic (RTL) UI is done — Arabic strings live in `tools/langs.js` `ar`,

@@ -1,0 +1,6 @@
+# Copy to huawei.properties (gitignored) to build the phone app with the
+# Huawei watch link. Steps: huawei/watch/README.md
+# Package name of the watch app (config.json "bundleName").
+watchPackage=com.fxerkan.dhikrer
+# Signing-certificate fingerprint of the watch app, from DevEco Studio / AppGallery Connect.
+watchFingerprint=
