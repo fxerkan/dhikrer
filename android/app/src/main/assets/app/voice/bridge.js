@@ -1,0 +1,146 @@
+/* Zikirci voice — native adapter (ZKV.native) and strings (ZKV.i18n).
+ *
+ * One interface for three hosts:
+ *  - Android: window.ZikirVoice (@JavascriptInterface in VoiceBridge.kt); native
+ *    calls back with window.ZKV.native._evt({kind:'stt'|'tts'|'perm', ...}).
+ *  - iOS: Capacitor plugin "ZikirVoice" (ZikirVoicePlugin.swift); events arrive
+ *    as plugin listeners with the same payloads.
+ *  - Browser (desktop preview): Web Speech API where it exists.
+ * STT events: {type:'partial'|'final'|'error'|'end', text}. */
+(function (root) {
+  'use strict';
+  const ZKV = root.ZKV || (root.ZKV = {});
+  const N = { onStt: null, _tts: {}, _perm: null, host: 'web' };
+  let seq = 0;
+
+  N._evt = function (e) {
+    if (typeof e === 'string') { try { e = JSON.parse(e); } catch (x) { return; } }
+    if (!e) return;
+    if (e.kind === 'stt') { N.onStt && N.onStt(e); }
+    else if (e.kind === 'tts') { const cb = N._tts[e.id]; if (cb && (e.type === 'done' || e.type === 'error')) { delete N._tts[e.id]; cb(); } }
+    else if (e.kind === 'perm') { const cb = N._perm; N._perm = null; cb && cb(!!e.granted); }
+  };
+
+  const A = root.ZikirVoice;                                   // Android
+  // iOS: the plugin is registered from MainViewController, so ask Capacitor for it by name
+  const capP = () => {
+    const C = root.Capacitor;
+    if (!C || !(C.getPlatform && C.getPlatform() === 'ios')) return null;
+    if (C.Plugins && C.Plugins.ZikirVoice) return C.Plugins.ZikirVoice;
+    return C.registerPlugin ? C.registerPlugin('ZikirVoice') : null;
+  };
+
+  if (A) {
+    N.host = 'android';
+    N.sttAvailable = () => { try { return !!A.sttAvailable(); } catch (e) { return false; } };
+    N.sttStart = o => { A.sttStart(JSON.stringify(o || {})); return Promise.resolve(); };
+    N.sttStop = () => { try { A.sttStop(); } catch (e) {} };
+    N.speak = o => new Promise(res => { const id = 't' + (++seq); N._tts[id] = res; A.speak(JSON.stringify(Object.assign({}, o, { id }))); setTimeout(() => N._evt({ kind: 'tts', type: 'done', id }), 15000); });
+    N.stopSpeak = () => { try { A.stopSpeak(); } catch (e) {} Object.keys(N._tts).forEach(k => N._evt({ kind: 'tts', type: 'done', id: k })); };
+    N.micPermission = () => new Promise(res => { if (A.hasMic()) return res(true); N._perm = res; A.requestMic(); });
+    N.keepAwake = on => { try { A.keepAwake(!!on); } catch (e) {} };
+    N.closeApp = () => { try { A.closeApp(); } catch (e) {} };
+  } else if (capP()) {
+    N.host = 'ios';
+    const P = capP();
+    P.addListener('stt', e => N._evt(Object.assign({ kind: 'stt' }, e)));
+    P.addListener('tts', e => N._evt(Object.assign({ kind: 'tts' }, e)));
+    N.sttAvailable = () => true;
+    N.sttStart = o => P.sttStart(o || {});
+    N.sttStop = () => { P.sttStop().catch(() => {}); };
+    N.speak = o => new Promise(res => { const id = 't' + (++seq); N._tts[id] = res; P.speak(Object.assign({}, o, { id })).catch(() => N._evt({ kind: 'tts', type: 'done', id })); setTimeout(() => N._evt({ kind: 'tts', type: 'done', id }), 15000); });
+    N.stopSpeak = () => { P.stopSpeak().catch(() => {}); Object.keys(N._tts).forEach(k => N._evt({ kind: 'tts', type: 'done', id: k })); };
+    N.micPermission = () => P.requestPermissions().then(r => r.microphone === 'granted' && r.speech !== 'denied', () => false);
+    N.keepAwake = on => { P.keepAwake({ on: !!on }).catch(() => {}); };
+    N.closeApp = () => {}; // iOS does not allow an app to close itself
+  } else {
+    const SR = root.SpeechRecognition || root.webkitSpeechRecognition;
+    let rec = null;
+    N.sttAvailable = () => !!SR;
+    if (SR) {
+      N.sttStart = o => {
+        try { rec && rec.abort(); } catch (e) {}
+        rec = new SR(); rec.lang = o.lang || 'tr-TR'; rec.interimResults = true; rec.continuous = !!o.continuous;
+        let finalText = '';
+        rec.onresult = ev => {
+          let interim = '';
+          for (let i = ev.resultIndex; i < ev.results.length; i++) { const r = ev.results[i]; if (r.isFinal) finalText += r[0].transcript + ' '; else interim += r[0].transcript; }
+          N._evt({ kind: 'stt', type: 'partial', text: (finalText + interim).trim() });
+        };
+        rec.onerror = ev => N._evt({ kind: 'stt', type: 'error', text: finalText.trim(), error: ev.error });
+        rec.onend = () => N._evt({ kind: 'stt', type: 'final', text: finalText.trim() });
+        rec.start();
+        return Promise.resolve();
+      };
+      N.sttStop = () => { try { rec && rec.stop(); } catch (e) {} };
+    }
+    N.closeApp = () => { try { root.close(); } catch (e) {} };
+  }
+  ZKV.native = N;
+
+  // ------------------------------------------------------------ strings
+  const S = {
+    tr: {
+      title: 'Sesli Kontrol', close: 'Kapat', on: 'Açık', off: 'Kapalı',
+      secCount: 'Sesle Sayma', secNarrate: 'Seslendirme', secCmd: 'Sesli Komutlar', secSnd: 'El Sesleri',
+      countHelp: 'Zikri sesli söyledikçe sayaç kendiliğinden artar.',
+      start: 'Başlat', stop: 'Durdur', listening: 'Dinliyorum…',
+      method: 'Tanıma yöntemi', mSamples: 'Ses kayıtlarım', mAuto: 'Zikir adından (konuşma tanıma)',
+      mSamplesHelp: 'Her zikir için sesinizi 3 kez kaydedin. İnternet gerekmez, Arapça okuyuşta en doğru yöntem budur.',
+      mAutoHelp: 'Telefonun konuşma tanıması zikrin adını duyduğunda sayar. Kayıt gerekmez; dilerseniz bir kez adını okuyarak sesinizi tanıtın.',
+      samplesOf: 'kayıt', record: 'Kaydet', recording: 'Kayıt…', clear: 'Sil', sayIt: 'Zikri bir kez söyleyin',
+      learn: 'Sesimi tanıt', learnAll: 'Tüm zikirleri bir kez oku', learned: 'Öğrenildi', sayName: 'Şimdi söyleyin:',
+      sensitivity: 'Hassasiyet', keepAwake: 'Dinlerken ekran açık kalsın',
+      narrHelp: 'Uygulama zikri sizin yerinize okur ve isterseniz sayar.',
+      source: 'Ses', sTts: 'Zikir metnini oku', sRec: 'Kaydettiğim sesi çal', voiceLang: 'Okuma dili', vlApp: 'Uygulama dili', vlAr: 'Arapça',
+      rate: 'Hız', gap: 'Aralık', countUp: 'Her okumada sayacı artır',
+      stops: 'Durak noktalarında', stVoice: 'Sesli söyle', stVib: 'Sadece titret', stNone: 'Hiçbir şey',
+      atTarget: 'Hedefe ulaşınca', stopAtTarget: 'Hedefte dur',
+      cmdHelp: 'Mikrofona dokunun ve söyleyin. Sesle sayma açıkken "Zikirci" diye başlayın.',
+      speakNow: 'Komutu söyleyin', examples: 'Örnekler',
+      ex: ['Yeni zikir başlat, 100\'e kadar olsun', 'En son devam ettiğim zikri başlat', 'Sayacı sıfırla', 'Görünümü değiştir', 'Kehribar temasına geç', 'Sübhanallah 33 olsun', 'İstatistiklere git', 'Seslendirmeyi başlat', 'Kaç oldu'],
+      sndHelp: 'Şıklatma, alkış ve tıklatma seslerine komut atayın. Kendi sesinizden örnek kaydederseniz daha doğru tanır.',
+      snd_snap: 'Şıklatma', snd_clap: 'Alkış', snd_knock: 'Tıklatma', times: 'kez', teach: 'Örnek kaydet', teachHint: 'Sesi 1 kez çıkarın',
+      act_none: 'Hiçbiri', act_increment: 'Sayacı artır', act_decrement: 'Sayacı azalt', 'act_tab+1': 'Sonraki sayfa', 'act_tab-1': 'Önceki sayfa',
+      'act_theme+1': 'Sonraki tema', 'act_design+1': 'Görünümü değiştir', act_reset: 'Sıfırla', act_listenCommand: 'Sesli komut dinle',
+      act_toggleVoiceCount: 'Sesle saymayı aç/kapat', act_toggleNarrate: 'Seslendirmeyi aç/kapat', act_closeApp: 'Uygulamayı kapat', act_speakStatus: 'Durumu söyle', act_resumeLast: 'Son zikre dön',
+      heardSound: 'Duyuldu', notUnderstood: 'Anlayamadım', noStt: 'Bu cihazda konuşma tanıma yok', micDenied: 'Mikrofon izni verilmedi',
+      needSamples: 'Önce bu zikir için en az 2 ses kaydı yapın', tooShort: 'Kayıt çok kısa, tekrar deneyin',
+      newName: 'Yeni Zikir', target: 'hedef', free: 'serbest', remaining: 'kalan', resetDone: 'sıfırlandı', targetDone: 'Hedefe ulaştınız',
+      iosClose: 'iOS uygulamanın kendini kapatmasına izin vermez'
+    },
+    en: {
+      title: 'Voice Control', close: 'Close', on: 'On', off: 'Off',
+      secCount: 'Count by Voice', secNarrate: 'Recite Aloud', secCmd: 'Voice Commands', secSnd: 'Hand Sounds',
+      countHelp: 'The counter goes up each time you say the dhikr aloud.',
+      start: 'Start', stop: 'Stop', listening: 'Listening…',
+      method: 'Recognition', mSamples: 'My recordings', mAuto: 'By dhikr name (speech recognition)',
+      mSamplesHelp: 'Record yourself 3 times for each dhikr. Works offline and is the most accurate for Arabic recitation.',
+      mAutoHelp: 'Counts when the phone\'s speech recognition hears the dhikr name. No recording needed; you can read each name once so it learns your voice.',
+      samplesOf: 'recordings', record: 'Record', recording: 'Recording…', clear: 'Delete', sayIt: 'Say the dhikr once',
+      learn: 'Learn my voice', learnAll: 'Read every dhikr once', learned: 'Learned', sayName: 'Say now:',
+      sensitivity: 'Sensitivity', keepAwake: 'Keep screen on while listening',
+      narrHelp: 'The app recites the dhikr for you and can count it.',
+      source: 'Voice', sTts: 'Read the dhikr text', sRec: 'Play my recording', voiceLang: 'Reading language', vlApp: 'App language', vlAr: 'Arabic',
+      rate: 'Speed', gap: 'Pause', countUp: 'Count each recitation',
+      stops: 'At milestones', stVoice: 'Say it aloud', stVib: 'Vibrate only', stNone: 'Nothing',
+      atTarget: 'At the target', stopAtTarget: 'Stop at target',
+      cmdHelp: 'Tap the mic and speak. While counting by voice, start with "Dhikrer".',
+      speakNow: 'Say a command', examples: 'Examples',
+      ex: ['Start a new dhikr up to 100', 'Resume my last dhikr', 'Reset the counter', 'Change the view', 'Switch to amber theme', 'Subhanallah 33 times', 'Go to statistics', 'Start reciting', 'What\'s the count'],
+      sndHelp: 'Assign commands to snaps, claps and knocks. Recording your own example makes it more accurate.',
+      snd_snap: 'Snap', snd_clap: 'Clap', snd_knock: 'Knock', times: 'times', teach: 'Record example', teachHint: 'Make the sound once',
+      act_none: 'None', act_increment: 'Count +1', act_decrement: 'Count −1', 'act_tab+1': 'Next page', 'act_tab-1': 'Previous page',
+      'act_theme+1': 'Next theme', 'act_design+1': 'Change view', act_reset: 'Reset', act_listenCommand: 'Listen for a command',
+      act_toggleVoiceCount: 'Toggle voice counting', act_toggleNarrate: 'Toggle reciting', act_closeApp: 'Close the app', act_speakStatus: 'Say the count', act_resumeLast: 'Back to last dhikr',
+      heardSound: 'Heard', notUnderstood: 'Didn\'t catch that', noStt: 'Speech recognition isn\'t available on this device', micDenied: 'Microphone permission was not given',
+      needSamples: 'Record this dhikr at least twice first', tooShort: 'Too short, try again',
+      newName: 'New Dhikr', target: 'target', free: 'free', remaining: 'left', resetDone: 'reset', targetDone: 'Target reached',
+      iosClose: 'iOS doesn\'t let an app close itself'
+    }
+  };
+  ZKV.i18n = function (k, lang, fb) {
+    const L = S[lang] || S[lang === 'tr' ? 'tr' : 'en'] || S.en;
+    return L[k] != null ? L[k] : (S.en[k] != null ? S.en[k] : (fb != null ? fb : k));
+  };
+})(window);
