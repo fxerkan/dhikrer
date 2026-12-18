@@ -40,7 +40,8 @@ Rules:
   screen recording made on a *physical* iPhone. An empty/thin Notes field is why our
   first submission was rejected ("Information Needed"). Keep that file in sync each
   release. Only request permissions the app actually uses (Dhikrer = notifications
-  only, on reminder-enable); never add unused `NS*UsageDescription` keys to
+  on reminder-enable, plus microphone + speech recognition when the user turns on a
+  voice feature, see `docs/voice.md`); never add unused `NS*UsageDescription` keys to
   `ios/App/App/Info.plist` — an unused purpose string is a 5.1.1 rejection.
 - The settings footer version (`t.dev`) is **auto-stamped** by `tools/gen_app.mjs` from
   `versionName` on every regen — don't hand-edit `v…` in `langs.js`/`webapp` `t.dev`;
@@ -86,10 +87,18 @@ android (default) or ios; each writes under `store/<platform>/<lang>/`:
 `tools/hero.py` / `tools/hero_caption.py` are the older TR-only / nano-banana-band flow,
 superseded by `hero_set.py`. Legacy Play screenshots sit in `store/android/_legacy-screenshots/`.
 
+## Voice control
+
+`android/app/src/main/assets/app/voice/*.js` (committed, NOT generated) adds counting by
+voice, recitation, spoken commands and clap/snap triggers on top of the generated UI.
+`gen_app.mjs` hooks them in (`window.__zkApp=this` in `componentDidMount` + `<script>`
+tags), so a regen keeps them. Native parts: `VoiceBridge.kt` (Android, `window.ZikirVoice`)
+and `ios/App/App/ZikirVoicePlugin.swift` (registered in `MainViewController`). Tests:
+`npm run test:voice`. Details and limits: `docs/voice.md`.
+
 ## Roadmap (planned, not yet built)
 
-Voice-recognition dhikr tracking (auto-count via on-device speech recognition) ·
-Bluetooth headset integration · dhikr audio narration (spoken playback) ·
+Watch apps (Apple Watch, Wear OS, Huawei GT) · Bluetooth headset integration ·
 statistics home-screen widget · dhikr sharing. Full list lives in `README.md`.
 
 Note: Full Arabic (RTL) UI is done — Arabic strings live in `tools/langs.js` `ar`,

@@ -1150,7 +1150,7 @@ class Component extends DCLogic {
     if(tg>=1000&&tg%1000===0)return`${t.hedef}: ${tg/1000} ${t.bin}`;
     return`${t.hedef}: ${this.fmt(tg)}`;
   }
-  componentDidMount(){this._onWin=()=>this.setState({winW:window.innerWidth});window.addEventListener('resize',this._onWin);this._onWin()}
+  componentDidMount(){window.__zkApp=this;this._onWin=()=>this.setState({winW:window.innerWidth});window.addEventListener('resize',this._onWin);this._onWin()}
   componentWillUnmount(){clearTimeout(this._flashTimer);if(this._ro)this._ro.disconnect();if(this._onWin)window.removeEventListener('resize',this._onWin)}
   renderVals(){
     const s=this.state,t=L[s.lang]||L.tr,meta=THEME_META[s.theme],dark=meta.dark,z=this.active();
@@ -1543,5 +1543,11 @@ class Component extends DCLogic {
   document.addEventListener('DOMContentLoaded', function(){ setTimeout(push, 800); });
 })();
 </script>
+<script src="voice/text.js"></script>
+<script src="voice/commands.js"></script>
+<script src="voice/dsp.js"></script>
+<script src="voice/bridge.js"></script>
+<script src="voice/engine.js"></script>
+<script src="voice/ui.js"></script>
 </body>
 </html>

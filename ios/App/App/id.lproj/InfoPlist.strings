@@ -1,1 +1,3 @@
 "CFBundleDisplayName" = "Dhikrer";
+"NSMicrophoneUsageDescription" = "Aplikasi mendengarkan mikrofon saat Anda menghitung dengan suara, memberi perintah suara, atau memakai pintasan tepuk dan jentik, hanya jika Anda mengaktifkannya.";
+"NSSpeechRecognitionUsageDescription" = "Aplikasi mengenali zikir yang Anda ucapkan dan perintah suara Anda untuk menghitung dan bertindak.";

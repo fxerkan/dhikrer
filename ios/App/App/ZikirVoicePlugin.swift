@@ -1,0 +1,228 @@
+import Foundation
+import UIKit
+import Capacitor
+import Speech
+import AVFoundation
+
+/// Voice features for the web UI (assets/app/voice), registered as "ZikirVoice".
+///
+/// - Speech recognition with SFSpeechRecognizer. On-device recognition is
+///   required when the device supports it for the language, so speech stays on
+///   the phone. A session ends after a pause; the web side restarts it.
+/// - Text-to-speech with AVSpeechSynthesizer.
+/// - Keep-awake while counting/reciting.
+///
+/// Events go to JS as plugin listeners: "stt" {type, text} and "tts" {type, id}.
+@objc(ZikirVoicePlugin)
+public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDelegate {
+    public let identifier = "ZikirVoicePlugin"
+    public let jsName = "ZikirVoice"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "sttStart", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "sttStop", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "speak", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stopSpeak", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "keepAwake", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "checkPermissions", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestPermissions", returnType: CAPPluginReturnPromise)
+    ]
+
+    private let synth = AVSpeechSynthesizer()
+    private var utteranceIds: [ObjectIdentifier: String] = [:]
+
+    private var audioEngine: AVAudioEngine?
+    private var request: SFSpeechAudioBufferRecognitionRequest?
+    private var task: SFSpeechRecognitionTask?
+    private var lastText = ""
+    private var silenceTimer: Timer?
+    private var silenceSeconds: TimeInterval = 2.0
+    private var ended = true
+
+    override public func load() {
+        synth.delegate = self
+        NotificationCenter.default.addObserver(self, selector: #selector(didEnterBackground),
+                                               name: UIApplication.didEnterBackgroundNotification, object: nil)
+    }
+
+    @objc private func didEnterBackground() {
+        DispatchQueue.main.async {
+            self.bridge?.webView?.evaluateJavaScript("window.ZKV&&ZKV.engine&&ZKV.engine.stopAll()", completionHandler: nil)
+            self.finishRecognition(type: "end")
+            self.synth.stopSpeaking(at: .immediate)
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+    }
+
+    // MARK: permissions
+
+    private func micState() -> String {
+        switch AVAudioSession.sharedInstance().recordPermission {
+        case .granted: return "granted"
+        case .denied: return "denied"
+        default: return "prompt"
+        }
+    }
+
+    private func speechState() -> String {
+        switch SFSpeechRecognizer.authorizationStatus() {
+        case .authorized: return "granted"
+        case .denied, .restricted: return "denied"
+        default: return "prompt"
+        }
+    }
+
+    @objc override public func checkPermissions(_ call: CAPPluginCall) {
+        call.resolve(["microphone": micState(), "speech": speechState()])
+    }
+
+    @objc override public func requestPermissions(_ call: CAPPluginCall) {
+        AVAudioSession.sharedInstance().requestRecordPermission { _ in
+            SFSpeechRecognizer.requestAuthorization { _ in
+                DispatchQueue.main.async {
+                    call.resolve(["microphone": self.micState(), "speech": self.speechState()])
+                }
+            }
+        }
+    }
+
+    // MARK: speech recognition
+
+    @objc func sttStart(_ call: CAPPluginCall) {
+        let lang = call.getString("lang") ?? "tr-TR"
+        let continuous = call.getBool("continuous") ?? false
+        DispatchQueue.main.async {
+            self.finishRecognition(type: nil)
+            guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: lang)), recognizer.isAvailable else {
+                self.emitStt("error", "")
+                call.resolve()
+                return
+            }
+            do {
+                let session = AVAudioSession.sharedInstance()
+                try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth, .mixWithOthers])
+                try session.setActive(true, options: .notifyOthersOnDeactivation)
+
+                let req = SFSpeechAudioBufferRecognitionRequest()
+                req.shouldReportPartialResults = true
+                if recognizer.supportsOnDeviceRecognition { req.requiresOnDeviceRecognition = true }
+                if #available(iOS 16, *) { req.addsPunctuation = false }
+
+                let engine = AVAudioEngine()
+                let input = engine.inputNode
+                let format = input.outputFormat(forBus: 0)
+                input.installTap(onBus: 0, bufferSize: 1024, format: format) { buf, _ in req.append(buf) }
+                engine.prepare()
+                try engine.start()
+
+                self.audioEngine = engine
+                self.request = req
+                self.lastText = ""
+                self.ended = false
+                self.silenceSeconds = continuous ? 4.0 : 2.0
+                self.task = recognizer.recognitionTask(with: req) { [weak self] result, error in
+                    guard let self = self else { return }
+                    DispatchQueue.main.async {
+                        if let r = result {
+                            self.lastText = r.bestTranscription.formattedString
+                            if r.isFinal { self.finishRecognition(type: "final"); return }
+                            self.emitStt("partial", self.lastText)
+                            self.armSilenceTimer()
+                        }
+                        if error != nil && !self.ended { self.finishRecognition(type: self.lastText.isEmpty ? "end" : "final") }
+                    }
+                }
+                self.armSilenceTimer(initial: true)
+                call.resolve()
+            } catch {
+                self.finishRecognition(type: nil)
+                self.emitStt("error", "")
+                call.resolve()
+            }
+        }
+    }
+
+    @objc func sttStop(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            self.finishRecognition(type: self.lastText.isEmpty ? "end" : "final")
+            call.resolve()
+        }
+    }
+
+    private func armSilenceTimer(initial: Bool = false) {
+        silenceTimer?.invalidate()
+        // a session that hears nothing at all ends after 8 s
+        let wait = initial ? 8.0 : silenceSeconds
+        silenceTimer = Timer.scheduledTimer(withTimeInterval: wait, repeats: false) { [weak self] _ in
+            guard let self = self else { return }
+            self.finishRecognition(type: self.lastText.isEmpty ? "end" : "final")
+        }
+    }
+
+    /// Stops the current session; `type` is the event to send (nil = silent).
+    private func finishRecognition(type: String?) {
+        silenceTimer?.invalidate(); silenceTimer = nil
+        if let engine = audioEngine {
+            engine.stop()
+            engine.inputNode.removeTap(onBus: 0)
+        }
+        request?.endAudio()
+        task?.cancel()
+        audioEngine = nil; request = nil; task = nil
+        if !ended, let t = type { emitStt(t, lastText) }
+        ended = true
+    }
+
+    private func emitStt(_ type: String, _ text: String) {
+        notifyListeners("stt", data: ["type": type, "text": text])
+    }
+
+    // MARK: speech
+
+    @objc func speak(_ call: CAPPluginCall) {
+        let text = call.getString("text") ?? ""
+        let lang = call.getString("lang") ?? "tr-TR"
+        let rate = Float(call.getDouble("rate") ?? 1.0)
+        let pitch = Float(call.getDouble("pitch") ?? 1.0)
+        let id = call.getString("id") ?? "u"
+        DispatchQueue.main.async {
+            if self.audioEngine == nil {
+                try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.mixWithOthers])
+                try? AVAudioSession.sharedInstance().setActive(true)
+            }
+            let u = AVSpeechUtterance(string: text)
+            u.voice = AVSpeechSynthesisVoice(language: lang) ?? AVSpeechSynthesisVoice(language: Locale.current.identifier)
+            let base = AVSpeechUtteranceDefaultSpeechRate
+            u.rate = min(AVSpeechUtteranceMaximumSpeechRate, max(AVSpeechUtteranceMinimumSpeechRate, base * rate))
+            u.pitchMultiplier = min(2, max(0.5, pitch))
+            self.utteranceIds[ObjectIdentifier(u)] = id
+            self.synth.speak(u)
+            call.resolve()
+        }
+    }
+
+    @objc func stopSpeak(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            self.synth.stopSpeaking(at: .immediate)
+            call.resolve()
+        }
+    }
+
+    public func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { ttsDone(u) }
+    public func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) { ttsDone(u) }
+
+    private func ttsDone(_ u: AVSpeechUtterance) {
+        let key = ObjectIdentifier(u)
+        guard let id = utteranceIds.removeValue(forKey: key) else { return }
+        notifyListeners("tts", data: ["type": "done", "id": id])
+    }
+
+    // MARK: misc
+
+    @objc func keepAwake(_ call: CAPPluginCall) {
+        let on = call.getBool("on") ?? false
+        DispatchQueue.main.async {
+            UIApplication.shared.isIdleTimerDisabled = on
+            call.resolve()
+        }
+    }
+}

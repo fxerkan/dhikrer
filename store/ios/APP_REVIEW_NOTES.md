@@ -36,8 +36,14 @@ haptic milestone → switch dhikr via dhkirs page → reset again counter → se
 The app has NO account registration, login, or account-deletion flow; NO paid content, purchases, or subscriptions;
 NO user-generated content, sharing, or social features. 
 
-The only permission prompt is the standard iOS notification prompt, and it appears ONLY if the user
-enables a daily reminder in Settings — it is shown in the recording.
+Permission prompts appear only when the user turns on the feature that needs them:
+- Notifications: only if the user enables a daily reminder in Settings.
+- Microphone and Speech Recognition: only when the user starts an optional voice feature
+  (the waveform/microphone buttons on the counter screen): counting by voice, a spoken command
+  ("start a new dhikr up to 100", "switch to amber theme"), or clap/snap shortcuts.
+  Speech is recognized on-device when the device supports it; recordings the user makes to
+  teach the app their voice stay on the device. Nothing is uploaded by Dhikrer.
+Both are shown in the recording.
 
 2) DEVICES & OS TESTED
 - iPhone 14, iOS 18.6.2 (physical device)

@@ -115,6 +115,14 @@ const restore = `<script>
 }catch(e){} })();
 </script>`;
 
+// voice control (assets/app/voice/*): the scripts reach the running component
+// through window.__zkApp, so every spoken or narrated action goes through the
+// app's own methods (tap, set, updActive) exactly like a finger tap.
+if (!scriptBlock.includes('componentDidMount(){')) throw new Error('could not locate componentDidMount for voice hook');
+scriptBlock = scriptBlock.replace('componentDidMount(){', 'componentDidMount(){window.__zkApp=this;');
+const voice = ['text', 'commands', 'dsp', 'bridge', 'engine', 'ui']
+  .map(n => `<script src="voice/${n}.js"></script>`).join('\n');
+
 // native bridge: mirror counter state to native, and let native drive taps
 const bridge = `<script>
 (function(){
@@ -183,6 +191,7 @@ ${appTpl}
 ${restore}
 ${scriptBlock}
 ${bridge}
+${voice}
 </body>
 </html>
 `;

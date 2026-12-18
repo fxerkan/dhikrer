@@ -12,6 +12,8 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.view.KeyEvent
 import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -31,6 +33,7 @@ import java.lang.ref.WeakReference
 class MainActivity : AppCompatActivity() {
 
     private lateinit var web: WebView
+    private lateinit var voice: VoiceBridge
     private var loaded = false
     private var resumed = false           // between onResume/onPause
     private var leftForegroundAt = 0L     // elapsedRealtime() of last onPause
@@ -124,6 +127,15 @@ class MainActivity : AppCompatActivity() {
             }
         }
         web.addJavascriptInterface(Bridge(), "ZikirNative")
+        // Voice control: speech recognition, text-to-speech and the microphone for
+        // in-page sample matching / clap detection (see VoiceBridge, assets/app/voice).
+        voice = VoiceBridge(this, web)
+        web.addJavascriptInterface(voice, "ZikirVoice")
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                runOnUiThread { voice.onWebPermission(request) }
+            }
+        }
         setContentView(web)
 
         ViewCompat.setOnApplyWindowInsetsListener(web) { _, wi ->
@@ -181,13 +193,22 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         resumed = false
+        if (::voice.isInitialized) voice.pause()
         leftForegroundAt = android.os.SystemClock.elapsedRealtime()
         super.onPause()
     }
 
     override fun onDestroy() {
         try { unregisterReceiver(screenOff) } catch (e: Exception) {}
+        if (::voice.isInitialized) voice.release()
         super.onDestroy()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == VoiceBridge.REQ_MIC && ::voice.isInitialized) {
+            voice.onPermissionResult(grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED)
+        }
     }
 
     // Volume keys while app is focused (screen on) -> count.

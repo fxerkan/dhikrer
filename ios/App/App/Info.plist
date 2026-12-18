@@ -68,5 +68,9 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Dhikrer listens while you count by voice, give a voice command or use clap and snap shortcuts, only when you turn these on.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Dhikrer recognizes the dhikr you say and your voice commands so it can count and act for you.</string>
 </dict>
 </plist>
