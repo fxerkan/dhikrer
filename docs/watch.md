@@ -1,7 +1,7 @@
 # Watch apps
 
-Zikirci counts on the wrist: **Wear OS** (Pixel Watch, Galaxy Watch, …) and **Apple Watch**
-now, **Huawei Watch GT** next (see the end of this file). Every watch counts with no phone
+Zikirci counts on the wrist: **Wear OS** (Pixel Watch, Galaxy Watch, …), **Apple Watch** and
+**Huawei Watch GT** (see the end of this file). Every watch counts with no phone
 nearby and syncs both ways when the phone is back.
 
 ## What the watch does
@@ -123,9 +123,19 @@ framework; nothing to install.
 
 ## Huawei Watch GT 6
 
-The GT series runs Huawei's lite-wearable system (not Wear OS): apps are JS/HML/CSS built
-with DevEco Studio and talk to an Android phone app through **Wear Engine** (Huawei
-Health app on the phone). That app comes in a separate change: tap counting, swipe pages,
-offline storage and the same op/ack sync. A Huawei developer account with the Wear Engine
-permission (approved by Huawei) is needed to run it on the real watch. Voice counting and
-commands stay on the phone for GT: no documented microphone / speech API on that platform.
+The GT series runs Huawei's lite-wearable system (not Wear OS). The watch app is
+JS/HML/CSS in `huawei/watch/` (DevEco Studio) and talks to the Android phone app through
+**Wear Engine** (Huawei Health app on the phone):
+
+* Watch: `common/core.js` is a third copy of the watch rules (op queue, tap coalescing,
+  clamping, milestones); keep it in step with `Engine.kt` and `Core.swift`. `store.js` keeps
+  the snapshot and unsent ops in `@system.storage`, so counting works offline.
+  Pages: counter (tap = +1, long press = undo, swipe up/down = next/previous zikir, swipe
+  left = list), list (pick, target presets, reset with a second tap), stats, settings.
+* Phone: `android/app/src/huawei/java/.../HuaweiLink.kt` passes messages to `WearSync`, so
+  a Huawei watch uses the same protocol as Wear OS. It is compiled only when
+  `android/huawei.properties` exists, so Play builds don't change.
+* Not on GT: voice counting and spoken commands (no microphone or speech API for
+  third-party lite-wearable apps), creating new zikirs on the watch (no keyboard).
+* Steps to build, sign and run: `huawei/watch/README.md`. A Huawei developer account and
+  the Wear Engine permission (approved by Huawei) are needed for the real watch.

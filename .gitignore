@@ -49,3 +49,7 @@ ios/App/App/public/
 ios/App/App/capacitor.config.json
 ios/App/App/config.xml
 .DS_Store
+
+# Huawei watch build config (huawei/watch/README.md)
+android/huawei.properties
+huawei/watch/entry/src/main/js/default/wearengine.js

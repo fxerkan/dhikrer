@@ -138,6 +138,11 @@ class MainActivity : AppCompatActivity() {
         web.addJavascriptInterface(voice, "ZikirVoice")
         // Watch sync (Wear OS): snapshot out, watch counts in (see WearSync).
         web.addJavascriptInterface(WearBridge(applicationContext), "ZikirWear")
+        // Huawei watches: only in builds made with huawei.properties (see huawei/watch/README.md).
+        try {
+            Class.forName("com.fxerkan.zikirci.HuaweiLink").getMethod("start", android.content.Context::class.java)
+                .invoke(null, applicationContext)
+        } catch (e: Exception) { /* not a Huawei build */ }
         web.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) {
                 runOnUiThread { voice.onWebPermission(request) }

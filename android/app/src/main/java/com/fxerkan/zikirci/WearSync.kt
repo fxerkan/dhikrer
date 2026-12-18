@@ -36,6 +36,9 @@ object WearSync {
 
     private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    /** Extra watch transport (Huawei Wear Engine, src/huawei); gets every state push. */
+    @Volatile var extra: ((Context, String) -> Unit)? = null
+
     /** Send the snapshot (built by sync.js) to every connected watch. */
     fun pushState(c: Context, json: String) {
         prefs(c).edit().putString(K_STATE, json).apply()
@@ -44,6 +47,7 @@ object WearSync {
             req.dataMap.putString("json", json)
             Wearable.getDataClient(c.applicationContext).putDataItem(req.asPutDataRequest().setUrgent())
         } catch (e: Exception) { /* no Play services / no watch */ }
+        try { extra?.invoke(c.applicationContext, json) } catch (e: Exception) {}
     }
 
     /** Return and clear the ops kept while the web app was closed. */

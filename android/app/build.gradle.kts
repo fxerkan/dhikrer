@@ -12,6 +12,14 @@ val keystoreProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
+// Huawei watch link (Wear Engine) is built in only when android/huawei.properties
+// exists (or -PhuaweiWatch). Play builds stay unchanged. See huawei/watch/README.md.
+val huaweiProps = Properties().apply {
+    val f = rootProject.file("huawei.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val huaweiWatch = rootProject.file("huawei.properties").exists() || project.hasProperty("huaweiWatch")
+
 android {
     namespace = "com.fxerkan.zikirci"
     compileSdk = 36
@@ -25,6 +33,11 @@ android {
         // versionCode = monotonic build counter, +1 every release (Play Store requirement).
         versionCode = 15
         versionName = "1.3.2"
+        resValue("string", "huawei_watch_pkg", huaweiProps.getProperty("watchPackage") ?: "com.fxerkan.dhikrer")
+        resValue("string", "huawei_watch_fingerprint", huaweiProps.getProperty("watchFingerprint") ?: "")
+    }
+    sourceSets {
+        getByName("main") { if (huaweiWatch) java.srcDir("src/huawei/java") }
     }
 
     signingConfigs {
@@ -62,4 +75,6 @@ dependencies {
     implementation("androidx.webkit:webkit:1.11.0")
     // Wear OS watch sync (Data Layer). Fails quietly on phones without Play services.
     implementation("com.google.android.gms:play-services-wearable:19.0.0")
+    // Huawei watches (Wear Engine). Check the newest version on developer.huawei.com.
+    if (huaweiWatch) implementation("com.huawei.hms:wearengine:5.0.3.300")
 }
