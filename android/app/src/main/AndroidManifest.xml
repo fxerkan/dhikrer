@@ -83,5 +83,15 @@
                 android:value="Counting dhikr with the volume keys while the screen is off." />
         </service>
 
+        <!-- Wear OS watch app sync: receives the watch's counts even when the app is closed. -->
+        <service
+            android:name=".WearListenerService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/zikirci/ops" />
+            </intent-filter>
+        </service>
+
     </application>
 </manifest>
