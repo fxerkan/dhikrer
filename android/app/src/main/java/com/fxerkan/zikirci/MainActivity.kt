@@ -64,6 +64,11 @@ class MainActivity : AppCompatActivity() {
             val a = ref?.get() ?: return
             a.runOnUiThread { if (a.loaded) a.web.evaluateJavascript("window.__zikirTap($n)", null) }
         }
+        /** Ask the web app to take the ops a watch sent (see WearSync, assets/app/sync.js). */
+        fun pullWatchOps() {
+            val a = ref?.get() ?: return
+            a.runOnUiThread { if (a.loaded) a.web.evaluateJavascript("window.ZKV&&ZKV.sync&&ZKV.sync.pullPending()", null) }
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -131,6 +136,8 @@ class MainActivity : AppCompatActivity() {
         // in-page sample matching / clap detection (see VoiceBridge, assets/app/voice).
         voice = VoiceBridge(this, web)
         web.addJavascriptInterface(voice, "ZikirVoice")
+        // Watch sync (Wear OS): snapshot out, watch counts in (see WearSync).
+        web.addJavascriptInterface(WearBridge(applicationContext), "ZikirWear")
         web.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) {
                 runOnUiThread { voice.onWebPermission(request) }

@@ -7,7 +7,8 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "npm run test:voice",
+    "test": "npm run test:voice && npm run test:watch",
+    "test:watch": "node --test tools/watch-tests/sync.test.cjs",
     "test:voice": "node --test tools/voice-tests/commands.test.cjs tools/voice-tests/dsp.test.cjs tools/voice-tests/app.smoke.test.cjs",
     "ios:web": "rm -rf www && mkdir -p www && cp -R android/app/src/main/assets/app/. www/ && rm -f www/shot.html && rm -rf www/_shots && cat www/app.html tools/ios-shim.html > www/index.html"
   },

@@ -60,4 +60,6 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.webkit:webkit:1.11.0")
+    // Wear OS watch sync (Data Layer). Fails quietly on phones without Play services.
+    implementation("com.google.android.gms:play-services-wearable:19.0.0")
 }

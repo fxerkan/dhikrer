@@ -14,3 +14,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Zikirci"
 include(":app")
+// Wear OS watch app (docs/watch.md). Same applicationId and signing key as the phone app.
+include(":wear")
