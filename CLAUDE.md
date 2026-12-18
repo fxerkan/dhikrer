@@ -21,6 +21,8 @@ Rules:
   - `android/app/build.gradle.kts` → `versionName` + `versionCode`
   - `ios/App/App.xcodeproj/project.pbxproj` → `MARKETING_VERSION` (= `versionName`) + `CURRENT_PROJECT_VERSION` (= `versionCode`), in **both** Debug and Release configs
   - `package.json` → `version` (= `versionName`)
+  - `android/wear/build.gradle.kts` → `versionName` (= `versionName`) + `versionCode` (= 100000 + `versionCode`; Play needs a distinct code per form factor)
+  - the Apple Watch target (`DhikrerWatch`, once added in Xcode) → same `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` as the iOS app
 - Current: `1.3.2` / code `15`. History `1.0`–`1.5` (old 2-part scheme) maps to `1.0.0`–`1.0.5`.
 - Name release APKs `Zikirci-Dhikrer-<versionName>.apk`.
 - On every release, add the entry to `CHANGELOG.md` (EN) **and** `CHANGELOG.tr.md` (TR),
@@ -61,7 +63,7 @@ store/shared/copy.json   ← ALL localized copy (brand, dhikr names, hero headli
 store/shared/store-icon-{512,1024}.png   ← icon: 512 (Play), 1024 no-alpha (App Store)
 store/android/<lang>/    heroes + framed + feature-graphic-1024x500.png · LISTING.md · RELEASE.md
 store/ios/<lang>/        heroes + framed · LISTING.md · RELEASE.md
-store/watchos/           placeholder (future — mirror ios/ layout)
+store/watchos/           placeholder for watch store assets (the apps exist: docs/watch.md)
 ```
 
 Rule: shared/edit-once copy lives in `copy.json`; platform-specific output (frames,
@@ -96,9 +98,21 @@ tags), so a regen keeps them. Native parts: `VoiceBridge.kt` (Android, `window.Z
 and `ios/App/App/ZikirVoicePlugin.swift` (registered in `MainViewController`). Tests:
 `npm run test:voice`. Details and limits: `docs/voice.md`.
 
+## Watch apps
+
+Wear OS (`android/wear/`, Compose) and Apple Watch (`ios/App/DhikrerWatch/`, SwiftUI) count
+offline and sync both ways with the phone through `assets/app/sync.js` (committed, injected
+by `gen_app.mjs`) and native glue: `WearSync.kt` (`window.ZikirWear`, Data Layer) and
+`ios/App/App/ZikirWatchPlugin.swift` (WatchConnectivity). Each watch op has a unique id and
+the phone applies it once, so counts never double. The watch core rules exist twice
+(`android/wear/.../core/*.kt`, `ios/App/DhikrerWatch/Core.swift`): change both together.
+Wear OS must share the phone's applicationId and signing key. The Apple Watch Xcode target
+is added once on the Mac (steps in `docs/watch.md`). Tests: `npm run test:watch`,
+`./gradlew :wear:test`.
+
 ## Roadmap (planned, not yet built)
 
-Watch apps (Apple Watch, Wear OS, Huawei GT) · Bluetooth headset integration ·
+Huawei Watch GT app · Bluetooth headset integration ·
 statistics home-screen widget · dhikr sharing. Full list lives in `README.md`.
 
 Note: Full Arabic (RTL) UI is done — Arabic strings live in `tools/langs.js` `ar`,
