@@ -7,7 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		04D10A5456FD1F50666A1710 /* Strings.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC75237FE43B18029CC8132 /* Strings.swift */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
+		366A93E48E9DF93746621772 /* DhikrerWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = C1A70B6BC3B4EDA61B2425EE /* DhikrerWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		37C270B7FA221B965CD6BF12 /* DhikrerWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19FAE618B4A7A2A0CDB7F4D6 /* DhikrerWatchApp.swift */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
 		504EC3081FED79650016851F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
@@ -16,15 +19,45 @@
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
+		B621C1AEABA9379CA671F5B3 /* Core.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E058792B1049FE565D85400 /* Core.swift */; };
+		BA23C49F9D5076DDB2A0BAC6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 41D3F373F69E7FDF93E1BAB0 /* Assets.xcassets */; };
+		C2AFFA5AC9E1057B25E5CD5F /* WatchStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE012103DB46B40C17300AF /* WatchStore.swift */; };
+		C5EF88FDDBD2808BA3906034 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C8949760A3631C6394DE3AEF /* Foundation.framework */; };
+		FE1DA0000000000000000020 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = FE1DA0000000000000000001 /* InfoPlist.strings */; };
+		FE1DA0000000000000000030 /* beep.wav in Resources */ = {isa = PBXBuildFile; fileRef = FE1DA0000000000000000031 /* beep.wav */; };
 		FE1DB0000000000000000101 /* ZikirVoicePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1DB0000000000000000001 /* ZikirVoicePlugin.swift */; };
 		FE1DB0000000000000000102 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1DB0000000000000000002 /* MainViewController.swift */; };
 		FE1DB0000000000000000103 /* ZikirWatchPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1DB0000000000000000003 /* ZikirWatchPlugin.swift */; };
-		FE1DA0000000000000000020 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = FE1DA0000000000000000001 /* InfoPlist.strings */; };
-		FE1DA0000000000000000030 /* beep.wav in Resources */ = {isa = PBXBuildFile; fileRef = FE1DA0000000000000000031 /* beep.wav */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		05742E63D597B6258E2CBFEE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5CAAA3A797286C0CCAD56A15;
+			remoteInfo = DhikrerWatch;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		9458B5368FCA32B2FD4106DF /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				366A93E48E9DF93746621772 /* DhikrerWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		19FAE618B4A7A2A0CDB7F4D6 /* DhikrerWatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DhikrerWatchApp.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
+		41D3F373F69E7FDF93E1BAB0 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		504EC3071FED79650016851F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -33,11 +66,14 @@
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+		7E058792B1049FE565D85400 /* Core.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Core.swift; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
-		FE1DB0000000000000000001 /* ZikirVoicePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZikirVoicePlugin.swift; sourceTree = "<group>"; };
-		FE1DB0000000000000000002 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
-		FE1DB0000000000000000003 /* ZikirWatchPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZikirWatchPlugin.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		C1A70B6BC3B4EDA61B2425EE /* DhikrerWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DhikrerWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C8949760A3631C6394DE3AEF /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/WatchOS.platform/Developer/SDKs/WatchOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		CDE012103DB46B40C17300AF /* WatchStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchStore.swift; sourceTree = "<group>"; };
+		D5E50A39D1995E32331DAFAB /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		EDC75237FE43B18029CC8132 /* Strings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Strings.swift; sourceTree = "<group>"; };
 		FE1DA0000000000000000011 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		FE1DA0000000000000000012 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		FE1DA0000000000000000013 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -45,6 +81,9 @@
 		FE1DA0000000000000000015 /* hi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hi; path = hi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		FE1DA0000000000000000016 /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		FE1DA0000000000000000031 /* beep.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = beep.wav; sourceTree = "<group>"; };
+		FE1DB0000000000000000001 /* ZikirVoicePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZikirVoicePlugin.swift; sourceTree = "<group>"; };
+		FE1DB0000000000000000002 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
+		FE1DB0000000000000000003 /* ZikirWatchPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZikirWatchPlugin.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -56,15 +95,39 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CC1E171400ED73EB0578D8D1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C5EF88FDDBD2808BA3906034 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		4F8385B173185F393DB222CD /* DhikrerWatch */ = {
+			isa = PBXGroup;
+			children = (
+				7E058792B1049FE565D85400 /* Core.swift */,
+				19FAE618B4A7A2A0CDB7F4D6 /* DhikrerWatchApp.swift */,
+				EDC75237FE43B18029CC8132 /* Strings.swift */,
+				CDE012103DB46B40C17300AF /* WatchStore.swift */,
+				D5E50A39D1995E32331DAFAB /* Info.plist */,
+				41D3F373F69E7FDF93E1BAB0 /* Assets.xcassets */,
+			);
+			name = DhikrerWatch;
+			path = DhikrerWatch;
+			sourceTree = "<group>";
+		};
 		504EC2FB1FED79650016851F = {
 			isa = PBXGroup;
 			children = (
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
+				8E158CB6FAB7E52FB6B59A58 /* Frameworks */,
+				4F8385B173185F393DB222CD /* DhikrerWatch */,
 			);
 			sourceTree = "<group>";
 		};
@@ -72,6 +135,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				C1A70B6BC3B4EDA61B2425EE /* DhikrerWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -97,6 +161,22 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		8E158CB6FAB7E52FB6B59A58 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				BB2E3B9F2ECE64700642A92B /* watchOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		BB2E3B9F2ECE64700642A92B /* watchOS */ = {
+			isa = PBXGroup;
+			children = (
+				C8949760A3631C6394DE3AEF /* Foundation.framework */,
+			);
+			name = watchOS;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -107,10 +187,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				9458B5368FCA32B2FD4106DF /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				529AFE0DDDA549B5F95F47AF /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -118,6 +200,23 @@
 			);
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
+			productType = "com.apple.product-type.application";
+		};
+		5CAAA3A797286C0CCAD56A15 /* DhikrerWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D2CFF0825A8555B04B7B9B18 /* Build configuration list for PBXNativeTarget "DhikrerWatch" */;
+			buildPhases = (
+				6D5E351D9646138874EF73BA /* Sources */,
+				CC1E171400ED73EB0578D8D1 /* Frameworks */,
+				3748AE4E6182568B7762D1AB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DhikrerWatch;
+			productName = DhikrerWatch;
+			productReference = C1A70B6BC3B4EDA61B2425EE /* DhikrerWatch.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -158,11 +257,20 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				5CAAA3A797286C0CCAD56A15 /* DhikrerWatch */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		3748AE4E6182568B7762D1AB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BA23C49F9D5076DDB2A0BAC6 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3021FED79650016851F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -193,7 +301,27 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6D5E351D9646138874EF73BA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B621C1AEABA9379CA671F5B3 /* Core.swift in Sources */,
+				37C270B7FA221B965CD6BF12 /* DhikrerWatchApp.swift in Sources */,
+				04D10A5456FD1F50666A1710 /* Strings.swift in Sources */,
+				C2AFFA5AC9E1057B25E5CD5F /* WatchStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		529AFE0DDDA549B5F95F47AF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = DhikrerWatch;
+			target = 5CAAA3A797286C0CCAD56A15 /* DhikrerWatch */;
+			targetProxy = 05742E63D597B6258E2CBFEE /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -228,6 +356,29 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		0673BC75F0EBCC2AB65F65B9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 15;
+				DEVELOPMENT_TEAM = 96RZX28T7X;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DhikrerWatch/Info.plist;
+				MARKETING_VERSION = 1.3.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fxerkan.dhikrer.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
 		504EC3141FED79650016851F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
@@ -383,6 +534,28 @@
 			};
 			name = Release;
 		};
+		6C008712DA7C3E07F365FFF7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 15;
+				DEVELOPMENT_TEAM = 96RZX28T7X;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DhikrerWatch/Info.plist;
+				MARKETING_VERSION = 1.3.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fxerkan.dhikrer.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -400,6 +573,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D2CFF0825A8555B04B7B9B18 /* Build configuration list for PBXNativeTarget "DhikrerWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0673BC75F0EBCC2AB65F65B9 /* Release */,
+				6C008712DA7C3E07F365FFF7 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
