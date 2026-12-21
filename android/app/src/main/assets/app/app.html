@@ -476,14 +476,14 @@ html,body,#zk-root{max-width:100%}
     </div>
     <sc-if value="{{ isKlasik }}">
     <div style="width:{{ btnWrapW }};display:flex;align-items:center;justify-content:{{ btnJustify }};padding:0 4px {{ btnLiftPx }};position:relative">
-      <div id="zk-tapbtn" onClick="{{ tap }}" style="width:{{ btnPx }};height:{{ btnHpx }};border-radius:{{ btnRadius }};background:{{ btnBg }};border:2px solid {{ btnBd }};color:{{ btnFg }};display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;opacity:{{ btnOpacity }};box-shadow:0 14px 34px color-mix(in srgb,{{ btnBd }} 30%,transparent);transition:transform .08s,opacity .3s" style-active="transform:scale(.955);animation:zkRipple .5s ease-out">
+      <div id="zk-tapbtn" onClick="{{ tap }}" style="width:{{ btnPx }};height:{{ btnHpx }};aspect-ratio:{{ btnAR }};max-width:100%;flex-shrink:0;border-radius:{{ btnRadius }};background:{{ btnBg }};border:2px solid {{ btnBd }};color:{{ btnFg }};display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;opacity:{{ btnOpacity }};box-shadow:0 14px 34px color-mix(in srgb,{{ btnBd }} 30%,transparent);transition:transform .08s,opacity .3s" style-active="transform:scale(.955);animation:zkRipple .5s ease-out">
         <i class="ph {{ tapIcon }}" style="font-size:52px"></i>
       </div>
     </div>
     </sc-if>
     <sc-if value="{{ isBirlesik }}">
     <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:{{ btnJustify }};pointer-events:none;padding:0 12px">
-      <div id="zk-tapbtn" onClick="{{ tap }}" style="pointer-events:auto;width:{{ uniW }};height:{{ uniH }};border-radius:{{ uniRadius }};background:{{ btnBg }};border:3px solid {{ btnBd }};color:{{ btnFg }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;opacity:{{ btnOpacity }};box-shadow:0 18px 46px color-mix(in srgb,{{ btnBd }} 34%,transparent);transition:transform .08s" style-active="transform:scale(.965);animation:zkRipple .5s ease-out">
+      <div id="zk-tapbtn" onClick="{{ tap }}" style="pointer-events:auto;width:{{ uniW }};height:{{ uniH }};aspect-ratio:{{ uniAR }};max-width:100%;flex-shrink:0;border-radius:{{ uniRadius }};background:{{ btnBg }};border:3px solid {{ btnBd }};color:{{ btnFg }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;opacity:{{ btnOpacity }};box-shadow:0 18px 46px color-mix(in srgb,{{ btnBd }} 34%,transparent);transition:transform .08s" style-active="transform:scale(.965);animation:zkRipple .5s ease-out">
         <div style="font-family:var(--font-heading);font-weight:var(--font-heading-weight);font-size:72px;line-height:1;letter-spacing:-0.02em;animation:{{ countAnim }}">{{ bigCount }}</div>
         <sc-if value="{{ showRemainLine }}"><div style="font-size:14px;font-weight:600;opacity:.85">{{ remainLine }}</div></sc-if>
         <i class="ph ph-hand-tap" style="font-size:24px;opacity:.5;margin-top:4px"></i>
@@ -498,7 +498,7 @@ html,body,#zk-root{max-width:100%}
             <circle onClick="{{ tap }}" cx="{{ bd.cx }}" cy="{{ bd.cy }}" r="{{ bd.r }}" fill="{{ bd.fill }}" stroke="{{ bd.stroke }}" stroke-width="{{ bd.sw }}" style="cursor:pointer;transition:fill .25s"></circle>
           </sc-for>
         </svg>
-        <div id="zk-tapbtn" onClick="{{ tap }}" style="pointer-events:auto;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:{{ tespihBtnW }};height:{{ tespihBtnW }};border-radius:{{ uniRadius }};background:{{ btnBg }};border:3px solid {{ btnBd }};color:{{ btnFg }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 14px 34px color-mix(in srgb,{{ btnBd }} 30%,transparent)" style-active="animation:zkRipple .5s ease-out">
+        <div id="zk-tapbtn" onClick="{{ tap }}" style="pointer-events:auto;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:{{ tespihBtnW }};height:auto;aspect-ratio:1;border-radius:{{ uniRadius }};background:{{ btnBg }};border:3px solid {{ btnBd }};color:{{ btnFg }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 14px 34px color-mix(in srgb,{{ btnBd }} 30%,transparent)" style-active="animation:zkRipple .5s ease-out">
           <div style="font-family:var(--font-heading);font-weight:var(--font-heading-weight);font-size:46px;line-height:1;animation:{{ countAnim }}">{{ bigCount }}</div>
           <sc-if value="{{ showRemainLine }}"><div style="font-size:12px;font-weight:600;opacity:.85">{{ remainLine }}</div></sc-if>
         </div>
@@ -773,14 +773,14 @@ html,body,#zk-root{max-width:100%}
             </div>
             <sc-if value="{{ isKlasik }}">
             <div style="width:{{ btnWrapW }};display:flex;align-items:center;justify-content:{{ btnJustify }};padding:0 4px {{ btnLiftPx }};position:relative">
-              <div  style="width:{{ btnPx }};height:{{ btnHpx }};border-radius:{{ btnRadius }};background:{{ btnBg }};border:2px solid {{ btnBd }};color:{{ btnFg }};display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;opacity:{{ btnOpacity }};box-shadow:0 14px 34px color-mix(in srgb,{{ btnBd }} 30%,transparent);transition:transform .08s,opacity .3s" style-active="transform:scale(.955);animation:zkRipple .5s ease-out">
+              <div  style="width:{{ btnPx }};height:{{ btnHpx }};aspect-ratio:{{ btnAR }};max-width:100%;flex-shrink:0;border-radius:{{ btnRadius }};background:{{ btnBg }};border:2px solid {{ btnBd }};color:{{ btnFg }};display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;opacity:{{ btnOpacity }};box-shadow:0 14px 34px color-mix(in srgb,{{ btnBd }} 30%,transparent);transition:transform .08s,opacity .3s" style-active="transform:scale(.955);animation:zkRipple .5s ease-out">
                 <i class="ph {{ tapIcon }}" style="font-size:52px"></i>
               </div>
             </div>
             </sc-if>
             <sc-if value="{{ isBirlesik }}">
             <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:{{ btnJustify }};pointer-events:none;padding:0 12px">
-              <div  style="pointer-events:auto;width:{{ uniW }};height:{{ uniH }};border-radius:{{ uniRadius }};background:{{ btnBg }};border:3px solid {{ btnBd }};color:{{ btnFg }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;opacity:{{ btnOpacity }};box-shadow:0 18px 46px color-mix(in srgb,{{ btnBd }} 34%,transparent);transition:transform .08s" style-active="transform:scale(.965);animation:zkRipple .5s ease-out">
+              <div  style="pointer-events:auto;width:{{ uniW }};height:{{ uniH }};aspect-ratio:{{ uniAR }};max-width:100%;flex-shrink:0;border-radius:{{ uniRadius }};background:{{ btnBg }};border:3px solid {{ btnBd }};color:{{ btnFg }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;opacity:{{ btnOpacity }};box-shadow:0 18px 46px color-mix(in srgb,{{ btnBd }} 34%,transparent);transition:transform .08s" style-active="transform:scale(.965);animation:zkRipple .5s ease-out">
                 <div style="font-family:var(--font-heading);font-weight:var(--font-heading-weight);font-size:72px;line-height:1;letter-spacing:-0.02em;">{{ bigCount }}</div>
                 <sc-if value="{{ showRemainLine }}"><div style="font-size:14px;font-weight:600;opacity:.85">{{ remainLine }}</div></sc-if>
                 <i class="ph ph-hand-tap" style="font-size:24px;opacity:.5;margin-top:4px"></i>
@@ -795,7 +795,7 @@ html,body,#zk-root{max-width:100%}
                     <circle  cx="{{ bd.cx }}" cy="{{ bd.cy }}" r="{{ bd.r }}" fill="{{ bd.fill }}" stroke="{{ bd.stroke }}" stroke-width="{{ bd.sw }}" style="cursor:pointer;transition:fill .25s"></circle>
                   </sc-for>
                 </svg>
-                <div  style="pointer-events:auto;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:{{ tespihBtnW }};height:{{ tespihBtnW }};border-radius:{{ uniRadius }};background:{{ btnBg }};border:3px solid {{ btnBd }};color:{{ btnFg }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 14px 34px color-mix(in srgb,{{ btnBd }} 30%,transparent)" style-active="animation:zkRipple .5s ease-out">
+                <div  style="pointer-events:auto;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:{{ tespihBtnW }};height:auto;aspect-ratio:1;border-radius:{{ uniRadius }};background:{{ btnBg }};border:3px solid {{ btnBd }};color:{{ btnFg }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 14px 34px color-mix(in srgb,{{ btnBd }} 30%,transparent)" style-active="animation:zkRipple .5s ease-out">
                   <div style="font-family:var(--font-heading);font-weight:var(--font-heading-weight);font-size:46px;line-height:1;">{{ bigCount }}</div>
                   <sc-if value="{{ showRemainLine }}"><div style="font-size:12px;font-weight:600;opacity:.85">{{ remainLine }}</div></sc-if>
                 </div>
@@ -1427,8 +1427,12 @@ class Component extends DCLogic {
     // clamp the big combined button so it never exceeds the screen (keep it square → cap both dims equally)
     const uCap=Math.max(160,Math.min(s.appW-40,(s.appH||800)-170));
     const capPx=(v)=>{const m=/^(\d+)px$/.exec(v);return m?Math.min(+m[1],uCap)+'px':v;};
-    const uniW=capPx(uniSizes[s.btn.size]||uniSizes.m);
-    const uniH=(s.btn.size==='custom')?capPx(s.btn.ch+'px'):(s.btn.size==='bar'?capPx('260px'):uniW);
+    const pct2px=(v)=>{const m=/^([\d.]+)%$/.exec(v);return m?Math.round((s.appW-24)*m[1]/100)+'px':v;};
+    const uniCircle=s.btn.shape==='circle'||(s.btn.shape==='auto'&&meta.shape==='circle');
+    let uniW=capPx(pct2px(uniSizes[s.btn.size]||uniSizes.m));
+    let uniH=(s.btn.size==='custom')?capPx(s.btn.ch+'px'):(s.btn.size==='bar'?capPx('260px'):uniW);
+    // a circle must stay a circle at every resolution: square box = min side
+    if(uniCircle){uniW=(s.btn.size==='bar'?uniW:Math.min(parseInt(uniW,10),parseInt(uniH,10))+'px');uniH='auto';} // bar = biggest circle that fits
     const tespihBtnMap={s:'38%',m:'46%',l:'54%',xl:'62%',bar:'50%',custom:Math.max(30,Math.min(72,s.btn.cw))+'%'};
     const tespihBtnW=tespihBtnMap[s.btn.size]||tespihBtnMap.m;
     // tespih beads around the perimeter; fill up with progress toward target
@@ -1515,7 +1519,7 @@ class Component extends DCLogic {
       dimShapeSty:(!isKlasik)?'opacity:.38;pointer-events:none':'',
       dimLayoutSty:(!isKlasik)?'opacity:.38;pointer-events:none':'',
       dimPosSty:isTespih?'opacity:.38;pointer-events:none':'',
-      uniW,uniH,uniRadius:s.btn.shape==='circle'||(s.btn.shape==='auto'&&meta.shape==='circle')?'50%':(s.btn.shape==='square'?'var(--radius-md)':'40px'),
+      uniW,uniH,uniAR:uniCircle?'1':'auto',btnAR:(isBar||isCustom)?'auto':'1',uniRadius:s.btn.shape==='circle'||(s.btn.shape==='auto'&&meta.shape==='circle')?'50%':(s.btn.shape==='square'?'var(--radius-md)':'40px'),
       ringDash:`${pct.toFixed(1)} 100`,
       ringIsCircle:cShape==='circle',ringIsRect:cShape!=='circle',
       ringRx:cShape==='soft'?36:6,ringRxIn:cShape==='soft'?28:4,
@@ -1554,7 +1558,7 @@ class Component extends DCLogic {
       flashOn:!!s.flash,flashLabel:s.flash||'',
       tap:this.tap,tapIcon:done?'ph-check-circle':'ph-hand-tap',
       btnPx:(centerMode&&!isCustom&&!isBar)?Math.round(Math.min(s.appW-52,320,vBudget*0.44))+'px':(sizes[s.btn.size]||sizes.m),
-      btnHpx:isBar?'110px':isCustom?s.btn.ch+'px':((centerMode)?Math.round(Math.min(s.appW-52,320,vBudget*0.44))+'px':(sizes[s.btn.size]||sizes.m)),
+      btnHpx:isBar?'110px':isCustom?s.btn.ch+'px':'auto',
       btnRadius:isBar?(bShape==='circle'?'55px':radii[bShape]):isCustom?(bShape==='circle'?Math.round(s.btn.ch/2)+'px':radii[bShape]):(radii[bShape]||'50%'),
       btnLiftPx:(6+(isCustom?s.btn.lift:0))+'px',
       showCustom:isCustom,btnCw:s.btn.cw,btnCh:s.btn.ch,btnLift:s.btn.lift,
