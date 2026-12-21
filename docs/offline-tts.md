@@ -1,17 +1,14 @@
-# Offline neural voices for "Recite aloud" (research + Android prototype)
+# Offline neural voices for "Recite aloud" (research, then a voice gallery on Android and iOS)
 
-Status on 2026-12-21: this is a prototype on branch `feature/offline-tts`, cut from `feature/voice-control`. It is not merged or released.
+Status on 2026-12-21: branch `feature/offline-tts`. It was cut from `feature/voice-control` and has `feature/voice-control` merged in at 68ba8a2. It is not merged anywhere else and has not been released.
+
+The owner decided that the app is non-commercial, so CC BY-NC(-SA) voices are allowed. Each voice's licence and source are shown in the gallery.
 
 ## Recommendation
 
-1. **Use sherpa-onnx 2.0.4 with Piper (VITS) voices that are downloaded on demand.**
-   - It is the only engine that has a usable voice in all six app languages, runs well within real time on a phone, and is Apache-2.0 with no GPL.
-   - Ship it in this order:
-     - Turkish first (Fahrettin, CC0).
-     - Arabic second, for the built-in dhikr phrases. The voice should be clartts (CC BY 4.0) once we host it ourselves.
-     - The other languages only after a text frontend exists for them (see "Phonemes").
+1. **Use sherpa-onnx 2.0.4 with Piper (VITS) voices that are downloaded on demand.** It is the only engine that has a usable voice in all six app languages, runs well within real time on a phone, and is Apache-2.0 with no GPL. This is now built as a **voice gallery**: 22 voices across tr, ar, en, id, hi and zh. Each has a bundled preview, and the user can download any number of them, delete them, and pick one per language. See "Voice gallery" below.
 2. **Own voice: on-device cloning is not realistic today.** Keep the existing "play my recording" path, add stitched numbers, and offer cloning on a desktop as an optional extra (see "Own voice").
-3. **Keep the native library out of the base app.** Ship it as a Play Feature Delivery on-demand module, so that users who never turn on natural voices do not pay the ~10 MB.
+3. **Keep the native library out of the base app on Android.** Ship it as a Play Feature Delivery on-demand module, so that users who never use natural voices do not pay the ~10 MB. On iOS it has to be in the app, because code cannot be downloaded there.
 
 ## What was measured
 
@@ -62,12 +59,13 @@ On the phone, a one-word dhikr (about 0.6–0.9 s of audio) is ready about 70–
 
 ### App size
 
-| | Before | Prototype |
+| | Before | Gallery build |
 |---|---|---|
-| Universal debug APK (all ABIs) | 5.0 MB | 48.4 MB |
-| Per-device download from Play (arm64-v8a split of the AAB) | — | **+10.7 MB** (`libsherpa-onnx-jni.so`, onnxruntime statically linked: 26.5 MB raw, 10.7 MB compressed) |
-| On disk after installing | — | +26.5 MB |
-| Each downloaded voice | — | 63 MB (fp32), or 19 MB if we host int8 copies |
+| Universal debug APK (all ABIs) | 5.0 MB | 49.1 MB |
+| Android: per-device download from Play (arm64-v8a split of the AAB) | — | **+10.7 MB** for the native library (`libsherpa-onnx-jni.so` with onnxruntime statically linked: 26.5 MB raw, 10.7 MB compressed), plus about 1 MB of assets |
+| iOS: `SherpaOnnxC.framework` (arm64, dynamic, onnxruntime inside) | — | **+28.4 MB installed, about 10.6 MB compressed** (gzip -9 estimate of the App Store download) |
+| Bundled assets, both platforms (`voice/tts/`) | — | 3.0 MB raw: 22 previews (424 KB, 12–21 KB each, AAC 32 kbit/s), lexicons (2.5 MB, compresses to about 0.8 MB), `voices.json` (16 KB) |
+| Each downloaded voice | — | 63 MB (fp32 medium), 19 MB (int8 high), 21 MB (zh x_low) |
 
 We used `sherpa-onnx-static-link-onnxruntime-2.0.4.aar`, which is the smallest official build. Ways to shrink the library further:
 - a Play Feature Delivery on-demand module (the base app stays unchanged);
@@ -85,12 +83,14 @@ sherpa-onnx 2.0.0 **removed espeak-ng and piper-phonemize** (k2-fsa/sherpa-onnx#
     - The remaining misses are mostly English words in the strings and lexical-stress exceptions such as "dinliyorum".
     - The `tools/voice-tests/g2p.test.cjs` test pins the dhikr names to espeak's exact output.
   - **Arabic:** a hand-written IPA table for the 11 built-in phrases (`ZKV.ALIASES`). espeak-ng's own Arabic drops the long aː of "Allah" ("ʔalllhˈi") and guesses short vowels; for kareem, unvowelled "سبحان الله" came back as "صوخان الله". This matters because recitation in Arabic only reads these phrases (`engine.narrationText`).
-  - **Everything else returns `null`**, and the native side then uses the best OS voice. This covers numbers inside Arabic text and the en/id/hi/zh voices. Nothing breaks; the user simply hears the phone's voice for that phrase.
-- Next steps for the other languages:
-  - Indonesian is as phonemic as Turkish, so writing rules is a small job.
-  - Hindi (Devanagari) needs rules plus schwa deletion.
-  - English needs a lexicon. A CMUdict-derived IPA list is about 6 MB, or we could download one lexicon per voice.
-  - Chinese needs a pinyin dictionary. Use a Matcha or Kokoro-zh model with its own lexicon instead, because espeak's Mandarin is weak anyway.
+  - **en, id, hi, ar, zh: word lexicons** in `voice/tts/lex/<lang>.txt`. `tools/tts/build-lexicon.py` builds them by running espeak-ng at dev time over:
+    - the 20,000 most frequent words of each language (hermitdave/FrequencyWords, MIT);
+    - common dhikr names in Latin spelling (en, id);
+    - numbers 0–1000 and the thousands up to 100,000. Larger numbers are composed or read digit by digit.
+    - For Chinese, every character of the list is also included, and words are segmented by longest match down to single characters.
+    - The lexicons are espeak's output, i.e. data, not espeak code. They are loaded on first use.
+  - **A word that is not covered makes the whole phrase fall back to the OS voice**, so recitation never goes silent. Tested: "Zzyzx qwfp" in English went to the OS voice, and the other six languages went to the neural voice.
+  - Known gap: Hindi dhikr names in Devanagari (such as "सुब्हान") are not in the 20k list, so they fall back to the OS voice. Fix by adding the Devanagari dhikr spellings to the Hindi word list.
 
 ## Own voice (cloning) for dhikrs the user never recorded
 
@@ -110,36 +110,65 @@ What we can do instead:
 2. **Clone on a desktop and ship only the audio.** The user runs Chatterbox (MIT) or XTTS on a computer with a 10–20 s sample, and generates WAVs for their dhikr list and numbers. The app imports that pack as "recordings". The phone never runs a cloning model, and nothing goes to a server. This is a niche, power-user option.
 3. **Piper followed by a small voice-conversion model.** For example, convert Piper's output with an OpenVoice-v2 tone-colour converter (MIT, small) and cache the result. It is plausible on a phone, but no one has published phone quality or latency numbers. This is research, not a product step.
 
-## How the prototype works (Android)
+## Voice gallery (Android + iOS)
 
-- `NeuralTts.kt`:
-  - Holds a fixed catalogue (Fahrettin, Fettah, Kareem).
-  - Downloads `model.onnx` and `tokens.txt` from `huggingface.co/<repo>/resolve/main/…` into `filesDir/tts/<voice>/`. It writes to `.part` files, checks the length, renames, and reports progress events.
-  - Synthesises on one worker thread with 2 threads and plays the result through `AudioTrack` (float PCM).
-  - `stop()` drops speech that is queued or already running.
-- `VoiceBridge.kt`:
-  - `voices(lang)` lists neural voices first (`quality:'neural'`, `installed`, `mb`).
-  - `speak()` sends `voice:"neural:<id>"` together with `phonemes` to `NeuralTts`. If either is missing, or synthesis fails, it falls back to the OS voice.
-  - New calls `downloadVoice(id)` and `deleteVoice(id)`. Download events arrive as `{kind:'dl'}`.
-- JS:
-  - `bridge.js` adds `phonemes: ZKV.g2p(text, lang)` for neural voices.
-  - `ui.js` shows "Fahrettin · Doğal (cihazda) · indir 63 MB" in the existing voice picker. Picking it starts the download, with progress toasts, and the OS voice speaks until the download finishes.
-  - `g2p.js` is loaded after `text.js`, and `gen_app.mjs` knows about it.
-- Build:
-  - Run `sh tools/tts/fetch-sherpa.sh` once. It fetches the 40 MB AAR into the gitignored `android/app/libs/` and checks its SHA-256.
-  - Then run `./gradlew -PdevSuffix :app:installDebug`.
-- Tested on the Pixel 10 Pro XL (dev package `com.fxerkan.dhikrer.dev`):
-  - Both voices downloaded; each 63 MB model took about 3.7 s over Wi-Fi.
-  - The picker shows and keeps the neural voice.
-  - Direct `speak` calls worked in tr and ar.
-  - The real narration loop ("Başlat") recited and counted 6 times in 8 s with Fahrettin.
-  - `npm run test:voice` passes (16 tests).
+**What the user sees.** Settings › Sesli Kontrol › Seslendirme (with "Zikir metnini oku") has a **"Doğal sesler (cihazda)"** block:
+- a language selector, which defaults to the reading language;
+- one card per voice, showing its name, pitch (Kalın / Orta / İnce ses, measured), quality, size, licence and source;
+- **Dinle**, which plays a bundled ~3 s preview: the voice reading "Sübhanallah. Elhamdülillah. 33" or the equivalent in its language, made with the app's own phonemes;
+- **İndir · 63 MB**, which shows a progress bar with **İptal**; after a failure the button becomes **Tekrar dene**;
+- **Kullan / ✓ Kullanılıyor** and **Sil**;
+- the number and total size of downloaded voices.
+
+Downloaded voices also appear in the normal voice picker as "Fahrettin · Doğal (cihazda)". There is no gender label: we measure pitch instead of guessing a speaker's gender from it.
+
+| Lang | Voices (catalogue in `voice/tts/voices.json`) |
+|---|---|
+| tr | Fahrettin (CC0), Fettah (CC0), DFKI (CC BY-NC-SA) |
+| ar | Kareem medium and low (source has no licence), Miro, Miro V2 and Dii (int8, 19 MB, OpenVoiceOS; licence not stated) |
+| en | Lessac (Blizzard, non-commercial), Amy, Ryan, HFC female, HFC male (CC BY-NC-SA), Kristin (public domain), Joe (CC0), Norman (public domain) |
+| id | News TTS |
+| hi | Priyamvada, Pratham (CC BY-NC-SA), Rohan (IndicTTS) |
+| zh | Huayan medium and x_low (licence unknown) |
+
+**How it is built.** Everything is new files, so the parent branch's voice files are untouched apart from 3 lines in `ui.js`:
+- `voice/tts-gallery.js`:
+  - Builds the gallery UI and the native adapter.
+  - Wraps `ZKV.native.speak`, `voices` and `stopSpeak`. For a voice id of the form `neural:<id>` it gets phonemes from `ZKV.g2p` and speaks natively; on any gap it uses the OS voice.
+- Android: `OfflineTts.kt` (`window.ZikirTts`, registered in `MainActivity`).
+  - Downloads from `huggingface.co/csukuangfj/<repo>/resolve/main/` into `filesDir/tts/<id>/`, resuming `.part` files with HTTP `Range`.
+  - A voice counts as installed once `manifest.json` is written.
+  - Plays through `AudioTrack`.
+- iOS: a local SwiftPM package `ios/App/OfflineTts` containing:
+  - the `SherpaOnnxC.xcframework` binary target;
+  - `OfflineTtsPlugin.swift`, a Capacitor plugin `ZikirTts` registered in `MainViewController`;
+  - a `URLSession` data task with `Range` resume into Application Support (excluded from backup);
+  - playback through `AVAudioEngine`.
+- Tools:
+  - `tools/tts/build-catalog.py` downloads each voice once, reads its licence, synthesises the preview, measures pitch and writes `voices.json` plus the clips.
+  - `tools/tts/build-lexicon.py` builds the lexicons.
+  - `tools/tts/fetch-sherpa.sh` fetches both native libraries (gitignored) and checks their SHA-256. Run it once before building on either platform.
+
+**Tested, 2026-12-21:**
+- **Android** (Pixel 10 Pro XL; the test build was installed as `com.fxerkan.dhikrer.tts` and then uninstalled):
+  - Downloaded 7 voices in parallel. Cancelled Fettah at 44% and retried: it **resumed at 45%** using `Range`.
+  - Fahrettin's files were already present from the first prototype, so it completed instantly.
+  - Use and Delete work. Deleting the voice that is in use clears the selection.
+  - Spoke through `ZKV.engine.speak` in **tr, ar, zh, en, id and hi, all with the neural voice**. An unknown English word went to the OS voice.
+  - The preview played (3.4 s clip).
+- **iOS** (Simulator, GT iPhone 17 Pro, Xcode 26.3):
+  - The app builds and the plugin loads.
+  - Downloaded Fahrettin, Miro V2 and DFKI. Cancel works and Retry completes.
+  - We could not observe a partial resume on iOS, because the cancel arrived at 0 bytes. The resume code path was exercised on Android only.
+  - Speaking in tr and ar returned `done` from the native player. The preview played.
+  - The simulator can't be listened to from here. **Check on a real iPhone.**
+- `npm run test:voice`: 18/18.
 
 The privacy and store review position is unchanged:
 - The only network use is fetching a voice file the user chose. There is no telemetry and no upload.
 - `INTERNET` is already declared.
 - The `.onnx` files are data. Play forbids downloading executable code such as `.so` files, which is why the native library ships in the app.
-- On iOS, App Store guideline 4.2.3 means the download size has to be shown before downloading. The picker already says "indir 63 MB".
+- On iOS, App Store guideline 4.2.3 means the download size has to be shown before downloading. Every card already says "İndir · 63 MB". The app does not need these downloads to work on first launch.
 
 ## Next steps
 
@@ -150,10 +179,7 @@ The privacy and store review position is unchanged:
 2. Listen to clartts, kareem and Nabra-82M side by side for the 11 phrases, with the owner or a native speaker. Whisper scores are only a proxy.
 3. Measure on a real mid-range phone, for example the Play test lab devices, and compare fp32 with int8.
 4. Move the native library into a Play Feature Delivery on-demand module. For sideloaded or GitHub APKs, drop x86/x86_64.
-5. iOS:
-   - sherpa-onnx ships an xcframework (static onnxruntime). Add `speak` with phonemes and `downloadVoice` to `ZikirVoicePlugin.swift`.
-   - `g2p.js` is already shared between platforms.
-   - Show the size before downloading (4.2.3).
-6. G2P for Indonesian and Hindi (rules); English lexicon; Chinese via Matcha or Kokoro-zh.
+5. iOS: test on a real iPhone, covering audio routing (headset, silent switch), interruptions while downloading, and app size in TestFlight.
+6. Add the Devanagari dhikr spellings to the Hindi lexicon. Consider a larger English list (50k words) for user-typed names.
 7. Own voice: record numbers once and stitch them (option 1 above).
-8. Remove the `NeuralTts` timing log line before release.
+8. Chinese: try a Matcha or Kokoro-zh voice with its own lexicon, because espeak's Mandarin is weak.

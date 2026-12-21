@@ -52,3 +52,6 @@ ios/App/App/config.xml
 
 # sherpa-onnx AAR (tools/tts/fetch-sherpa.sh)
 android/app/libs/
+ios/App/OfflineTts/SherpaOnnxC.xcframework/
+ios/App/OfflineTts/.build/
+ios/App/OfflineTts/Package.resolved

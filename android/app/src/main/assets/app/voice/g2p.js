@@ -4,10 +4,13 @@
  * (sherpa-onnx 2.x dropped it for the same reason); instead:
  *  - Turkish: letter rules that reproduce espeak-ng's Turkish output closely
  *    (Turkish spelling is phonemic). Numbers are read as Turkish words.
+ *  - en, id, hi, ar, zh: word lexicons made offline with espeak-ng (tools/tts/build-lexicon.py,
+ *    voice/tts/lex/*.txt): data, not GPL code. Chinese falls back to single characters.
  *  - Arabic: a hand-written table for the built-in dhikr phrases (ZKV.ALIASES). espeak-ng's
  *    own Arabic drops the long aː of "Allah" and guesses short vowels, so these were written
  *    by hand and checked by ear (Whisper round trip, docs/offline-tts.md).
- * Anything else returns null and the caller uses the phone's own voice.
+ * A word that is not covered makes the whole text return null: the caller then uses the
+ * phone's own voice.
  * Plain browser script (window.ZKV.g2p) and CommonJS module (node tests). */
 (function (root) {
   'use strict';
@@ -113,7 +116,59 @@
   };
   const arKey = s => s.replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/\s+/g, ' ').trim();
 
-  /** IPA for `text` in `lang` ('tr', 'ar', or a BCP-47 tag), or null when not covered. */
+  // ------------------------------------------------------------ word lexicons (en, id, hi, ar, zh)
+  // voice/tts/lex/<lang>.txt: "word<TAB>ipa" lines made offline by tools/tts/build-lexicon.py
+  const LEX = {};
+  function parseLex(lang, txt) {
+    const m = new Map();
+    for (const line of txt.split('\n')) { const i = line.indexOf('\t'); if (i > 0 && line[0] !== '#') m.set(line.slice(0, i), line.slice(i + 1)); }
+    return (LEX[lang] = m);
+  }
+  /** Loads the lexicon for `lang` once (browser: fetch; node: fs). Resolves false if there is none. */
+  function loadLex(lang) {
+    const l = String(lang || '').slice(0, 2).toLowerCase();
+    if (l === 'tr' || LEX[l]) return Promise.resolve(true);
+    if (typeof fetch === 'function' && typeof window !== 'undefined') {
+      return fetch('voice/tts/lex/' + l + '.txt').then(r => r.ok ? r.text() : Promise.reject()).then(t => !!parseLex(l, t), () => false);
+    }
+    try { parseLex(l, require('fs').readFileSync(require('path').join(__dirname, 'tts/lex', l + '.txt'), 'utf8')); return Promise.resolve(true); }
+    catch (e) { return Promise.resolve(false); }
+  }
+  const PUNCT = { '،': ',', '，': ',', '、': ',', '。': '.', '।': '.', '؟': '?', '？': '?', '！': '!', '؛': ';' };
+
+  function number(n, m) {
+    const s = String(n);
+    if (m.has(s)) return m.get(s);
+    if (n < 101000) { const k = m.get(String(Math.floor(n / 1000) * 1000)), r = m.get(String(n % 1000)); if (k && r) return k + ' ' + r; }
+    return s.split('').map(d => m.get(d)).join(' '); // ponytail: big numbers digit by digit
+  }
+
+  function lexG2p(text, l) {
+    const m = LEX[l];
+    if (!m) return null;
+    const out = [];
+    const toks = text.replace(/[،，、。।؟？！؛]/g, c => ' ' + PUNCT[c] + ' ').match(/\d+|[,.!?;:]|[^\s\d,.!?;:]+/g) || [];
+    for (let tok of toks) {
+      if (/^[,.!?;:]$/.test(tok)) { out.push(tok); continue; }
+      if (/^\d+$/.test(tok)) { out.push(number(+tok, m)); continue; }
+      if (l === 'ar') tok = arKey(tok);
+      tok = tok.toLowerCase();
+      if (m.has(tok)) { out.push(m.get(tok)); continue; }
+      if (l !== 'zh') return null;              // unknown word: let the OS voice read it
+      // Chinese has no spaces: longest match from the lexicon, down to single characters
+      for (let i = 0; i < tok.length;) {
+        let j = Math.min(tok.length, i + 4);
+        while (j > i + 1 && !m.has(tok.slice(i, j))) j--;
+        const p = m.get(tok.slice(i, j));
+        if (!p) return null;
+        out.push(p); i = j;
+      }
+    }
+    return out.join(' ').replace(/ ([,.!?;:])/g, '$1').trim() || null;
+  }
+
+  /** IPA for `text` in `lang` (BCP-47 or 2-letter), or null when not covered.
+   *  Languages with a lexicon need loadLex(lang) first. */
   function g2p(text, lang) {
     const l = String(lang || '').slice(0, 2).toLowerCase();
     text = String(text || '').trim();
@@ -126,10 +181,10 @@
         return trWord(tok);
       }).join('').replace(/\s+/g, ' ').trim() || null;
     }
-    if (l === 'ar') return AR[arKey(text)] || null;
-    return null;
+    if (l === 'ar' && AR[arKey(text)]) return AR[arKey(text)];
+    return lexG2p(text, l);
   }
 
-  Object.assign(ZKV, { g2p, trWord, trNumber });
+  Object.assign(ZKV, { g2p, loadLex, trWord, trNumber });
   if (typeof module !== 'undefined' && module.exports) module.exports = ZKV;
 })(typeof window !== 'undefined' ? window : globalThis);
