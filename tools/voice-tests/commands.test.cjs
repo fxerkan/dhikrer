@@ -81,3 +81,8 @@ test('rename the active dhikr, keeping the spoken spelling', () => {
   assert.deepEqual(C.parse('adını Sübhanallah olarak değiştir', ctx), [{ type: 'rename', name: 'Sübhanallah' }]);
   assert.deepEqual(C.parse('rename to Morning dhikr', ctx), [{ type: 'rename', name: 'Morning dhikr' }]);
 });
+
+test('bring the counter to a number', () => {
+  for (const x of ["zikri 33'e getir", 'zikiri 33 e getir', '33e ilerlet', 'sayacı 33 yap', 'bring it to 33']) assert.deepEqual(C.parse(x, ctx), [{ type: 'setCount', n: 33 }], x);
+  assert.deepEqual(C.parse('hedefi 99 yap', ctx), [{ type: 'setTarget', n: 99 }]);
+});

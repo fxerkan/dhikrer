@@ -53,3 +53,5 @@ ios/App/App/config.xml
 # Huawei watch build config (huawei/watch/README.md)
 android/huawei.properties
 huawei/watch/entry/src/main/js/default/wearengine.js
+# sherpa-onnx AAR (tools/tts/fetch-sherpa.sh)
+android/app/libs/

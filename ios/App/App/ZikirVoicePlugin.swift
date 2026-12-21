@@ -3,6 +3,7 @@ import UIKit
 import Capacitor
 import Speech
 import AVFoundation
+import MediaPlayer
 
 /// Voice features for the web UI (assets/app/voice), registered as "ZikirVoice".
 ///
@@ -23,6 +24,9 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
         CAPPluginMethod(name: "speak", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stopSpeak", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "voices", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "aiStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "aiPrepare", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "aiRewrite", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepAwake", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "checkPermissions", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestPermissions", returnType: CAPPluginReturnPromise)
@@ -44,13 +48,30 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
 
     override public func load() {
         synth.delegate = self
+        // headset / AirPods play-pause controls the voice features (while our audio is active)
+        let rc = MPRemoteCommandCenter.shared()
+        let fire: (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus = { [weak self] _ in
+            DispatchQueue.main.async { self?.bridge?.webView?.evaluateJavaScript("window.ZKV&&ZKV.ui&&ZKV.ui.headset()", completionHandler: nil) }
+            return .success
+        }
+        rc.togglePlayPauseCommand.addTarget(handler: fire)
+        rc.playCommand.addTarget(handler: fire)
+        rc.pauseCommand.addTarget(handler: fire)
         NotificationCenter.default.addObserver(self, selector: #selector(didEnterBackground),
                                                name: UIApplication.didEnterBackgroundNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(willEnterForeground),
+                                               name: UIApplication.willEnterForegroundNotification, object: nil)
+    }
+
+    @objc private func willEnterForeground() {
+        DispatchQueue.main.async {
+            self.bridge?.webView?.evaluateJavaScript("window.ZKV&&ZKV.engine&&ZKV.engine.cfg.commands.wake&&ZKV.engine.startWake()", completionHandler: nil)
+        }
     }
 
     @objc private func didEnterBackground() {
         DispatchQueue.main.async {
-            self.bridge?.webView?.evaluateJavaScript("window.ZKV&&ZKV.engine&&ZKV.engine.stopAll()", completionHandler: nil)
+            self.bridge?.webView?.evaluateJavaScript("window.ZKV&&ZKV.engine&&(ZKV.engine.stopAll(),ZKV.engine.stopWake())", completionHandler: nil)
             self.finishRecognition(type: "end")
             self.synth.stopSpeaking(at: .immediate)
             UIApplication.shared.isIdleTimerDisabled = false
@@ -108,7 +129,8 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
 
                 let req = SFSpeechAudioBufferRecognitionRequest()
                 req.shouldReportPartialResults = true
-                if recognizer.supportsOnDeviceRecognition { req.requiresOnDeviceRecognition = true }
+                // on-device unless the user chose the (more accurate) server recognition
+                if recognizer.supportsOnDeviceRecognition && (call.getBool("offline") ?? true) { req.requiresOnDeviceRecognition = true }
                 if #available(iOS 16, *) { req.addsPunctuation = false }
 
                 let engine = AVAudioEngine()
@@ -257,9 +279,20 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
                 self.synth = AVSpeechSynthesizer(); self.synth.delegate = self; self.sessionWasReset = false
             }
             print("ZikirVoice speak: '\(text)' voice=\(v.identifier) cat=\(session.category.rawValue) route=\(session.currentRoute.outputs.map { $0.portType.rawValue }) vol=\(session.outputVolume)")
+            MPNowPlayingInfoCenter.default().nowPlayingInfo = [MPMediaItemPropertyTitle: text, MPMediaItemPropertyArtist: "Zikirci"]
             self.synth.speak(u)
             call.resolve()
         }
+    }
+
+    // MARK: on-device AI (Apple Intelligence, iOS 26+): only rewrites an unknown spoken
+    // command into one of the app's own command sentences; the web layer runs it.
+
+    @objc func aiStatus(_ call: CAPPluginCall) { call.resolve(["status": ZikirAI.status()]) }
+    @objc func aiPrepare(_ call: CAPPluginCall) { call.resolve(["status": ZikirAI.status()]) }
+    @objc func aiRewrite(_ call: CAPPluginCall) {
+        let prompt = call.getString("prompt") ?? ""
+        Task { let text = await ZikirAI.rewrite(prompt); call.resolve(["text": text ?? NSNull()]) }
     }
 
     @objc func stopSpeak(_ call: CAPPluginCall) {
@@ -290,5 +323,38 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
             UIApplication.shared.isIdleTimerDisabled = on
             call.resolve()
         }
+    }
+}
+
+
+#if canImport(FoundationModels)
+import FoundationModels
+#endif
+
+enum ZikirAI {
+    static func status() -> String {
+        #if canImport(FoundationModels)
+        if #available(iOS 26.0, *) {
+            switch SystemLanguageModel.default.availability {
+            case .available: return "available"
+            case .unavailable(.modelNotReady): return "downloading"
+            default: return "unavailable"
+            }
+        }
+        #endif
+        return "unavailable"
+    }
+
+    static func rewrite(_ prompt: String) async -> String? {
+        #if canImport(FoundationModels)
+        if #available(iOS 26.0, *), status() == "available" {
+            do {
+                let session = LanguageModelSession()
+                let r = try await session.respond(to: prompt, options: GenerationOptions(temperature: 0.1, maximumResponseTokens: 40))
+                return r.content.trimmingCharacters(in: .whitespacesAndNewlines)
+            } catch { return nil }
+        }
+        #endif
+        return nil
     }
 }

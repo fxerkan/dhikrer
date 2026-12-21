@@ -67,6 +67,8 @@ android {
         jvmTarget = "17"
     }
     // assets under app/ (app.html + vendored libs) are large text — no compression needed to avoid issues
+    // keep the 26 MB native lib compressed in the APK (~10 MB per ABI)
+    packaging { jniLibs { useLegacyPackaging = true } }
     androidResources {
         noCompress += listOf("woff2")
     }
@@ -82,4 +84,9 @@ dependencies {
     if (huaweiWatch) implementation("com.huawei.hms:wearengine:5.0.3.300")
     // new-version reminder: asks Google Play whether a newer version is live (update.js)
     implementation("com.google.android.play:app-update:2.1.0")
+    // on-device AI for spoken commands the parser does not know (Gemini Nano, no internet): DeviceAi.kt
+    implementation("com.google.mlkit:genai-prompt:1.0.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    // offline neural voices (prototype): sherpa-onnx, fetched by tools/tts/fetch-sherpa.sh
+    implementation(files("libs/sherpa-onnx-static-link-onnxruntime-2.0.4.aar"))
 }
