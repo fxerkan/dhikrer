@@ -37,6 +37,9 @@ android {
         }
     }
     buildTypes {
+        // ./gradlew -PdevSuffix :app:installDebug puts a debug build next to the store app
+        // (com.fxerkan.dhikrer.dev) so testing on a real phone never wipes its data.
+        debug { if (project.hasProperty("devSuffix")) applicationIdSuffix = ".dev" }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("release")
@@ -60,4 +63,6 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.webkit:webkit:1.11.0")
+    // new-version reminder: asks Google Play whether a newer version is live (update.js)
+    implementation("com.google.android.play:app-update:2.1.0")
 }

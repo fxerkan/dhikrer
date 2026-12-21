@@ -107,7 +107,12 @@
       heardSound: 'Duyuldu', notUnderstood: 'Anlayamadım', noStt: 'Bu cihazda konuşma tanıma yok', micDenied: 'Mikrofon izni verilmedi',
       needSamples: 'Önce bu zikir için en az 2 ses kaydı yapın', tooShort: 'Kayıt çok kısa, tekrar deneyin',
       newName: 'Yeni Zikir', target: 'hedef', free: 'serbest', remaining: 'kalan', resetDone: 'sıfırlandı', targetDone: 'Hedefe ulaştınız',
-      iosClose: 'iOS uygulamanın kendini kapatmasına izin vermez'
+      iosClose: 'iOS uygulamanın kendini kapatmasına izin vermez',
+      hubSub: 'Ne yapmak istersiniz?', d_count: 'Zikri söyleyin, sayaç kendiliğinden artsın', d_narr: 'Uygulama zikri okusun ve saysın',
+      d_cmd: 'Bir komut söyleyin: "sayacı sıfırla"', d_snd: 'Alkış ve şıklatmayla kontrol edin',
+      tapAction: 'Ses düğmesine dokununca', taAsk: 'Her seferinde sor', holdHint: 'Ses düğmesini basılı tutunca bu seçenekler her zaman açılır.',
+      settings: 'Ses ayarları', stopAll: 'Hepsini durdur', stopped: 'Durduruldu', notCommand: 'bir komut değil', tryLike: 'Örnek',
+      cardDesc: 'Sesle sayma, seslendirme, sesli komutlar, el sesleri'
     },
     en: {
       title: 'Voice Control', close: 'Close', on: 'On', off: 'Off',
@@ -136,7 +141,12 @@
       heardSound: 'Heard', notUnderstood: 'Didn\'t catch that', noStt: 'Speech recognition isn\'t available on this device', micDenied: 'Microphone permission was not given',
       needSamples: 'Record this dhikr at least twice first', tooShort: 'Too short, try again',
       newName: 'New Dhikr', target: 'target', free: 'free', remaining: 'left', resetDone: 'reset', targetDone: 'Target reached',
-      iosClose: 'iOS doesn\'t let an app close itself'
+      iosClose: 'iOS doesn\'t let an app close itself',
+      hubSub: 'What would you like to do?', d_count: 'Say the dhikr and the counter goes up', d_narr: 'The app recites and counts for you',
+      d_cmd: 'Say a command: "reset the counter"', d_snd: 'Control it with claps and snaps',
+      tapAction: 'When I tap the voice button', taAsk: 'Ask every time', holdHint: 'Hold the voice button to always open these options.',
+      settings: 'Voice settings', stopAll: 'Stop all', stopped: 'Stopped', notCommand: 'isn\'t a command', tryLike: 'Try',
+      cardDesc: 'Count by voice, recite aloud, voice commands, hand sounds'
     }
   };
   ZKV.i18n = function (k, lang, fb) {

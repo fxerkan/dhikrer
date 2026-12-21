@@ -94,7 +94,20 @@ voice, recitation, spoken commands and clap/snap triggers on top of the generate
 `gen_app.mjs` hooks them in (`window.__zkApp=this` in `componentDidMount` + `<script>`
 tags), so a regen keeps them. Native parts: `VoiceBridge.kt` (Android, `window.ZikirVoice`)
 and `ios/App/App/ZikirVoicePlugin.swift` (registered in `MainViewController`). Tests:
-`npm run test:voice`. Details and limits: `docs/voice.md`.
+`npm run test:voice`. Details and limits: `docs/voice.md`. ONE voice button (`ui.js`): tap = the
+default chosen in the menu (`cfg.ui.tap`, default "ask" → the 4-card menu), hold = always the
+menu, tap while anything runs = stop all. The app's Settings tab gets a "Sesli Kontrol" card
+injected by `ui.js` (it opens the full voice settings).
+
+## New-version reminder
+
+`assets/app/update.js` (committed, injected by `gen_app.mjs` with `window.ZK_VERSION`) asks the
+store once a day: App Store lookup on iOS, Google Play In-App Updates on Android
+(`ZikirNative.checkUpdate`, needs a Play install — debug/sideloaded builds never prompt). Notes
+come from `docs/version.json`, which `gen_app.mjs` writes from `store/release-notes.json` when its
+`version` matches the build; it goes live on dhikrer.fxerkan.com when main is merged, so regen
+after bumping the release notes. Test on a real Android phone without wiping the store app:
+`./gradlew -PdevSuffix :app:installDebug` (installs `com.fxerkan.dhikrer.dev`).
 
 ## Roadmap (planned, not yet built)
 
