@@ -208,7 +208,9 @@
     const base = g.length ? mean(g) : 9;
     const imp = im.length ? mean(im) : base * 2.2;
     const k = 0.25 + 0.3 * sensitivity;                // 0.25 .. 0.55 of the way to the impostor
-    return Math.max(base * 1.15, base + (imp - base) * k);
+    const thr = Math.max(base * 1.15, base + (imp - base) * k);
+    calibrate.last = { base: +base.toFixed(2), imp: +imp.toFixed(2), thr: +thr.toFixed(2), genuine: g.map(x => +x.toFixed(2)) };
+    return thr;
   }
 
   // ------------------------------------------------------------ VAD + spotter
