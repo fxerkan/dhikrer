@@ -196,6 +196,7 @@ class MainActivity : AppCompatActivity() {
         // Screen is on and we're foreground → onKeyDown handles counting. Tear down
         // any screen-off service (and its lock-screen media control / notification).
         VolumeKeyService.stop(this)
+        if (::voice.isInitialized) voice.resume()
     }
 
     override fun onPause() {

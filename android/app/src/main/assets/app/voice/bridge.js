@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   const ZKV = root.ZKV || (root.ZKV = {});
-  const N = { onStt: null, _tts: {}, _perm: null, host: 'web' };
+  const N = { onStt: null, _tts: {}, _ai: {}, _perm: null, host: 'web' };
   let seq = 0;
 
   N._evt = function (e) {
@@ -21,6 +21,8 @@
       const cb = N._tts[e.id]; if (cb && (e.type === 'done' || e.type === 'error')) { delete N._tts[e.id]; cb(); }
       if (e.error === 'noVoice' && ZKV.engine) ZKV.engine.onNoVoice(e.lang);
     }
+    else if (e.kind === 'ai') { const cb = N._ai[e.id]; if (cb) { delete N._ai[e.id]; cb(e); } }
+    else if (e.kind === 'dl') { ZKV.ui && ZKV.ui.onDownload && ZKV.ui.onDownload(e); }
     else if (e.kind === 'perm') { const cb = N._perm; N._perm = null; cb && cb(!!e.granted); }
   };
 
@@ -47,14 +49,24 @@
     N.sttAvailable = () => { try { return !!A.sttAvailable(); } catch (e) { return false; } };
     N.sttStart = o => { A.sttStart(JSON.stringify(o || {})); return Promise.resolve(); };
     N.sttStop = () => { try { A.sttStop(); } catch (e) {} };
-    N.speak = o => new Promise(res => { const id = 't' + (++seq); N._tts[id] = res; A.speak(JSON.stringify(Object.assign({}, o, { id }))); setTimeout(() => N._evt({ kind: 'tts', type: 'done', id }), 15000); });
+    // neural voices need phonemes (voice/g2p.js); null → the native side uses the OS voice
+    const phon = o => String(o.voice || '').startsWith('neural:') && ZKV.g2p ? ZKV.g2p(o.text, o.lang) : null;
+    N.speak = o => new Promise(res => { const id = 't' + (++seq); N._tts[id] = res; A.speak(JSON.stringify(Object.assign({}, o, { id, phonemes: phon(o) }))); setTimeout(() => N._evt({ kind: 'tts', type: 'done', id }), 15000); });
+    N.downloadVoice = id => { try { A.downloadVoice(id); } catch (e) {} };
+    N.deleteVoice = id => { try { A.deleteVoice(id); } catch (e) {} };
     N.stopSpeak = () => { try { A.stopSpeak(); } catch (e) {} Object.keys(N._tts).forEach(k => N._evt({ kind: 'tts', type: 'done', id: k })); };
     N.micPermission = () => new Promise(res => { if (A.hasMic()) return res(true); N._perm = res; A.requestMic(); });
     N.keepAwake = on => { try { A.keepAwake(!!on); } catch (e) {} };
+    N.mediaButtons = on => { try { A.mediaButtons(!!on); } catch (e) {} };
     N.closeApp = () => { try { A.closeApp(); } catch (e) {} };
     // the engine may still be starting: ask again shortly if it answered nothing
     N.voices = lang => new Promise(res => { const get = () => { try { return JSON.parse(A.voices(lang) || '[]'); } catch (e) { return []; } }; const v = get(); v.length ? res(v) : setTimeout(() => res(get()), 900); });
     N.installVoices = () => { try { A.installVoices(); } catch (e) {} };
+    // on-device AI (Gemini Nano): answers arrive as {kind:'ai', id, status|text} events
+    const aiCall = (fn, ...args) => new Promise(res => { const id = 'a' + (++seq); N._ai[id] = res; try { A[fn](id, ...args); } catch (e) { delete N._ai[id]; res({}); } setTimeout(() => { if (N._ai[id]) { delete N._ai[id]; res({}); } }, 20000); });
+    N.aiStatus = () => aiCall('aiStatus').then(r => r.status || 'unavailable');
+    N.aiPrepare = () => aiCall('aiPrepare').then(r => r.status || 'unavailable');
+    N.aiRewrite = prompt => aiCall('aiRewrite', prompt).then(r => r.text || null);
   } else if (capP()) {
     N.host = 'ios';
     const P = capP();
@@ -69,6 +81,9 @@
     N.keepAwake = on => { P.keepAwake({ on: !!on }).catch(() => {}); };
     N.closeApp = () => {}; // iOS does not allow an app to close itself
     N.voices = lang => P.voices({ lang }).then(r => r.voices || [], () => []);
+    N.aiStatus = () => P.aiStatus().then(r => r.status || 'unavailable', () => 'unavailable');
+    N.aiPrepare = () => P.aiPrepare().then(r => r.status || 'unavailable', () => 'unavailable');
+    N.aiRewrite = prompt => P.aiRewrite({ prompt }).then(r => r.text || null, () => null);
   } else {
     const SR = root.SpeechRecognition || root.webkitSpeechRecognition;
     let rec = null;
@@ -132,11 +147,13 @@
       needSamplesFor: 'için en az 3 ses kaydı gerekiyor', recHelp: 'Her kayıtta zikri BİR kez söyleyin. Kaydı siz başlatıp bitirirsiniz; uzun zikirler de olur. En az 3 kayıt yapın, ne kadar çok olursa o kadar iyi tanır.',
       recStart: 'Kaydet', recStop: 'Bitir', play: 'Dinle', del: 'Sil', ready: 'Hazır', feedback: 'Sesli geri bildirim (sayıldı / anlaşılamadı)',
       narrLang: 'Okuma dili', voicePick: 'Ses (kişi)', voiceAuto: 'Otomatik (en iyi kalite)', pitch: 'Ton', format: 'Okuma biçimi', fName: 'Sadece zikir', fNameCount: 'Zikir + sayı',
+      qNeural: 'Doğal (cihazda)', dlSize: 'indir', downloading: 'Ses indiriliyor', dlDone: 'Ses indirildi', dlFail: 'Ses indirilemedi',
       preview: 'Sesi dinle', qPremium: 'Premium', qEnhanced: 'Gelişmiş', qDefault: 'Standart', female: 'Kadın', male: 'Erkek', online: 'internet ister',
       noVoice: 'Bu dil için telefonda ses yok', getVoiceIos: 'Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler bölümünden bu dilin Gelişmiş veya Premium sesini indirin. İndirilen ses internetsiz çalışır.',
       getVoiceAndroid: 'Google ses verilerinden bu dilin sesini indirin; indirilen ses internetsiz çalışır.', getVoiceBtn: 'Ses indir',
       wake: '"Hey Zikirci" deyince dinlemeye başla', wakeHelp: 'Uygulama açıkken "Zikirci" ya da "Hey Zikirci" deyin; isterseniz komutu hemen ekleyin: "Zikirci, sayacı sıfırla". Seslendirme sırasında "durdur" demeniz yeter. Kayıt gerekmez; ses kayıtlarınızla sayarken de çalışması için "Zikirci" kelimesini 3 kez kaydedin.', wakeRec: '"Zikirci" kayıtları (isteğe bağlı)',
-      sayNewName: 'Yeni adı söyleyin', recPaceHelp: 'Kayıt kendi hızında çalınır, hiç hızlandırılmaz ya da yavaşlatılmaz. Okumalar arasındaki bekleme süresini Aralık ile ayarlayın.',
+      sayNewName: 'Yeni adı söyleyin', ai: 'Anlamadığım komutlarda cihazdaki yapay zekâyı kullan', aiThinking: 'Düşünüyorum…',
+      aiHelp: { available: 'Hazır: telefondaki yapay zekâ (Gemini Nano / Apple Intelligence) internetsiz çalışır; yalnızca söylediğinizi uygulamanın bildiği bir komuta çevirir.', downloadable: 'Açınca model telefona bir kez indirilir.', downloading: 'Model indiriliyor…', unavailable: 'Bu cihazda desteklenmiyor (Android: Pixel 9/10 ve benzeri, iPhone: Apple Intelligence olan modeller ve iOS 26).' }, sttLang: 'Konuşma tanıma dili', sttOffline: 'İnternetsiz tanıma (kapalıysa daha doğru, internet ister)', recPaceHelp: 'Kayıt kendi hızında çalınır, hiç hızlandırılmaz ya da yavaşlatılmaz. Okumalar arasındaki bekleme süresini Aralık ile ayarlayın.',
       listeningNow: 'Dinliyorum…', saySomething: 'Bir komut söyleyin', didYouMean: 'Bunlardan birini mi demek istediniz?', notHeard: 'Bir şey duyamadım', again: 'Tekrar dinle', done: 'Tamam'
     },
     en: {
@@ -175,11 +192,13 @@
       needSamplesFor: 'needs at least 3 voice recordings', recHelp: 'Say the dhikr ONCE per recording. You start and stop it, so long dhikrs fit. Record at least 3; more recordings, better recognition.',
       recStart: 'Record', recStop: 'Stop', play: 'Play', del: 'Delete', ready: 'Ready', feedback: 'Sound feedback (counted / not recognised)',
       narrLang: 'Reading language', voicePick: 'Voice', voiceAuto: 'Automatic (best quality)', pitch: 'Pitch', format: 'Reading format', fName: 'Dhikr only', fNameCount: 'Dhikr + count',
+      qNeural: 'Natural (on device)', dlSize: 'download', downloading: 'Downloading voice', dlDone: 'Voice downloaded', dlFail: 'Voice download failed',
       preview: 'Preview voice', qPremium: 'Premium', qEnhanced: 'Enhanced', qDefault: 'Standard', female: 'Female', male: 'Male', online: 'needs internet',
       noVoice: 'No voice for this language on this phone', getVoiceIos: 'Download this language\'s Enhanced or Premium voice in Settings › Accessibility › Spoken Content › Voices. Downloaded voices work offline.',
       getVoiceAndroid: 'Download this language\'s voice from Google speech data; downloaded voices work offline.', getVoiceBtn: 'Get voice',
       wake: 'Start listening when I say "Hey Dhikrer"', wakeHelp: 'While the app is open say "Dhikrer" or "Hey Dhikrer", optionally followed by the command: "Dhikrer, reset the counter". While reciting, just say "stop". No recording needed; to use it while counting with your recordings, record the word "Dhikrer" 3 times.', wakeRec: '"Dhikrer" recordings (optional)',
-      sayNewName: 'Say the new name', recPaceHelp: 'The recording plays at its own speed, never stretched. Set the wait between recitations with Pause.',
+      sayNewName: 'Say the new name', ai: 'Use the on-device AI for commands I don\'t understand', aiThinking: 'Thinking…',
+      aiHelp: { available: 'Ready: the phone\'s own AI (Gemini Nano / Apple Intelligence) runs offline and only turns what you said into one of the app\'s commands.', downloadable: 'Turning it on downloads the model to the phone once.', downloading: 'Downloading the model…', unavailable: 'Not supported on this device (Android: Pixel 9/10 and similar; iPhone: Apple Intelligence models with iOS 26).' }, sttLang: 'Recognition language', sttOffline: 'Recognise offline (off = more accurate, needs internet)', recPaceHelp: 'The recording plays at its own speed, never stretched. Set the wait between recitations with Pause.',
       listeningNow: 'Listening…', saySomething: 'Say a command', didYouMean: 'Did you mean one of these?', notHeard: 'I didn\'t hear anything', again: 'Listen again', done: 'Done'
     }
   };

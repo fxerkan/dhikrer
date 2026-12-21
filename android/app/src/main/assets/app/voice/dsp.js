@@ -176,7 +176,7 @@
       if (!Q.length) continue;
       for (const r of subDtw(Q, S)) {
         const len = r.end - r.start + 1;
-        if (len < Q.length * 0.4 || len > Q.length * 1.8) continue;   // fast chanting is ~half as long
+        if (len < Q.length * 0.5 || len > Q.length * 1.8) continue;   // fast chanting: down to half the recorded length
         if (r.cost <= threshold) cand.push(r);
       }
     }
@@ -189,13 +189,26 @@
     return { count: taken.length, hits: taken };
   }
 
-  // Threshold from the user's own samples: how far apart their repetitions are.
+  // Threshold from the user's own samples. Genuine: how far their repetitions are from each
+  // other. Impostor: the same recordings with their halves swapped (same voice, same sounds,
+  // other order — like another word). The line sits between the two and adapts to the voice:
+  // where the user's words sound alike it gets strict, so "Elhamdülillah" or "Selam" are
+  // refused even when only one dhikr has recordings.
   function calibrate(templates, sensitivity) {
     sensitivity = sensitivity == null ? 0.5 : sensitivity; // 0 strict .. 1 loose
-    const d = [];
-    for (let i = 0; i < templates.length; i++) for (let j = i + 1; j < templates.length; j++) d.push(dtw(templates[i], templates[j]));
-    const base = d.length ? d.reduce((a, b) => a + b, 0) / d.length : 9;
-    return base * (1.4 + 0.6 * sensitivity);   // streams read a bit less like the samples than the samples read like each other
+    const g = [], im = [];
+    for (let i = 0; i < templates.length; i++) {
+      const h = Math.floor(templates[i].length / 2), rev = templates[i].slice(h).concat(templates[i].slice(0, h));
+      for (let j = 0; j < templates.length; j++) {
+        if (j > i) g.push(dtw(templates[i], templates[j]));
+        im.push(dtw(templates[j], rev));
+      }
+    }
+    const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const base = g.length ? mean(g) : 9;
+    const imp = im.length ? mean(im) : base * 2.2;
+    const k = 0.25 + 0.3 * sensitivity;                // 0.25 .. 0.55 of the way to the impostor
+    return Math.max(base * 1.15, base + (imp - base) * k);
   }
 
   // ------------------------------------------------------------ VAD + spotter
@@ -258,7 +271,12 @@
       this.onCount = opts.onCount || this.onCount || (() => {});
       this.onMiss = opts.onMiss || this.onMiss || (() => {});
     }
-    push(pcm16k) { this.seg.push(pcm16k); }
+    // ignore the mic for a moment (our own beep / the app's click after a count)
+    mute(ms) { this.muteUntil = Date.now() + ms; }
+    push(pcm16k) {
+      if (this.muteUntil && Date.now() < this.muteUntil) { this.seg.push(new Float32Array(pcm16k.length)); return; }
+      this.seg.push(pcm16k);
+    }
     _onSeg(pcm, carriedMs) {
       const S = mfcc(pcm);
       const r = countMatches(this.templates, S, this.threshold);

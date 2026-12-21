@@ -46,6 +46,9 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
     private var ttsReady = false
     private val ttsQueue = ArrayList<JSONObject>()
 
+    // downloadable neural voices (prototype, docs/offline-tts.md)
+    private val neural by lazy { NeuralTts(act) { emit(it) } }
+
     private var pendingWebPerm: PermissionRequest? = null
     // the system permission dialog pauses the activity; don't treat that as leaving
     private var askingPermission = false
@@ -118,6 +121,20 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
     @JavascriptInterface
     fun speak(json: String) {
         val o = try { JSONObject(json) } catch (e: Exception) { return }
+        val vid = o.optString("voice")
+        if (vid.startsWith(NeuralTts.PREFIX)) {
+            val ph = o.optString("phonemes")
+            val id = o.optString("id", "u")
+            // a neural voice speaks what the page could phonemize; anything else falls back to the OS voice
+            if (ph.isNotEmpty() && neural.find(vid)?.let { neural.installed(it) } == true) {
+                neural.speak(vid, ph, o.optDouble("rate", 1.0).toFloat()) { ok ->
+                    if (ok) emit(JSONObject().put("kind", "tts").put("type", "done").put("id", id))
+                    else { o.remove("voice"); ui { if (tts == null) initTts(); if (ttsReady) speakNow(o) else ttsQueue.add(o) } }
+                }
+                return
+            }
+            o.remove("voice")
+        }
         ui {
             if (tts == null) initTts()
             if (ttsReady) speakNow(o) else ttsQueue.add(o)
@@ -131,6 +148,10 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
         val t = tts
         if (t == null || !ttsReady) { ui { if (tts == null) initTts() }; return "[]" }
         val arr = org.json.JSONArray()
+        neural.voicesFor(lang).forEach { v ->
+            arr.put(JSONObject().put("id", NeuralTts.PREFIX + v.id).put("name", v.name).put("lang", v.lang)
+                .put("quality", "neural").put("network", false).put("installed", neural.installed(v)).put("mb", v.mb))
+        }
         voicesFor(lang).forEach { v ->
             arr.put(JSONObject().put("id", v.name).put("name", v.name).put("lang", v.locale.toLanguageTag())
                 .put("quality", if (v.quality >= android.speech.tts.Voice.QUALITY_HIGH) "enhanced" else "default")
@@ -139,16 +160,74 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
         return arr.toString()
     }
 
+    // ---------------------------------------------------------------- on-device AI
+    private fun ai(o: JSONObject) = emit(o.put("kind", "ai"))
+
+    @JavascriptInterface
+    fun aiStatus(id: String) { DeviceAi.status { ai(JSONObject().put("id", id).put("status", it)) } }
+
+    @JavascriptInterface
+    fun aiPrepare(id: String) { DeviceAi.prepare { ai(JSONObject().put("id", id).put("status", it)) } }
+
+    @JavascriptInterface
+    fun aiRewrite(id: String, prompt: String) { DeviceAi.rewrite(prompt) { ai(JSONObject().put("id", id).put("text", it ?: JSONObject.NULL)) } }
+
     /** Opens the system screen that downloads text-to-speech voices. */
     @JavascriptInterface
     fun installVoices() = ui {
         try { act.startActivity(android.content.Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
     }
 
+    /** Downloads a neural voice; progress comes back as {kind:'dl', type:'progress'|'done'|'error', id, pct}. */
+    @JavascriptInterface
+    fun downloadVoice(id: String) = neural.download(id)
+
+    @JavascriptInterface
+    fun deleteVoice(id: String) = neural.delete(id)
+
     @JavascriptInterface
     fun stopSpeak() = ui {
+        neural.stop()
         ttsQueue.clear()
         tts?.stop()
+    }
+
+    // ---------------------------------------------------------------- headset
+    private var media: android.media.session.MediaSession? = null
+
+    /** Headset play/pause button controls the voice features while they are in use. */
+    @JavascriptInterface
+    fun mediaButtons(on: Boolean) = ui {
+        if (!on) { media?.isActive = false; return@ui }
+        val m = media ?: android.media.session.MediaSession(act, "ZikirciVoice").also { ms ->
+            ms.setCallback(object : android.media.session.MediaSession.Callback() {
+                override fun onMediaButtonEvent(i: Intent): Boolean {
+                    val k = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_KEY_EVENT, android.view.KeyEvent::class.java)
+                        else @Suppress("DEPRECATION") i.getParcelableExtra<android.view.KeyEvent>(Intent.EXTRA_KEY_EVENT)
+                    if (k?.action == android.view.KeyEvent.ACTION_DOWN && k.repeatCount == 0)
+                        web.evaluateJavascript("window.ZKV&&ZKV.ui&&ZKV.ui.headset()", null)
+                    return true
+                }
+            })
+            ms.setPlaybackState(android.media.session.PlaybackState.Builder()
+                .setActions(android.media.session.PlaybackState.ACTION_PLAY_PAUSE or android.media.session.PlaybackState.ACTION_PLAY or android.media.session.PlaybackState.ACTION_PAUSE)
+                .setState(android.media.session.PlaybackState.STATE_PLAYING, 0, 1f).build())
+            media = ms
+        }
+        m.isActive = true
+    }
+
+    /** A Bluetooth headset's microphone for speech recognition (Android 12+), else the phone's. */
+    private fun useHeadsetMic(on: Boolean) {
+        if (Build.VERSION.SDK_INT < 31) return
+        val am = act.getSystemService(android.media.AudioManager::class.java) ?: return
+        try {
+            if (!on) { am.clearCommunicationDevice(); return }
+            val dev = am.availableCommunicationDevices.firstOrNull {
+                it.type == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO || it.type == android.media.AudioDeviceInfo.TYPE_BLE_HEADSET
+            } ?: return
+            am.setCommunicationDevice(dev)
+        } catch (_: Exception) {}
     }
 
     @JavascriptInterface
@@ -166,7 +245,7 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
     // ---------------------------------------------------------------- recognition
     private fun startRecognizer(o: JSONObject) {
         recognizer?.destroy()
-        val useOnDevice = !onDeviceFailed && Build.VERSION.SDK_INT >= 33 &&
+        val useOnDevice = !onDeviceFailed && o.optBoolean("offline", true) && Build.VERSION.SDK_INT >= 33 &&
             SpeechRecognizer.isOnDeviceRecognitionAvailable(act)
         recognizer = if (useOnDevice && Build.VERSION.SDK_INT >= 33) SpeechRecognizer.createOnDeviceSpeechRecognizer(act)
         else SpeechRecognizer.createSpeechRecognizer(act)
@@ -185,6 +264,14 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
                 putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L)
                 putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 15000L)
             }
+            // wake word: ONE long segmented session (Android 13+): results arrive per pause,
+            // the mic stays open instead of being closed and reopened every few seconds
+            if (o.optBoolean("segmented") && Build.VERSION.SDK_INT >= 33) {
+                putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 10 * 60 * 1000L)
+            }
+            // the user may prefer server recognition (more accurate) over the on-device one
+            if (o.has("offline")) putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, o.optBoolean("offline"))
             // a spoken command: give the user time to think, end ~2.5 s after they stop
             val silence = o.optLong("silenceMs", 0L)
             if (silence > 0) {
@@ -205,6 +292,12 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
                 if (t.isNotBlank()) { lastText = t; stt("partial", t) }
             }
 
+            override fun onSegmentResults(b: Bundle) {
+                val t = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                if (t.isNotBlank()) stt("segment", t)
+            }
+            override fun onEndOfSegmentedSession() { stt("end", "") }
+
             override fun onResults(b: Bundle?) {
                 val t = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                 stt("final", t.ifBlank { lastText })
@@ -224,6 +317,7 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
                 else stt("error", lastText, error)
             }
         })
+        useHeadsetMic(true)
         try { recognizer?.startListening(intent) } catch (e: Exception) { stt("error", "", -2) }
     }
 
@@ -284,17 +378,26 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
     fun pause() {
         if (askingPermission) return
         ui {
-            web.evaluateJavascript("window.ZKV&&ZKV.engine&&ZKV.engine.stopAll()", null)
+            web.evaluateJavascript("window.ZKV&&ZKV.engine&&(ZKV.engine.stopAll(),ZKV.engine.stopWake())", null)
             recognizer?.cancel()
             tts?.stop()
+            neural.stop()
             act.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
     }
 
+    /** Back in front: the wake word listens again if the user turned it on. */
+    fun resume() = ui {
+        web.evaluateJavascript("window.ZKV&&ZKV.engine&&ZKV.engine.cfg.commands.wake&&ZKV.engine.startWake()", null)
+    }
+
     fun release() {
+        useHeadsetMic(false)
+        try { media?.release() } catch (_: Exception) {}
         try { recognizer?.destroy() } catch (_: Exception) {}
         recognizer = null
         try { tts?.shutdown() } catch (_: Exception) {}
+        try { neural.release() } catch (_: Exception) {}
         tts = null; ttsReady = false
     }
 }
