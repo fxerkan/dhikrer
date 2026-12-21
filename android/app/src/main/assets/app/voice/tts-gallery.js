@@ -22,14 +22,14 @@
     tr: {
       title: 'Doğal sesler (cihazda)', help: 'Sesleri dinleyin, beğendiklerinizi indirin. İndirilen sesler internetsiz çalışır; dilediğiniz kadar indirip silebilirsiniz.',
       lang: 'Dil', listen: 'Dinle', stopPrev: 'Durdur', get: 'İndir', cancel: 'İptal', retry: 'Tekrar dene', use: 'Kullan', inUse: 'Kullanılıyor', del: 'Sil',
-      p_deep: 'Kalın ses', p_mid: 'Orta ses', p_high: 'İnce ses', licence: 'Lisans', source: 'Kaynak', installed: 'İndirilen', none: 'Henüz ses indirilmedi',
+      p_deep: 'Kalın ses', p_mid: 'Orta ses', p_high: 'İnce ses', licence: 'Lisans', licUnknown: 'belirtilmemiş', installed: 'İndirilen', none: 'Henüz ses indirilmedi',
       unsupported: 'Bu cihazda doğal sesler kullanılamıyor.', failed: 'İndirilemedi', natural: 'Doğal (cihazda)', sizeNote: 'Wi-Fi önerilir',
       q_high: 'Yüksek kalite', q_medium: 'İyi kalite', q_low: 'Düşük kalite', q_x_low: 'Küçük boyut', downloaded: 'Ses indirildi', removed: 'Ses silindi'
     },
     en: {
       title: 'Natural voices (on device)', help: 'Listen, then download the ones you like. Downloaded voices work offline; download and delete as many as you want.',
       lang: 'Language', listen: 'Listen', stopPrev: 'Stop', get: 'Download', cancel: 'Cancel', retry: 'Retry', use: 'Use', inUse: 'In use', del: 'Delete',
-      p_deep: 'Deep voice', p_mid: 'Mid voice', p_high: 'High voice', licence: 'Licence', source: 'Source', installed: 'Downloaded', none: 'No voices downloaded yet',
+      p_deep: 'Deep voice', p_mid: 'Mid voice', p_high: 'High voice', licence: 'Licence', licUnknown: 'not stated', installed: 'Downloaded', none: 'No voices downloaded yet',
       unsupported: 'Natural voices are not available on this device.', failed: 'Download failed', natural: 'Natural (on device)', sizeNote: 'Wi-Fi recommended',
       q_high: 'High quality', q_medium: 'Good quality', q_low: 'Low quality', q_x_low: 'Small size', downloaded: 'Voice downloaded', removed: 'Voice deleted'
     }
@@ -197,7 +197,7 @@
         }
         return h('div', { class: 'zkv-tts-card' + (using ? ' on' : '') },
           h('div', { class: 'zkv-tts-name' }, h('b', {}, v.name), ' · ', t('p_' + v.pitch), ' · ', q, have ? ' · ' + mb(this.installed[v.id] || v.bytes) : ''),
-          h('div', { class: 'zkv-tts-lic' }, t('licence') + ': ' + v.licence + ' · ' + t('source') + ': ' + String(v.source).replace(/^https?:\/\//, '').split('/').slice(0, 3).join('/')),
+          h('div', { class: 'zkv-tts-lic' }, t('licence') + ': ' + (v.licence === 'unknown' ? t('licUnknown') : v.licence)),  // never show the repo / URL
           d && !d.failed ? h('div', { class: 'zkv-lvl zkv-tts-bar' }, h('i', { style: 'width:' + (d.pct || 0) + '%' })) : null,
           h('div', { class: 'zkv-tts-acts' }, acts));
       };

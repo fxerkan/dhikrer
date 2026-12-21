@@ -102,7 +102,6 @@
 रूप	ɾˈuːp
 मैंने	mˈɛ̃neː
 करता	kˈʌɾtˌaː
-या	jˈaː
 अभी	ˈʌbʰi
 मिल	mˈɪl
 चाहता	cˈaːhətˌaː
@@ -1073,7 +1072,6 @@
 साँस	sˈãns
 खास	kʰˈaːs
 सबको	sˈʌbkˌoː
-वकील	ʋəkˈiːl
 परीक्षण	pəɾˈiːkʃəɳ
 अद्भुत	ˈʌdbʰʊt
 कुत्ते	kˈʊtːeː
@@ -1103,7 +1101,6 @@
 सका	sˈʌkaː
 जाऊँगा	ɟaːˈunɡaː
 गिरफ्तार	ɡˌɪɾpʰtˈaːɾ
-ला	lˈaː
 लगे	lˈʌɡeː
 एहसास	ˌeːhəsˈaːs
 मस्तिष्क	məstˈɪʂk
@@ -2166,7 +2163,6 @@
 खोने	kʰˈoːneː
 शिव	ʃˈɪʋ
 गंदी	ɡˈʌndi
-अल्लाह	ʌllˈaːh
 कठोर	kəʈʰˈoːɾ
 जिला	ɟˈɪlaː
 रूस	ɾˈuːs
@@ -2690,7 +2686,6 @@
 लव	lˈʌʋ
 पदार्थ	pədˈaːɾtʰ
 हनी	hˈʌni
-व	ʋˈə
 डीके	ɖˈiːkeː
 तीस	tˈiːs
 कैरिना	kˈɛːɾɪnˌaː
@@ -3354,7 +3349,6 @@
 हरी	hˈʌɾi
 बीट्राइस	bˈiːʈɾaːˌɪs
 बेटों	bˈeːʈõ
-अल	ˈʌl
 मरीज	məɾˈiːɟ
 सनकी	sˈʌnkˌi
 दूल्हे	dˈuːlheː
@@ -5494,7 +5488,6 @@
 इरादे	ɪɾˈaːdeː
 मजे	mˈʌɟeː
 डिटेक्टिव	ɖɪʈˈeːkʈɪʋ
-ज़िक्र	zˈɪkɾə
 कंधा	kˈʌndʰaː
 एलिवेटर	ˌeːlɪʋˈeːʈəɾ
 हाइ	hˈaːɪ
@@ -7807,7 +7800,6 @@
 अप्रेंटिस	ʌpɾˈẽːʈɪs
 फाइटर	pʰˈaːɪʈˌəɾ
 गरजना	ɡˈʌɾəɟnaː
-जिक्र	ɟˈɪkɾə
 वाया	ʋˈaːjaː
 पहुंचाने	pˌəhũcˈaːneː
 सीसीबी	sisˈiːbi
@@ -16653,7 +16645,6 @@
 लॉजिक	lˈɔɟɪk
 मुख्यधारा	mˌʊkʰjədʰˈaːɾaː
 अनुसूचित	ˌʌnʊsˈuːcɪt
-मुहम्मद	mʊhˈʌmməd
 त्से	tsˈeː
 ईसाइयों	isˈaːɪjˌõ
 बौद्धों	bˈɔːdʰːõ
@@ -21099,3 +21090,116 @@
 98000	ʌtʰːˈaːnəbeː hˈʌɟaːɾ
 99000	nɪɲjˈaːnəbeː hˈʌɟaːɾ
 100000	ˈeːk lˈaːkʰ
+सुब्हान	sʊbhˈaːn
+अल्लाह	ʌllˈaːh
+sübhanallah	sʊbhˈaːn ʌllˈaːh
+subhanallah	sʊbhˈaːn ʌllˈaːh
+subhan	sʊbhˈaːn
+allah	ʌllˈaːhʊ
+sübhan	sʊbhˈaːn
+सुब्हानअल्लाह	sʊbhˈaːn ʌllˈaːh
+सुभान	sʊbhˈaːn
+सुब्हानल्लाह	sʊbhˈaːn ʌllˈaːh
+अल्हम्दुलिल्लाह	ˌʌlhəmdˌʊlɪllˈaːh
+elhamdülillah	ˌʌlhəmdˌʊlɪllˈaːh
+elhamdulillah	ˌʌlhəmdˌʊlɪllˈaːh
+alhamdulillah	ˌʌlhəmdˌʊlɪllˈaːh
+अलहम्दुलिल्लाह	ˌʌlhəmdˌʊlɪllˈaːh
+अल	ˈʌl
+हम्दु	hˈʌmdʊ
+लिल्लाह	lɪllˈaːh
+el	ˈʌl
+hamdu	hˈʌmdʊ
+lillah	lɪllˈaːh
+al	ˈʌl
+hamdü	hˈʌmdʊ
+अल्लाहु	ʌllˈaːhʊ
+अकबर	ˈʌkəbˌəɾ
+allahu	ʌllˈaːhʊ
+ekber	ˈʌkəbˌəɾ
+akbar	ˈʌkəbˌəɾ
+allahuekber	ʌllˈaːhʊ ˈʌkəbˌəɾ
+allahuakbar	ʌllˈaːhʊ ˈʌkəbˌəɾ
+ला	lˈaː
+इलाहा	ɪlˈaːhaː
+इल्लल्लाह	ˌɪlləllˈaːh
+la	lˈaː
+ilahe	ɪlˈaːhaː
+illallah	ˌɪlləllˈaːh
+ilaha	ɪlˈaːhaː
+lailaheillallah	lˈaː ɪlˈaːhaː ˌɪlləllˈaːh
+lailahaillallah	lˈaː ɪlˈaːhaː ˌɪlləllˈaːh
+इलाह	ɪlˈaːhaː
+अस्तग़फ़िरुल्लाह	ˌʌstəɣfɪɾʊllˈaːh
+estağfirullah	ˌʌstəɣfɪɾʊllˈaːh
+estagfirullah	ˌʌstəɣfɪɾʊllˈaːh
+estağfurullah	ˌʌstəɣfɪɾʊllˈaːh
+estagfurullah	ˌʌstəɣfɪɾʊllˈaːh
+astaghfirullah	ˌʌstəɣfɪɾʊllˈaːh
+अस्तगफिरुल्लाह	ˌʌstəɣfɪɾʊllˈaːh
+अल्लाहि	ʌllˈaːhɪ
+व	ʋˈə
+बिहम्दिही	bɪhˈʌmdɪhˌi
+sübhanallahi	(en)sˌuːbhɐnɐlˈɑːhɪ(hi)
+ve	ʋˈə
+bihamdihi	(en)baɪhamdˈɪhɪ(hi)
+subhanallahi	(en)sˌʌbhɐnɐlˈɑːhɪ(hi)
+wa	ʋˈə
+हौला	hˈɔːlaː
+वला	ʋˈʌlaː
+क़ुव्वता	qˈʊʋʋətˌaː
+इल्ला	ˈɪllaː
+बिल्लाह	bɪllˈaːh
+havle	hˈɔːlaː
+vela	ʋˈʌlaː
+kuvvete	qˈʊʋʋətˌaː
+illa	ˈɪllaː
+billah	bɪllˈaːh
+hawla	hˈɔːlaː
+wala	ʋˈʌlaː
+quwwata	qˈʊʋʋətˌaː
+हौल	hˈɔːlaː
+क़ुव्वत	qˈʊʋʋətˌaː
+अल्लाहुम्मा	ˌʌllaːhˈʊmmaː
+सल्लि	sˈʌllɪ
+अला	ˈʌlaː
+मुहम्मद	mʊhˈʌmməd
+allahumme	ˌʌllaːhˈʊmmaː
+salli	sˈʌllɪ
+ala	ˈʌlaː
+muhammed	mʊhˈʌmməd
+allahumma	ˌʌllaːhˈʊmmaː
+muhammad	mʊhˈʌmməd
+अल्लाहुम्म	ˌʌllaːhˈʊmmaː
+सलावात	sˌəlaːʋˈaːt
+salavat	sˌəlaːʋˈaːt
+salawat	sˌəlaːʋˈaːt
+सलवात	sˌəlaːʋˈaːt
+या	jˈaː
+लतीफ़	lətˈiːf
+ya	jˈaː
+latif	lətˈiːf
+lateef	lətˈiːf
+लतीफ	lətˈiːf
+हस्बुनल्लाह	hˌəsbʊnllˈaːh
+hasbunallah	hˌəsbʊnllˈaːh
+hasbünallah	hˌəsbʊnllˈaːh
+हस्बुनल्लाहु	hˌəsbʊnllˈaːhʊ
+निअमल	nˈɪəmˌəl
+वकील	ʋəkˈiːl
+hasbunallahu	hˌəsbʊnllˈaːhʊ
+nimel	nˈɪəmˌəl
+vekil	ʋəkˈiːl
+nimal	nˈɪəmˌəl
+wakil	ʋəkˈiːl
+बिस्मिल्लाह	bˌɪsmɪllˈaːh
+bismillah	bˌɪsmɪllˈaːh
+बिस्मिल्लाहिर्रहमानिर्रहीम	bˌɪsmɪllˌaːhɪrɾˌəhəmˌaːnɪrɾəhˈiːm
+bismillahirrahmanirrahim	bˌɪsmɪllˌaːhɪrɾˌəhəmˌaːnɪrɾəhˈiːm
+हिर्रहमान	hˌɪrɾəhəmˈaːn
+निर्रहीम	nˌɪrɾəhˈiːm
+ज़िक्र	zˈɪkɾə
+zikir	zˈɪkɾə
+dhikr	zˈɪkɾə
+zikr	zˈɪkɾə
+जिक्र	zˈɪkɾə

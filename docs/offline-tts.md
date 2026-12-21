@@ -2,7 +2,7 @@
 
 Status on 2026-12-21: branch `feature/offline-tts`. It was cut from `feature/voice-control` and has `feature/voice-control` merged in at 68ba8a2. It is not merged anywhere else and has not been released.
 
-The owner decided that the app is non-commercial, so CC BY-NC(-SA) voices are allowed. Each voice's licence and source are shown in the gallery.
+The owner decided that the app is non-commercial, so CC BY-NC(-SA) voices are allowed. Each voice's licence is shown in the gallery (never its repository or URL; an unstated licence reads "belirtilmemiş").
 
 ## Recommendation
 
@@ -90,7 +90,7 @@ sherpa-onnx 2.0.0 **removed espeak-ng and piper-phonemize** (k2-fsa/sherpa-onnx#
     - For Chinese, every character of the list is also included, and words are segmented by longest match down to single characters.
     - The lexicons are espeak's output, i.e. data, not espeak code. They are loaded on first use.
   - **A word that is not covered makes the whole phrase fall back to the OS voice**, so recitation never goes silent. Tested: "Zzyzx qwfp" in English went to the OS voice, and the other six languages went to the neural voice.
-  - Known gap: Hindi dhikr names in Devanagari (such as "सुब्हान") are not in the 20k list, so they fall back to the OS voice. Fix by adding the Devanagari dhikr spellings to the Hindi word list.
+  - Hindi dhikr names: the built-in dhikrs in Devanagari and in Latin (the Turkish defaults such as "Sübhanallah" and English spellings) are in the Hindi lexicon, read as their Devanagari form (`build-lexicon.py --hi-dhikr`). Other user-typed names outside the 20k list still fall back to the OS voice.
 
 ## Own voice (cloning) for dhikrs the user never recorded
 
@@ -114,7 +114,7 @@ What we can do instead:
 
 **What the user sees.** Settings › Sesli Kontrol › Seslendirme (with "Zikir metnini oku") has a **"Doğal sesler (cihazda)"** block:
 - a language selector, which defaults to the reading language;
-- one card per voice, showing its name, pitch (Kalın / Orta / İnce ses, measured), quality, size, licence and source;
+- one card per voice, showing its name, pitch (Kalın / Orta / İnce ses, measured), quality, size and licence (no repository name or URL);
 - **Dinle**, which plays a bundled ~3 s preview: the voice reading "Sübhanallah. Elhamdülillah. 33" or the equivalent in its language, made with the app's own phonemes;
 - **İndir · 63 MB**, which shows a progress bar with **İptal**; after a failure the button becomes **Tekrar dene**;
 - **Kullan / ✓ Kullanılıyor** and **Sil**;
@@ -180,6 +180,6 @@ The privacy and store review position is unchanged:
 3. Measure on a real mid-range phone, for example the Play test lab devices, and compare fp32 with int8.
 4. Move the native library into a Play Feature Delivery on-demand module. For sideloaded or GitHub APKs, drop x86/x86_64.
 5. iOS: test on a real iPhone, covering audio routing (headset, silent switch), interruptions while downloading, and app size in TestFlight.
-6. Add the Devanagari dhikr spellings to the Hindi lexicon. Consider a larger English list (50k words) for user-typed names.
+6. Consider a larger English list (50k words) for user-typed names.
 7. Own voice: record numbers once and stitch them (option 1 above).
 8. Chinese: try a Matcha or Kokoro-zh voice with its own lexicon, because espeak's Mandarin is weak.
