@@ -148,6 +148,11 @@
       if (has(s, /kaldir|sil|serbest|yok|remove|clear|none|free/)) return [{ type: 'setTarget', n: 0 }];
       if (n != null) return [{ type: 'setTarget', n }];
     }
+    // "zikri 33'e getir", "33'e ilerlet", "sayacı 33 yap", "bring it to 33"
+    if (has(s, /(zikri|zikiri|zikir|sayaci|sayac|count|counter|degeri|bunu|onu)? ?.*\d+ ?(e|a|ye|ya)? (getir|ilerlet|cikar|tasi)$|(bring|move|take) (it |the count )?(up )?to \d+/)) {
+      const n = targetIn(s) != null ? targetIn(s) : (findNumbers(s)[0] || {}).value;
+      if (n != null) return [{ type: 'setCount', n }];
+    }
     if (has(s, /(sayaci|sayac|count|counter|degeri) .*(yap|ayarla|set|olsun)|set (the )?count/)) {
       const n = targetIn(s);
       if (n != null) return [{ type: 'setCount', n }];

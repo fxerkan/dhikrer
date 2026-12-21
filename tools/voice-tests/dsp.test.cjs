@@ -109,3 +109,24 @@ test('sound events: user examples override rules', () => {
   for (let i = 0; i < s.length; i += 1024) se.push(s.subarray(i, i + 1024));
   assert.deepEqual(got, ['knockknockx1', 'clapx1']);
 });
+
+test('another word in the same voice is not counted when only one dhikr has recordings', () => {
+  const samples = [say(A, 1, 1), say(A, 0.95, 1), say(A, 1.05, 1)].map(D.mfcc);
+  const C2 = [[600, 1700, 160], [420, 2100, 180]];                     // a short two-syllable word ("selam")
+  let n = 0;
+  const ks = new D.KeywordSpotter({ templates: samples, sensitivity: 0.5, onCount: k => { n += k; } });
+  const stream = cat([silence(300), say(B, 1, 1), silence(500), say(C2, 1, 1), silence(500), say(B, 0.8, 1.2), silence(600)]);
+  for (let i = 0; i < stream.length; i += 4096) ks.push(stream.subarray(i, i + 4096));
+  ks.seg.flush();
+  assert.equal(n, 0);
+});
+
+test('silence and room noise are never counted', () => {
+  const samples = [say(A, 1, 1), say(A, 0.95, 1), say(A, 1.05, 1)].map(D.mfcc);
+  let n = 0;
+  const ks = new D.KeywordSpotter({ templates: samples, sensitivity: 0.5, onCount: k => { n += k; } });
+  const noise = new Float32Array(SR * 6); for (let i = 0; i < noise.length; i++) noise[i] = (rnd() - 0.5) * 0.02;
+  for (let i = 0; i < noise.length; i += 4096) ks.push(noise.subarray(i, i + 4096));
+  ks.seg.flush();
+  assert.equal(n, 0);
+});

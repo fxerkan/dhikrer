@@ -129,7 +129,7 @@
     },
     sheetSig() {
       const en = E(), st = en.state, s = en.s();
-      return JSON.stringify([this.mode, (en.recording() || {}).zid, this._noVoice, Object.keys(this._voices || {}).join(), st.counting, st.narrating, st.commandListening, st.soundsOn, st.error, en.cfg,
+      return JSON.stringify([this._aiSt, this.mode, (en.recording() || {}).zid, this._noVoice, Object.keys(this._voices || {}).join(), st.counting, st.narrating, st.commandListening, st.soundsOn, st.error, en.cfg,
         s ? s.zikirs.map(z => [z.id, z.name, en.sampleCount(z.id)]) : 0, Object.keys(en.soundExamples).map(k => (en.soundExamples[k] || []).length)]);
     },
     busy() { const st = E().state; return st.counting || st.narrating || st.commandListening || st.soundsOn; },
@@ -139,6 +139,8 @@
       const a = en.cfg.ui.tap;
       if (a && a !== 'ask') this.run(a); else this.open('hub');
     },
+    // headset play/pause: stop what runs, otherwise start the default (recitation if none chosen)
+    headset() { const a = E().cfg.ui.tap; if (this.busy()) this.onFab(); else this.run(a && a !== 'ask' ? a : 'narr'); },
     // the four voice features, started the same way from the menu, the default tap and the settings
     async run(a) {
       const en = E(), st = en.state;
@@ -194,7 +196,9 @@
           st.counting ? t('stop') : t('start') + ' · ' + (z ? z.name : '')),
         st.error ? h('p', { class: 'zkv-help', style: 'color:var(--color-accent)' }, t(st.error)) : null,
         this.row(t('method'), this.sel(c.count.method, [['samples', t('mSamples')], ['auto', t('mAuto')]], v => { en.stopCounting(); en.setCfg('count.method', v); })),
-        c.count.method === 'samples' ? null : h('p', { class: 'zkv-help' }, t('mAutoHelp')),
+        c.count.method === 'samples' ? null : [h('p', { class: 'zkv-help' }, t('mAutoHelp')),
+          this.row(t('sttLang'), this.sel(c.count.lang || 'app', [['app', t('vlApp')], ['tr', 'Türkçe'], ['en', 'English'], ['ar', 'العربية'], ['id', 'Bahasa Indonesia'], ['hi', 'हिन्दी'], ['zh', '中文']], v => { en.stopCounting(); en.setCfg('count.lang', v); })),
+          this.row(t('sttOffline'), this.sw(c.stt.offline !== false, v => en.setCfg('stt.offline', v)))],
         c.count.method === 'samples' ? sampleList : learnList,
         this.row(t('sensitivity'), this.range(c.count.sensitivity, 0, 1, 0.05, v => en.setCfg('count.sensitivity', v))),
         this.row(t('feedback'), this.sw(c.count.feedback, v => en.setCfg('count.feedback', v))),
@@ -227,6 +231,9 @@
         h('p', { class: 'zkv-help' }, t('cmdHelp')),
         h('button', { class: 'zkv-b pri zkv-big', onclick: () => this.assist() }, h('i', { class: 'ph ph-microphone' }), ' ', st.commandListening ? t('listening') : t('speakNow')),
         h('div', { class: 'zkv-hint' }, st.lastHeard || ''),
+        this.row(t('sttLang'), this.sel(c.commands.lang || 'app', [['app', t('vlApp')], ['tr', 'Türkçe'], ['en', 'English'], ['ar', 'العربية'], ['id', 'Bahasa Indonesia'], ['hi', 'हिन्दी'], ['zh', '中文']], v => { en.setCfg('commands.lang', v); if (c.commands.wake) { en.stopWake(); en.startWake(); } })),
+        this.row(t('ai'), this.sw(c.ai.on, async v => { en.setCfg('ai.on', v); en._aiStatus = null; if (v && ZKV.native.aiPrepare && (await ZKV.native.aiStatus()) === 'downloadable') { this._aiSt = 'downloading'; this._sig = null; this.render(); this._aiSt = await ZKV.native.aiPrepare(); } this._sig = null; this.render(); })),
+        this.aiHelp(),
         this.row(t('wake'), this.sw(c.commands.wake, async v => { if (v && ZKV.native.micPermission && !(await ZKV.native.micPermission())) { this.toast(t('micDenied')); return; } en.setCfg('commands.wake', v); v ? en.startWake() : en.stopWake(); })),
         c.commands.wake ? [h('p', { class: 'zkv-help' }, t('wakeHelp')), this.recRow(en.WAKE, t('wakeRec'))] : null,
         h('div', { class: 'zkv-help' }, t('examples')),
@@ -270,6 +277,8 @@
       if (this._assisting) return;
       if (!ZKV.native.sttStart) { this.toast(t('noStt')); return; }
       this._assisting = true; this._liveClosed = false;
+      // the assistant hears only the user: recitation pauses while it listens, then goes on
+      const resumeNarr = en.state.narrating; if (resumeNarr) en.stopNarration();
       en.stopWake(); this.close();
       const closeBtn = () => h('button', { onclick: () => { this._liveClosed = true; ZKV.native.sttStop && ZKV.native.sttStop(); this.liveHide(); } }, t('close'));
       const EXIT = /^(tamam|tamamdir|kapat|kapa|bitti|yeter|vazgec|iptal|tesekkurler|tesekkur ederim|sagol|sag ol|gorusuruz|done|close|thanks|thank you|ok|okay|cancel|thats all|that s all)( (zikirci|dhikrer))?$/;
@@ -285,21 +294,30 @@
           if (!said) { if (++empties >= 2) break; asking = null; continue; }
           empties = 0; chips = null;
           if (EXIT.test(n)) break;
+          if (/^(dur|durdur|stop|sus|kes)$/.test(n)) { this._noResume = true; break; }
           if (asking === 'sayNewName') { en.renameActive(said); this.liveShow('ok', '✓ ' + said); asking = null; await this.pause(900); continue; }
           const cmds = en.parse(said);
           const ok = await en.runText(said);
           if (en._ask === 'rename') { en._ask = null; asking = 'sayNewName'; continue; }
           if (ok) {
             this.liveShow('ok', said); await this.pause(800);
-            if (cmds.some(c => c.type === 'stop' || c.type === 'closeApp' || c.type === 'stopListening')) break;
+            if (cmds.some(c => c.type === 'stop' || c.type === 'closeApp' || c.type === 'stopListening' || (c.type === 'narrate' && !c.on))) { this._noResume = true; break; }
             continue;
           }
-          // not understood: show the closest commands and keep listening
+          // not understood: ask the phone's own AI to rewrite it into a known command
+          if (await en.aiReady()) {
+            this.liveShow('ok', t('aiThinking'));
+            const ai = await en.aiRewrite(said);
+            if (ai && await en.runText(ai)) { this.liveShow('ok', '✦ ' + ai); await this.pause(1100); continue; }
+          }
+          // still not understood: show the closest commands and keep listening
           chips = en.suggest(said).map(x => h('button', { class: 'pri', onclick: async () => { chips = null; const done = await en.runText(x); this.toast((done ? '✓ ' : '') + x); } }, x));
           this.liveShow('unknown', '"' + said + '"', chips.concat([closeBtn()])); await this.pause(1600);
         }
       } finally {
         this._assisting = false; this.liveHide();
+        if (resumeNarr && !this._noResume) en.startNarration();
+        this._noResume = false;
         if (en.cfg.commands.wake) setTimeout(() => en.startWake(), 400);
       }
     },
@@ -346,6 +364,11 @@
     },
     noVoice(lang) { const L = String(lang || '').split('-')[0]; this._noVoice = L; this._voices && delete this._voices[L]; this.toast(t('noVoice')); this.open('narr'); },
 
+    aiHelp() {
+      if (!ZKV.native.aiStatus) return null;
+      if (!this._aiSt) { this._aiSt = '…'; ZKV.native.aiStatus().then(st => { this._aiSt = st; this._sig = null; this.render(); }); return null; }
+      const H = t('aiHelp'); return this._aiSt === '…' ? null : h('p', { class: 'zkv-help' }, (H && H[this._aiSt]) || '');
+    },
     tapSel() { const en = E(); return this.sel(en.cfg.ui.tap, [['ask', t('taAsk')], ['count', t('secCount')], ['narr', t('secNarrate')], ['cmd', t('secCmd')], ['snd', t('secSnd')]], v => en.setCfg('ui.tap', v)); },
     renderHub() {
       const st = E().state;
