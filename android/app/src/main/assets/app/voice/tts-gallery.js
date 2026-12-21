@@ -32,6 +32,34 @@
       p_deep: 'Deep voice', p_mid: 'Mid voice', p_high: 'High voice', licence: 'Licence', source: 'Source', installed: 'Downloaded', none: 'No voices downloaded yet',
       unsupported: 'Natural voices are not available on this device.', failed: 'Download failed', natural: 'Natural (on device)', sizeNote: 'Wi-Fi recommended',
       q_high: 'High quality', q_medium: 'Good quality', q_low: 'Low quality', q_x_low: 'Small size', downloaded: 'Voice downloaded', removed: 'Voice deleted'
+    },
+    ar: {
+      title: 'أصوات طبيعية (على الجهاز)', help: 'استمع ثم نزّل الأصوات التي تعجبك. الأصوات المنزّلة تعمل دون إنترنت؛ نزّل واحذف منها ما تشاء.',
+      lang: 'اللغة', listen: 'استمع', stopPrev: 'إيقاف', get: 'تنزيل', cancel: 'إلغاء', retry: 'إعادة المحاولة', use: 'استخدم', inUse: 'قيد الاستخدام', del: 'حذف',
+      p_deep: 'صوت عميق', p_mid: 'صوت متوسط', p_high: 'صوت حاد', licence: 'الترخيص', source: 'المصدر', installed: 'المنزّلة', none: 'لم تُنزَّل أي أصوات بعد',
+      unsupported: 'الأصوات الطبيعية غير متاحة على هذا الجهاز.', failed: 'تعذّر التنزيل', natural: 'طبيعي (على الجهاز)', sizeNote: 'يُنصح باستخدام Wi-Fi',
+      q_high: 'جودة عالية', q_medium: 'جودة جيدة', q_low: 'جودة منخفضة', q_x_low: 'حجم صغير', downloaded: 'تم تنزيل الصوت', removed: 'تم حذف الصوت'
+    },
+    id: {
+      title: 'Suara alami (di perangkat)', help: 'Dengarkan, lalu unduh yang Anda suka. Suara yang diunduh berjalan tanpa internet; unduh dan hapus sebanyak yang Anda mau.',
+      lang: 'Bahasa', listen: 'Dengarkan', stopPrev: 'Berhenti', get: 'Unduh', cancel: 'Batal', retry: 'Coba lagi', use: 'Gunakan', inUse: 'Digunakan', del: 'Hapus',
+      p_deep: 'Suara berat', p_mid: 'Suara sedang', p_high: 'Suara tinggi', licence: 'Lisensi', source: 'Sumber', installed: 'Terunduh', none: 'Belum ada suara yang diunduh',
+      unsupported: 'Suara alami tidak tersedia di perangkat ini.', failed: 'Gagal mengunduh', natural: 'Alami (di perangkat)', sizeNote: 'Disarankan Wi-Fi',
+      q_high: 'Kualitas tinggi', q_medium: 'Kualitas baik', q_low: 'Kualitas rendah', q_x_low: 'Ukuran kecil', downloaded: 'Suara diunduh', removed: 'Suara dihapus'
+    },
+    hi: {
+      title: 'प्राकृतिक आवाज़ें (डिवाइस पर)', help: 'सुनें, फिर जो पसंद आएँ उन्हें डाउनलोड करें। डाउनलोड की गई आवाज़ें इंटरनेट के बिना चलती हैं; जितनी चाहें डाउनलोड करें और हटाएँ।',
+      lang: 'भाषा', listen: 'सुनें', stopPrev: 'रोकें', get: 'डाउनलोड', cancel: 'रद्द करें', retry: 'फिर कोशिश करें', use: 'उपयोग करें', inUse: 'उपयोग में', del: 'हटाएँ',
+      p_deep: 'भारी आवाज़', p_mid: 'मध्यम आवाज़', p_high: 'पतली आवाज़', licence: 'लाइसेंस', source: 'स्रोत', installed: 'डाउनलोड की गईं', none: 'अभी तक कोई आवाज़ डाउनलोड नहीं हुई',
+      unsupported: 'इस डिवाइस पर प्राकृतिक आवाज़ें उपलब्ध नहीं हैं।', failed: 'डाउनलोड नहीं हो सका', natural: 'प्राकृतिक (डिवाइस पर)', sizeNote: 'Wi-Fi की सलाह दी जाती है',
+      q_high: 'उच्च गुणवत्ता', q_medium: 'अच्छी गुणवत्ता', q_low: 'कम गुणवत्ता', q_x_low: 'छोटा आकार', downloaded: 'आवाज़ डाउनलोड हुई', removed: 'आवाज़ हटाई गई'
+    },
+    zh: {
+      title: '自然语音（设备端）', help: '先试听，再下载你喜欢的声音。下载的声音无需联网即可使用；可随意下载和删除。',
+      lang: '语言', listen: '试听', stopPrev: '停止', get: '下载', cancel: '取消', retry: '重试', use: '使用', inUse: '使用中', del: '删除',
+      p_deep: '低沉声音', p_mid: '中等声音', p_high: '高亢声音', licence: '许可', source: '来源', installed: '已下载', none: '尚未下载任何声音',
+      unsupported: '此设备不支持自然语音。', failed: '下载失败', natural: '自然（设备端）', sizeNote: '建议使用 Wi-Fi',
+      q_high: '高音质', q_medium: '良好音质', q_low: '低音质', q_x_low: '小体积', downloaded: '声音已下载', removed: '声音已删除'
     }
   };
 

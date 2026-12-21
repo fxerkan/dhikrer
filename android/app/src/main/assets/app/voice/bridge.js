@@ -195,6 +195,8 @@
       listeningNow: 'Listening…', saySomething: 'Say a command', didYouMean: 'Did you mean one of these?', notHeard: 'I didn\'t hear anything', again: 'Listen again', done: 'Done'
     }
   };
+  // more languages are added from voice/i18n-more.js (ar, id, hi, zh)
+  ZKV.i18nAdd = (lang, d) => { S[lang] = Object.assign(S[lang] || {}, d); };
   ZKV.i18n = function (k, lang, fb) {
     const L = S[lang] || S[lang === 'tr' ? 'tr' : 'en'] || S.en;
     return L[k] != null ? L[k] : (S.en[k] != null ? S.en[k] : (fb != null ? fb : k));

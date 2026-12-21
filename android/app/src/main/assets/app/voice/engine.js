@@ -359,7 +359,10 @@
     startWakeStt() {
       if (this._wakeStt || !ZKV.native.sttStart || this.state.counting) return;
       this._wakeStt = true; let fails = 0;
-      const WAKE_RE = /(^| )(hey |hay |ey )?(zikirci|zikrci|dhikrer|zikirciyi)( |$)/;
+      // wake word in every app language: Latin spellings as words; Arabic / Hindi / Chinese
+      // spellings as substrings (prefixes glue on, Chinese has no spaces)
+      const ALT = ['الذاكر', 'ذاكر', 'ديكرر', 'धिकरर', '迪克尔'].map(w => ZKV.norm(w)).filter(Boolean);
+      const WAKE_RE = new RegExp('(^| )(hey |hay |ey )?(zikirci|zikrci|dhikrer|zikirciyi)( |$)|(' + ALT.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')');
       const STOP_RE = /(^| )(dur|durdur|stop|yeter|kes|sus|tamam)( |$)/;
       const loop = () => {
         if (!this._wakeStt) return;
@@ -371,7 +374,7 @@
           if (m) {
             const rest = n.slice(m.index + m[0].length).trim();
             this.stopWake();
-            ZKV.ui && ZKV.ui.assist(rest && (ev.type === 'final' || ev.type === 'segment') ? ev.text.replace(/^.*?(zikirci|dhikrer)[,.!]?\s*/i, '') : null);
+            ZKV.ui && ZKV.ui.assist(rest && (ev.type === 'final' || ev.type === 'segment') ? ev.text.replace(/^.*?(zikirci|dhikrer|الذاكر|ذاكر|ديكرر|धिकरर|迪克尔)[,.!،]?\s*/i, '') : null);
             return;
           }
           if (ev.type === 'segment') return;            // long session goes on (Android 13+)
@@ -443,7 +446,7 @@
         if (ev.text) {
           // "Zikirci, ..." while counting = a command, not a repetition
           const nt = ZKV.norm(ev.text);
-          if (this.cfg.commands.wakeWord && /^(zikirci|dhikrer)\b/.test(nt)) { if (ev.type === 'final') this.runText(ev.text); return; }
+          if (this.cfg.commands.wakeWord && (/^(zikirci|dhikrer)\b/.test(nt) || /^(الذاكر|ذاكر|ديكرر|धिकरर|迪克尔)/.test(ev.text.trim()))) { if (ev.type === 'final') this.runText(ev.text); return; }
           const heard = apply(ev.text, ev.type === 'final');
           this.set({ lastHeard: ev.text });
           if (ev.type === 'final' && heard === 0) {
