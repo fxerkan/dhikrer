@@ -2,7 +2,7 @@
 
 Status on 2026-12-21: branch `feature/offline-tts`. It was cut from `feature/voice-control` and has `feature/voice-control` merged in at 68ba8a2. It is not merged anywhere else and has not been released.
 
-The owner decided that the app is non-commercial, so CC BY-NC(-SA) voices are allowed. Each voice's licence is shown in the gallery (never its repository or URL; an unstated licence reads "belirtilmemiş").
+The owner decided that the app is non-commercial, so CC BY-NC(-SA) voices are allowed. The gallery cards show no licence, repository or URL (owner's decision); licences are listed in this document and in `voices.json`.
 
 ## Recommendation
 
@@ -114,7 +114,7 @@ What we can do instead:
 
 **What the user sees.** Settings › Sesli Kontrol › Seslendirme (with "Zikir metnini oku") has a **"Doğal sesler (cihazda)"** block:
 - a language selector, which defaults to the reading language;
-- one card per voice, showing its name, pitch (Kalın / Orta / İnce ses, measured), quality, size and licence (no repository name or URL);
+- one card per voice, showing its name, pitch (Kalın / Orta / İnce ses, measured), quality and size (no licence, repository name or URL);
 - **Dinle**, which plays a bundled ~3 s preview: the voice reading "Sübhanallah. Elhamdülillah. 33" or the equivalent in its language, made with the app's own phonemes;
 - **İndir · 63 MB**, which shows a progress bar with **İptal**; after a failure the button becomes **Tekrar dene**;
 - **Kullan / ✓ Kullanılıyor** and **Sil**;
