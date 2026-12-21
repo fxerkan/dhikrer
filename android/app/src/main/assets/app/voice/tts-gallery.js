@@ -63,8 +63,9 @@
       };
     }
     const C = root.Capacitor;
-    if (C && C.getPlatform && C.getPlatform() === 'ios' && C.registerPlugin) {   // iOS
-      const P = (C.Plugins && C.Plugins.ZikirTts) || C.registerPlugin('ZikirTts');
+    const P = C && C.getPlatform && C.getPlatform() === 'ios' &&                  // iOS
+      ((C.Plugins && C.Plugins.ZikirTts) || (C.registerPlugin && C.registerPlugin('ZikirTts')));
+    if (P) {
       P.addListener('evt', e => G._evt(e));
       const ok = p => p.catch(() => null);
       return {

@@ -98,6 +98,9 @@ and `ios/App/App/ZikirVoicePlugin.swift` (registered in `MainViewController`). T
 default chosen in the menu (`cfg.ui.tap`, default "ask" → the 4-card menu), hold = always the
 menu, tap while anything runs = stop all. The app's Settings tab gets a "Sesli Kontrol" card
 injected by `ui.js` (it opens the full voice settings).
+Natural (neural) voices for recitation: `voice/tts-gallery.js` + `voice/g2p.js` + `voice/tts/`
+(catalogue, previews, lexicons), native `OfflineTts.kt` / `ios/App/OfflineTts`. Run
+`sh tools/tts/fetch-sherpa.sh` once before building either platform. Details: `docs/offline-tts.md`.
 
 ## New-version reminder
 
