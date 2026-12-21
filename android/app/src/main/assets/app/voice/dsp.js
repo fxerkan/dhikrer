@@ -202,25 +202,29 @@
     for (const r of subDtw(Q, S)) { const len = r.end - r.start + 1; if (len >= Q.length * 0.5 && len <= Q.length * 1.8 && r.cost < best) best = r.cost; }
     return best;
   }
+  const swapHalves = t => { const h = Math.floor(t.length / 2); return t.slice(h).concat(t.slice(0, h)); };
+  const median = a => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.floor((b.length - 1) / 2)] : NaN; };
+  // Leave-one-out, like the live stream: each recording is scored by its BEST match among the
+  // others (live speech is scored by its best template too). Medians, so one odd recording can't
+  // loosen the line. Two numbers per recording: cost against the other recordings (genuine) and
+  // against their halves-swapped versions (impostor cohort: same voice, other "word").
   function calibrate(templates, sensitivity) {
     sensitivity = sensitivity == null ? 0.5 : sensitivity; // 0 strict .. 1 loose
-    const g = [], im = [];
-    const swap = t => { const h = Math.floor(t.length / 2); return t.slice(h).concat(t.slice(0, h)); };
-    for (let i = 0; i < templates.length; i++) for (let j = 0; j < templates.length; j++) {
-      if (i === j) continue;
-      g.push(bestSub(templates[i], templates[j]));
-      im.push(bestSub(templates[i], swap(templates[j])));
+    const G = [], I = [], R = [];
+    for (let i = 0; i < templates.length; i++) {
+      let g = Infinity, im = Infinity;
+      for (let j = 0; j < templates.length; j++) if (j !== i) {
+        g = Math.min(g, bestSub(templates[i], templates[j]));
+        im = Math.min(im, bestSub(templates[i], swapHalves(templates[j])));
+      }
+      if (Number.isFinite(g)) { G.push(g); if (Number.isFinite(im)) { I.push(im); R.push(g / im); } }
     }
-    const fin = a => a.filter(Number.isFinite);
-    const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
-    const G = fin(g), I = fin(im);
-    const base = G.length ? mean(G) : 9;
-    // genuine repetitions vary: allow the worst of the user's own pairs plus a little
-    const worst = G.length ? Math.max(...G) : base;
-    const imp = I.length ? mean(I) : base * 1.4;
-    const k = 0.3 + 0.3 * sensitivity;                     // 0.3 .. 0.6 of the way to the impostor
-    const thr = Math.min(Math.max(worst * 1.05, base + (imp - base) * k), imp * 0.97);
-    calibrate.last = { base: +base.toFixed(2), worst: +worst.toFixed(2), imp: +imp.toFixed(2), thr: +thr.toFixed(2) };
+    const g = G.length ? median(G) : 9, imp = I.length ? median(I) : g * 1.5, r = R.length ? median(R) : 0.7;
+    // coarse gate halfway to the impostor; the cohort ratio below does the fine separation
+    const thr = g + (imp - g) * (0.45 + 0.2 * sensitivity);
+    const ratio = Math.min(0.95, r + 0.1 + 0.08 * sensitivity);
+    calibrate.last = { genuine: +g.toFixed(2), imp: +imp.toFixed(2), ratio: +r.toFixed(2), thr: +thr.toFixed(2), maxRatio: +ratio.toFixed(2), all: G.map(x => +x.toFixed(2)) };
+    calibrate.lastRatio = ratio;
     return thr;
   }
 
@@ -281,6 +285,8 @@
       this.templates = opts.templates || this.templates || [];
       this.others = opts.others || this.others || [];
       this.threshold = opts.threshold || this.threshold || calibrate(this.templates, opts.sensitivity);
+      this.maxRatio = opts.maxRatio || this.maxRatio || calibrate.lastRatio || 0.9;
+      this.cohort = this.templates.map(swapHalves);
       this.onCount = opts.onCount || this.onCount || (() => {});
       this.onMiss = opts.onMiss || this.onMiss || (() => {});
       this.onDebug = opts.onDebug || this.onDebug || (() => {});
@@ -308,6 +314,10 @@
       // hits that end inside the carried-over tail were counted by the previous window
       const skip = Math.floor((carriedMs || 0) / 10);
       let hits = r.hits.filter(h => h.end >= skip);
+      // second check: the piece must be clearly closer to the user's recordings than to the
+      // impostor cohort (another sentence is about as far from both)
+      const ratios = hits.map(h => { const piece = S.slice(h.start, h.end + 1); let c = Infinity; for (const t of this.cohort) c = Math.min(c, bestSub(t, piece)); return Number.isFinite(c) ? h.cost / c : 0; });
+      hits = hits.filter((h, i) => ratios[i] <= this.maxRatio);
       let n = hits.length;
       if (n && this.others.length) {
         n = hits.filter(h => {
@@ -315,7 +325,7 @@
           return !this.others.some(o => o.some(t => dtw(t, piece) < h.cost * 0.92));
         }).length;
       }
-      this.onDebug({ ...dbg, costs: r.hits.map(h => +h.cost.toFixed(2)), counted: n });
+      this.onDebug({ ...dbg, costs: r.hits.map(h => +h.cost.toFixed(2)), ratios: ratios.map(x => +x.toFixed(2)), maxRatio: +this.maxRatio.toFixed(2), counted: n });
       if (n > 0) this.onCount(n);
       // speech long enough to be a word, but nothing matched: tell the user
       else if (!carriedMs && pcm.length >= SR * 0.35) this.onMiss();
