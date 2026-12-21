@@ -35,11 +35,12 @@ data class Snapshot(
 
     companion object {
         /** Same ids and names as the phone's first-run list, so early watch counts land on the right dhikr. */
+        val DHIKR = mapOf("tr" to "Zikir", "en" to "Dhikr", "ar" to "ذكر", "id" to "Zikir", "hi" to "ज़िक्र", "zh" to "赞念")
         fun defaults(lang: String = "tr") = Snapshot(
             activeId = "100",
             lang = lang,
             zikirs = listOf(
-                Zikir("100", if (lang == "en") "Dhikr" else "Zikir", 99, 0, pinned = true),
+                Zikir("100", DHIKR[lang] ?: "Dhikr", 99, 0, pinned = true),
                 Zikir("1", "Sübhanallah", 33, 0),
                 Zikir("2", "Elhamdülillah", 33, 0),
                 Zikir("3", "Allahu Ekber", 0, 0),

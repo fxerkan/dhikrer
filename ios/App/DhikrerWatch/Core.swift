@@ -30,9 +30,10 @@ struct Snapshot: Codable, Equatable {
     var active: Zikir? { zikirs.first { $0.id == activeId } ?? zikirs.first }
 
     /// Same ids and names as the phone's first-run list.
+    static let dhikr = ["tr": "Zikir", "en": "Dhikr", "ar": "ذكر", "id": "Zikir", "hi": "ज़िक्र", "zh": "赞念"]
     static func defaults(lang: String = "tr") -> Snapshot {
         Snapshot(activeId: "100", zikirs: [
-            Zikir(id: "100", name: lang == "en" ? "Dhikr" : "Zikir", target: 99, count: 0, pinned: true),
+            Zikir(id: "100", name: Snapshot.dhikr[lang] ?? "Dhikr", target: 99, count: 0, pinned: true),
             Zikir(id: "1", name: "Sübhanallah", target: 33, count: 0),
             Zikir(id: "2", name: "Elhamdülillah", target: 33, count: 0),
             Zikir(id: "3", name: "Allahu Ekber", target: 0, count: 0),

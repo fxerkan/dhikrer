@@ -141,7 +141,7 @@ class WatchStore private constructor(private val ctx: Context) {
     private fun save() { prefs.edit().putString(K_OPS, Json.opsTo(queue.all)).apply() }
 
     private fun loadBase(): Snapshot {
-        val s = prefs.getString(K_BASE, null) ?: return Snapshot.defaults(if (java.util.Locale.getDefault().language == "tr") "tr" else "en")
+        val s = prefs.getString(K_BASE, null) ?: return Snapshot.defaults(java.util.Locale.getDefault().language.let { if (it in setOf("tr", "ar", "id", "hi", "zh")) it else "en" })
         return try { Json.snapshotFrom(JSONObject(s), prefs.getLong(K_BASE_REV, 0)) } catch (e: Exception) { Snapshot.defaults() }
     }
 

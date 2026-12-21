@@ -8,7 +8,7 @@ import WatchKit
 struct DhikrerWatchApp: App {
     @StateObject private var store = WatchStore.shared
     var body: some Scene {
-        WindowGroup { ContentView().environmentObject(store) }
+        WindowGroup { ContentView().environmentObject(store).environment(\.layoutDirection, store.view.lang == "ar" ? .rightToLeft : .leftToRight) }
     }
 }
 
@@ -46,7 +46,7 @@ struct ContentView: View {
         case .reset: store.reset(); store.say(T.s(lang, "reset") + " ✓")
         case .target(let n): store.setTarget(n); store.say(T.s(lang, "target") + ": \(n)")
         case .new(let name, let target):
-            let nm = name.isEmpty ? (lang == "tr" ? "Zikir " : "Dhikr ") + "\(v.zikirs.count + 1)" : name
+            let nm = name.isEmpty ? ((Snapshot.dhikr[lang] ?? "Dhikr") + " ") + "\(v.zikirs.count + 1)" : name
             store.create(nm, target: target); page = 0
             store.say("\(nm) · " + (target > 0 ? "\(target)" : T.s(lang, "free")))
         case .select(let id): store.select(id); page = 0
