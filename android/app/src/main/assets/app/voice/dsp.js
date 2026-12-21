@@ -298,7 +298,9 @@
       let voiced = 0, peak = 0; const en = [];
       for (let st = 0; st + HOP <= pcm.length; st += HOP) { let e = 0, z = 0; for (let i = st; i < st + HOP; i++) { e += pcm[i] * pcm[i]; if (i > st && (pcm[i] >= 0) !== (pcm[i - 1] >= 0)) z++; } e = Math.sqrt(e / HOP); en.push([e, z / HOP]); if (e > peak) peak = e; }
       for (const [e, z] of en) if (e > peak * 0.2 && z < 0.22) voiced++;
-      const minVoiced = Math.max(12, Math.round(this.minLen * 0.3));
+      // 20% of the shortest recording: a softly said dhikr measured 220 ms voiced against 270 ms
+      // needed at 30%; snaps / key presses measured 0-110 ms
+      const minVoiced = Math.max(12, Math.round(this.minLen * 0.2));
       const dbg = { ms: Math.round(pcm.length / 16), voiced: voiced * 10, need: minVoiced * 10, thr: +this.threshold.toFixed(2) };
       if (voiced < minVoiced) { this.onDebug({ ...dbg, decision: 'not-voice' }); return; }
       const S = mfcc(pcm);
