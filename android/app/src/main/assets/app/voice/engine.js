@@ -198,7 +198,11 @@
         case 'stopListening': this.stopCounting(); this.stopSounds(); break;
         case 'stop': this.stopNarration(); this.stopCounting(); break;
         case 'closeApp': this.stopAll(); if (ZKV.native.host === 'ios') ZKV.ui && ZKV.ui.toast(this.t('iosClose')); else ZKV.native.closeApp && ZKV.native.closeApp(); break;
-        case 'listenCommand': await this.listenCommand(); break;
+        case 'listenCommand': ZKV.ui ? ZKV.ui.assist() : await this.listenCommand(); break;
+        case 'rename': {
+          if (!cmd.name) { this._ask = 'rename'; break; }   // the assistant asks for the new name
+          a.updActive({ name: cmd.name }); say(cmd.name); break;
+        }
         case 'unknown': return false;   // the UI offers the closest commands
         default: return false;
       }
@@ -241,7 +245,8 @@
     stopSpeaking() { ZKV.native.stopSpeak ? ZKV.native.stopSpeak() : (root.speechSynthesis && root.speechSynthesis.cancel()); },
 
     // one utterance of speech recognition -> final text (or '' on timeout)
-    recognizeOnce(lang, onPartial) {
+    recognizeOnce(lang, onPartial, opts) {
+      opts = opts || {};
       return new Promise(res => {
         let done = false; const fin = t => { if (!done) { done = true; ZKV.native.onStt = null; res(t || ''); } };
         ZKV.native.onStt = ev => {
@@ -249,10 +254,24 @@
           else if (ev.type === 'final') fin(ev.text);
           else if (ev.type === 'error' || ev.type === 'end') fin(ev.text || '');
         };
-        ZKV.native.sttStart({ lang: lang || this.locale(), continuous: false }).catch(() => fin(''));
-        setTimeout(() => { ZKV.native.sttStop(); fin(''); }, 9000);
+        ZKV.native.sttStart({ lang: lang || this.locale(), continuous: false, silenceMs: opts.silenceMs || 0, waitMs: opts.waitMs || 8000 }).catch(() => fin(''));
+        setTimeout(() => { ZKV.native.sttStop(); fin(''); }, (opts.waitMs || 8000) + 15000);
       });
     },
+
+    // one spoken sentence for the assistant (waits ~12 s for speech, ends 2.5 s after it)
+    async hear(onPartial) {
+      if (ZKV.native.micPermission && !(await ZKV.native.micPermission())) { ZKV.ui && ZKV.ui.toast(this.t('micDenied')); return null; }
+      const resumeCount = this.state.counting, resumeSounds = this.state.soundsOn;
+      this.pauseMic();
+      this.set({ commandListening: true });
+      const text = await this.recognizeOnce(this.locale(), onPartial, { silenceMs: 2500, waitMs: 12000 });
+      this.set({ commandListening: false });
+      if (resumeCount && this.cfg.count.method === 'samples' && !this.state.counting) await this.startCounting();
+      if (resumeSounds) await this.startSounds();
+      return text;
+    },
+    renameActive(name) { const a = this.app(); if (a && name) a.updActive({ name: name.trim() }); },
 
     // push-to-talk command (button, sound trigger or "komut dinle")
     async listenCommand() {
@@ -274,19 +293,57 @@
     // ---------------- wake word: the user's own "Zikirci" recordings, spotted offline
     // on the same mic stream as voice counting, so it also works while counting
     async startWake() {
+      if (!this.cfg.commands.wake || this.state.commandListening || this._rec) return;
       const smp = this.samples[WAKE];
-      if (!smp || smp.mfcc.length < MIN_SAMPLES || this._wakeSink || this.state.commandListening) return;
+      if (!smp || smp.mfcc.length < MIN_SAMPLES) return this.startWakeStt();
+      if (this._wakeSink) return;
       this.wake = new dsp.KeywordSpotter({ templates: smp.mfcc, sensitivity: 0.35, onCount: () => ZKV.ui && ZKV.ui.assist() });
       this._wakeSink = pcm => this.wake && this.wake.push(pcm);
       try { await mic.start(); } catch (e) { this._wakeSink = null; return; }
       mic.sinks.add(this._wakeSink);
     },
-    stopWake() { if (this._wakeSink) { mic.sinks.delete(this._wakeSink); this._wakeSink = null; } this.wake = null; if (!mic.sinks.size) mic.stop(); },
+    stopWake() {
+      if (this._wakeSink) { mic.sinks.delete(this._wakeSink); this._wakeSink = null; } this.wake = null; if (!mic.sinks.size) mic.stop();
+      if (this._wakeStt) { this._wakeStt = false; clearTimeout(this._wakeT); ZKV.native.onStt = null; ZKV.native.sttStop && ZKV.native.sttStop(); }
+    },
+    // no "Zikirci" recordings: listen with the phone's speech recognition instead. Not while
+    // counting with recordings (the mic belongs to the spotter then) or by speech recognition
+    // (that loop already understands "Zikirci, ..." and plain commands).
+    startWakeStt() {
+      if (this._wakeStt || !ZKV.native.sttStart || this.state.counting) return;
+      this._wakeStt = true; let fails = 0;
+      const WAKE_RE = /(^| )(hey |hay |ey )?(zikirci|zikrci|dhikrer|zikirciyi)( |$)/;
+      const STOP_RE = /(^| )(dur|durdur|stop|yeter|kes|sus|tamam)( |$)/;
+      const loop = () => {
+        if (!this._wakeStt) return;
+        ZKV.native.onStt = ev => {
+          if (!this._wakeStt) return;
+          const n = ZKV.norm(ev.text || '');
+          if (n && this.state.narrating && STOP_RE.test(n)) { this.stopNarration(); ZKV.ui && ZKV.ui.toast(this.t('stopped')); }
+          const m = n && WAKE_RE.exec(n);
+          if (m) {
+            const rest = n.slice(m.index + m[0].length).trim();
+            this.stopWake();
+            ZKV.ui && ZKV.ui.assist(rest && ev.type === 'final' ? ev.text.replace(/^.*?(zikirci|dhikrer)[,.!]?\s*/i, '') : null);
+            return;
+          }
+          if (ev.type === 'error') fails++; else if (ev.text) fails = 0;
+          if (ev.type === 'end' || ev.type === 'error' || ev.type === 'final') {
+            clearTimeout(this._wakeT);
+            if (fails > 5) { this._wakeStt = false; return; }   // no permission / no recogniser: give up quietly
+            this._wakeT = setTimeout(loop, ev.type === 'error' ? 1500 : 250);
+          }
+        };
+        ZKV.native.sttStart({ lang: this.locale(), continuous: true }).catch(() => { fails++; this._wakeT = setTimeout(loop, 2000); });
+      };
+      loop();
+    },
 
     // ---------------- counting by voice
     async startCounting() {
       const z = this.active(); if (!z) return;
       this.set({ error: null, errorName: null });
+      if (this._wakeStt) this.stopWake();
       if (this.cfg.count.keepAwake && ZKV.native.keepAwake) ZKV.native.keepAwake(true);
       if (this.cfg.count.method === 'samples') {
         const smp = this.samples[z.id];
@@ -299,6 +356,7 @@
         try { await mic.start(); } catch (e) { this.set({ error: 'micDenied' }); return; }
         mic.sinks.add(this._spotSink);
         this.set({ counting: true, countingId: z.id });
+        if (this.cfg.commands.wake) this.startWake();
       } else {
         if (!ZKV.native.sttStart) { this.set({ error: 'noStt' }); return; }
         if (ZKV.native.micPermission && !(await ZKV.native.micPermission())) { this.set({ error: 'micDenied' }); return; }
@@ -359,6 +417,7 @@
       if (!mic.sinks.size) mic.stop();
       if (ZKV.native.keepAwake && !this.state.narrating) ZKV.native.keepAwake(false);
       this.set({ counting: false });
+      if (this.cfg.commands.wake) setTimeout(() => this.startWake(), 300);
     },
 
     // manual recording: the user starts it, says the dhikr ONCE, and stops it (long
@@ -475,7 +534,8 @@
         const z = a.active();
         if (z.target && z.count >= z.target) { await this.announceTarget(z); break; }
         const smp = this.samples[z.id];
-        if (c.source === 'recording' && smp && smp.clips.length) await this.playClip(smp.clips[smp.clips.length - 1], c.rate);
+        // a recording always plays at its own speed (never stretched); the pause sets the pace
+        if (c.source === 'recording' && smp && smp.clips.length) await this.playClip(smp.clips[smp.clips.length - 1], 1);
         else { const n = this.narrationText(z); await this.speak(c.format === 'nameCount' ? n.text + ', ' + (z.count + 1) : n.text, { lang: n.lang, rate: c.rate }); }
         if (!this.state.narrating || myRun !== this._narrRun) break;
         if (c.countUp) {
