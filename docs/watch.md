@@ -24,7 +24,7 @@ nearby and syncs both ways when the phone is back.
 Watch-only settings: vibrate on tap, milestone vibration, crown counting, button / double
 tap counting, small buttons on the counter (off by default so the screen stays clean), keep
 screen on. The dhikr list, targets and counts are shared with the phone. Text follows the
-phone app's language (Turkish or English for now).
+phone app's language (Turkish, English, Arabic with right-to-left layout, Indonesian, Hindi, Chinese). Voice commands on the watch understand Turkish and English.
 
 ### Voice commands on the watch
 
