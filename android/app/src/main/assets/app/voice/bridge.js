@@ -135,7 +135,8 @@
       preview: 'Sesi dinle', qPremium: 'Premium', qEnhanced: 'Gelişmiş', qDefault: 'Standart', female: 'Kadın', male: 'Erkek', online: 'internet ister',
       noVoice: 'Bu dil için telefonda ses yok', getVoiceIos: 'Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler bölümünden bu dilin Gelişmiş veya Premium sesini indirin. İndirilen ses internetsiz çalışır.',
       getVoiceAndroid: 'Google ses verilerinden bu dilin sesini indirin; indirilen ses internetsiz çalışır.', getVoiceBtn: 'Ses indir',
-      wake: '"Zikirci" deyince dinlemeye başla', wakeHelp: '"Zikirci" kelimesini 3 kez kaydedin. Sesle sayarken de çalışır: "Zikirci, sayacı sıfırla".', wakeRec: '"Zikirci" kayıtları',
+      wake: '"Hey Zikirci" deyince dinlemeye başla', wakeHelp: 'Uygulama açıkken "Zikirci" ya da "Hey Zikirci" deyin; isterseniz komutu hemen ekleyin: "Zikirci, sayacı sıfırla". Seslendirme sırasında "durdur" demeniz yeter. Kayıt gerekmez; ses kayıtlarınızla sayarken de çalışması için "Zikirci" kelimesini 3 kez kaydedin.', wakeRec: '"Zikirci" kayıtları (isteğe bağlı)',
+      sayNewName: 'Yeni adı söyleyin', recPaceHelp: 'Kayıt kendi hızında çalınır, hiç hızlandırılmaz ya da yavaşlatılmaz. Okumalar arasındaki bekleme süresini Aralık ile ayarlayın.',
       listeningNow: 'Dinliyorum…', saySomething: 'Bir komut söyleyin', didYouMean: 'Bunlardan birini mi demek istediniz?', notHeard: 'Bir şey duyamadım', again: 'Tekrar dinle', done: 'Tamam'
     },
     en: {
@@ -177,7 +178,8 @@
       preview: 'Preview voice', qPremium: 'Premium', qEnhanced: 'Enhanced', qDefault: 'Standard', female: 'Female', male: 'Male', online: 'needs internet',
       noVoice: 'No voice for this language on this phone', getVoiceIos: 'Download this language\'s Enhanced or Premium voice in Settings › Accessibility › Spoken Content › Voices. Downloaded voices work offline.',
       getVoiceAndroid: 'Download this language\'s voice from Google speech data; downloaded voices work offline.', getVoiceBtn: 'Get voice',
-      wake: 'Start listening when I say "Dhikrer"', wakeHelp: 'Record the word "Dhikrer" 3 times. Works while counting too: "Dhikrer, reset the counter".', wakeRec: '"Dhikrer" recordings',
+      wake: 'Start listening when I say "Hey Dhikrer"', wakeHelp: 'While the app is open say "Dhikrer" or "Hey Dhikrer", optionally followed by the command: "Dhikrer, reset the counter". While reciting, just say "stop". No recording needed; to use it while counting with your recordings, record the word "Dhikrer" 3 times.', wakeRec: '"Dhikrer" recordings (optional)',
+      sayNewName: 'Say the new name', recPaceHelp: 'The recording plays at its own speed, never stretched. Set the wait between recitations with Pause.',
       listeningNow: 'Listening…', saySomething: 'Say a command', didYouMean: 'Did you mean one of these?', notHeard: 'I didn\'t hear anything', again: 'Listen again', done: 'Done'
     }
   };
