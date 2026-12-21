@@ -46,9 +46,6 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
     private var ttsReady = false
     private val ttsQueue = ArrayList<JSONObject>()
 
-    // downloadable neural voices (prototype, docs/offline-tts.md)
-    private val neural by lazy { NeuralTts(act) { emit(it) } }
-
     private var pendingWebPerm: PermissionRequest? = null
     // the system permission dialog pauses the activity; don't treat that as leaving
     private var askingPermission = false
@@ -121,20 +118,6 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
     @JavascriptInterface
     fun speak(json: String) {
         val o = try { JSONObject(json) } catch (e: Exception) { return }
-        val vid = o.optString("voice")
-        if (vid.startsWith(NeuralTts.PREFIX)) {
-            val ph = o.optString("phonemes")
-            val id = o.optString("id", "u")
-            // a neural voice speaks what the page could phonemize; anything else falls back to the OS voice
-            if (ph.isNotEmpty() && neural.find(vid)?.let { neural.installed(it) } == true) {
-                neural.speak(vid, ph, o.optDouble("rate", 1.0).toFloat()) { ok ->
-                    if (ok) emit(JSONObject().put("kind", "tts").put("type", "done").put("id", id))
-                    else { o.remove("voice"); ui { if (tts == null) initTts(); if (ttsReady) speakNow(o) else ttsQueue.add(o) } }
-                }
-                return
-            }
-            o.remove("voice")
-        }
         ui {
             if (tts == null) initTts()
             if (ttsReady) speakNow(o) else ttsQueue.add(o)
@@ -148,10 +131,6 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
         val t = tts
         if (t == null || !ttsReady) { ui { if (tts == null) initTts() }; return "[]" }
         val arr = org.json.JSONArray()
-        neural.voicesFor(lang).forEach { v ->
-            arr.put(JSONObject().put("id", NeuralTts.PREFIX + v.id).put("name", v.name).put("lang", v.lang)
-                .put("quality", "neural").put("network", false).put("installed", neural.installed(v)).put("mb", v.mb))
-        }
         voicesFor(lang).forEach { v ->
             arr.put(JSONObject().put("id", v.name).put("name", v.name).put("lang", v.locale.toLanguageTag())
                 .put("quality", if (v.quality >= android.speech.tts.Voice.QUALITY_HIGH) "enhanced" else "default")
@@ -166,16 +145,8 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
         try { act.startActivity(android.content.Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
     }
 
-    /** Downloads a neural voice; progress comes back as {kind:'dl', type:'progress'|'done'|'error', id, pct}. */
-    @JavascriptInterface
-    fun downloadVoice(id: String) = neural.download(id)
-
-    @JavascriptInterface
-    fun deleteVoice(id: String) = neural.delete(id)
-
     @JavascriptInterface
     fun stopSpeak() = ui {
-        neural.stop()
         ttsQueue.clear()
         tts?.stop()
     }
@@ -310,7 +281,6 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
             web.evaluateJavascript("window.ZKV&&ZKV.engine&&ZKV.engine.stopAll()", null)
             recognizer?.cancel()
             tts?.stop()
-            neural.stop()
             act.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
     }
@@ -319,7 +289,6 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
         try { recognizer?.destroy() } catch (_: Exception) {}
         recognizer = null
         try { tts?.shutdown() } catch (_: Exception) {}
-        try { neural.release() } catch (_: Exception) {}
         tts = null; ttsReady = false
     }
 }
