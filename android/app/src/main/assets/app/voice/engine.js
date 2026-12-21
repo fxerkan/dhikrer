@@ -405,6 +405,7 @@
           // never start a beep -> miss -> beep loop
           onMiss: () => { this.spotter && this.spotter.mute(700); const now = Date.now(); if (this.cfg.count.feedback && now - (this._missAt || 0) > 2000) { this._missAt = now; beep([330, 247], 70); navigator.vibrate && navigator.vibrate([30, 50, 30]); } },
           onDebug: d => console.log('ZKV count ' + JSON.stringify(d)) });
+        console.log('ZKV calib ' + JSON.stringify(Object.assign({ zikir: z.name, lens: smp.mfcc.map(t => t.length) }, dsp.calibrate.last || {})));
         this._spotSink = pcm => this.spotter && this.spotter.push(pcm);
         try { await mic.start(); } catch (e) { this.set({ error: 'micDenied' }); return; }
         mic.sinks.add(this._spotSink);
@@ -421,6 +422,7 @@
     onHeard(n) {
       const z = this.active();
       if (!this.state.counting || !z || z.id !== this.state.countingId) return;
+      console.log('ZKV voice tap +' + n + ' -> ' + (z.count + n));
       this.tap(n);
     },
     // continuous recognition: each session counts occurrences in its growing
