@@ -74,3 +74,10 @@ test('occurrence counting in transcripts', () => {
   const l = T.variantsFor('La ilahe illallah');
   assert.equal(T.countOccurrences('la ilahe illallah lailaheillallah', l), 2);
 });
+
+test('rename the active dhikr, keeping the spoken spelling', () => {
+  assert.deepEqual(C.parse('zikir başlığını değiştir', ctx), [{ type: 'rename', name: null }]);
+  assert.deepEqual(C.parse('zikrin adını Salavat-ı Şerife yap', ctx), [{ type: 'rename', name: 'Salavat-ı Şerife' }]);
+  assert.deepEqual(C.parse('adını Sübhanallah olarak değiştir', ctx), [{ type: 'rename', name: 'Sübhanallah' }]);
+  assert.deepEqual(C.parse('rename to Morning dhikr', ctx), [{ type: 'rename', name: 'Morning dhikr' }]);
+});

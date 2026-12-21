@@ -101,6 +101,25 @@
     // --- queries
     if (has(s, /kac oldu|kacta|kac tane|kac kaldi|ne kadar kaldi|how many|count is|what s the count|kalan/)) return [{ type: 'speakStatus' }];
 
+    // --- rename the active dhikr ("zikir başlığını değiştir", "adını Salavat yap", "rename to X")
+    const rn = /(^| )(zikr?in |zikri |zikir |sayacin )?(basligini|basligi|baslik|adini|adi|ismini|ismi|ad|isim)( (.+?))? ?(degistir|yap|olsun|olarak degistir|olarak kaydet|koy|guncelle)$/.exec(s) ||
+      /^(rename|change the name|change name)( (to|it to) (.+))?$/.exec(s);
+    if (rn) {
+      const part = (rn[5] || rn[4] || '').replace(/ olarak$/, '').trim();
+      // keep the user's own spelling (ü, ş...) by taking the same words from the raw text
+      let name = '';
+      if (part) {
+        // normalised tokens of the whole sentence, each remembering its original word
+        const map = [];
+        String((ctx && ctx.raw) || '').split(/\s+/).forEach((w, i) => norm(w).split(' ').filter(Boolean).forEach(tk => map.push([tk, i])));
+        const rawWords = String((ctx && ctx.raw) || '').split(/\s+/);
+        const pw = part.split(' ');
+        const at = map.findIndex((_, i) => pw.every((w, k) => map[i + k] && map[i + k][0] === w));
+        name = at >= 0 ? rawWords.slice(map[at][1], map[at + pw.length - 1][1] + 1).join(' ').replace(/[.,!?]+$/, '') : titleCase(part);
+      }
+      return [{ type: 'rename', name: name || null }];
+    }
+
     // --- new dhikr ("yeni zikir başlat 100'e kadar olsun", "new dhikr subhanallah 33 times")
     if (has(s, W('yeni|new|olustur|create')) && has(s, W('zikir|zikr|dhikr|sayac|sayaci|counter|zikri'))) {
       const name = nameFrom(s);
@@ -207,6 +226,7 @@
     const s = norm(text).replace(/^(zikirci|dhikrer|hey zikirci|ok zikirci|tamam zikirci)\b ?/, '');
     if (!s) return [];
     const parts = s.split(SPLIT).map(x => x.trim()).filter(Boolean);
+    ctx = Object.assign({}, ctx, { raw: text });
     const cmds = [];
     for (const p of parts) for (const c of parseClause(p, ctx, p)) cmds.push(c);
     // "yeni zikir başlat ve 100'e kadar olsun": a bare number clause after a new
