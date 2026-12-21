@@ -146,7 +146,10 @@
     // ---------------- app actions (all go through the app's own methods, so
     // haptics, milestones, stats and persistence behave exactly as a finger tap)
     async flush() { const a = this.app(); if (a) await new Promise(r => a.setState({}, r)); },
-    async tap(n) { const a = this.app(); if (!a) return; for (let i = 0; i < (n || 1); i++) { a.tap(); await this.flush(); } },
+    async tap(n, src) {
+      const a = this.app(); if (!a) return;
+      for (let i = 0; i < (n || 1); i++) { a._src = src || 'v'; try { a.tap(); } finally { a._src = null; } await this.flush(); }
+    },
     active() { const a = this.app(); return a ? a.active() : null; },
     lastZikir() {
       const s = this.s(); if (!s) return null;
@@ -216,6 +219,7 @@
       this.set({ lastHeard: text });
       let ok = false;
       for (const c of cmds) if ((await this.exec(c)) !== false) ok = true;
+      const a = this.app(); if (ok && a && a.logEv) a.logEv('cmd');
       return ok;
     },
     // closest example sentences to something we could not parse (offered as choices)
@@ -539,7 +543,7 @@
         else { const n = this.narrationText(z); await this.speak(c.format === 'nameCount' ? n.text + ', ' + (z.count + 1) : n.text, { lang: n.lang, rate: c.rate }); }
         if (!this.state.narrating || myRun !== this._narrRun) break;
         if (c.countUp) {
-          await this.tap(1);
+          await this.tap(1, 'n');
           const z2 = a.active();
           const m = a.milestoneFor ? a.milestoneFor(z2.count) : null;
           if (z2.target && z2.count >= z2.target) { await this.announceTarget(z2); break; }
