@@ -55,3 +55,6 @@ android/huawei.properties
 huawei/watch/entry/src/main/js/default/wearengine.js
 # sherpa-onnx AAR (tools/tts/fetch-sherpa.sh)
 android/app/libs/
+ios/App/OfflineTts/SherpaOnnxC.xcframework/
+ios/App/OfflineTts/.build/
+ios/App/OfflineTts/Package.resolved

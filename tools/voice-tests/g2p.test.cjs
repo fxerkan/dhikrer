@@ -24,3 +24,13 @@ test('arabic built-in phrases, with or without vowel marks; others → null', ()
   assert.strictEqual(G.g2p('مرحبا', 'ar'), null);
   assert.strictEqual(G.g2p('hello', 'en-US'), null);
 });
+
+test('lexicon languages: words, numbers, unknown words → null', async () => {
+  for (const l of ['en', 'id', 'hi', 'ar', 'zh']) assert.ok(await G.loadLex(l), l + ' lexicon');
+  assert.ok(G.g2p('Subhanallah, thirty three.', 'en-US'));
+  assert.strictEqual(G.g2p('qwxzzv', 'en'), null);
+  assert.ok(G.g2p('Subhanallah 33', 'id'));
+  assert.ok(G.g2p('赞美真主。三十三', 'zh-CN'));          // longest match, down to characters
+  const n = G.g2p('1033', 'en');                           // thousands are composed
+  assert.ok(n && n.split(' ').length >= 3, n);
+});

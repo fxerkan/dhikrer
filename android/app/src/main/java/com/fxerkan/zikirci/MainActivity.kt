@@ -34,6 +34,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var web: WebView
     private lateinit var voice: VoiceBridge
+    private var offlineTts: OfflineTts? = null
     private var loaded = false
     private var resumed = false           // between onResume/onPause
     private var leftForegroundAt = 0L     // elapsedRealtime() of last onPause
@@ -143,6 +144,8 @@ class MainActivity : AppCompatActivity() {
             Class.forName("com.fxerkan.zikirci.HuaweiLink").getMethod("start", android.content.Context::class.java)
                 .invoke(null, applicationContext)
         } catch (e: Exception) { /* not a Huawei build */ }
+        // downloadable neural voices for recitation (OfflineTts, assets/app/voice/tts-gallery.js)
+        offlineTts = OfflineTts(this, web).also { web.addJavascriptInterface(it, "ZikirTts") }
         web.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) {
                 runOnUiThread { voice.onWebPermission(request) }
@@ -214,6 +217,7 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         try { unregisterReceiver(screenOff) } catch (e: Exception) {}
         if (::voice.isInitialized) voice.release()
+        offlineTts?.release()
         super.onDestroy()
     }
 

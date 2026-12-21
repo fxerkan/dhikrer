@@ -1,0 +1,533 @@
+{
+ "version": 1,
+ "voices": [
+  {
+   "id": "tr_TR-fahrettin-medium",
+   "lang": "tr",
+   "name": "Fahrettin",
+   "quality": "medium",
+   "bytes": 63202376,
+   "licence": "CC0",
+   "source": "https://github.com/NabuCasa/voice-datasets",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-tr_TR-fahrettin-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 954
+    },
+    {
+     "name": "tr_TR-fahrettin-medium.onnx",
+     "size": 63201422
+    }
+   ],
+   "model": "tr_TR-fahrettin-medium.onnx",
+   "preview": "voice/tts/preview/tr_TR-fahrettin-medium.m4a",
+   "f0": 101,
+   "pitch": "deep"
+  },
+  {
+   "id": "tr_TR-fettah-medium",
+   "lang": "tr",
+   "name": "Fettah",
+   "quality": "medium",
+   "bytes": 63202343,
+   "licence": "CC0",
+   "source": "https://github.com/NabuCasa/voice-datasets",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-tr_TR-fettah-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 921
+    },
+    {
+     "name": "tr_TR-fettah-medium.onnx",
+     "size": 63201422
+    }
+   ],
+   "model": "tr_TR-fettah-medium.onnx",
+   "preview": "voice/tts/preview/tr_TR-fettah-medium.m4a",
+   "f0": 199,
+   "pitch": "high"
+  },
+  {
+   "id": "tr_TR-dfki-medium",
+   "lang": "tr",
+   "name": "DFKI",
+   "quality": "medium",
+   "bytes": 63202343,
+   "licence": "CC BY-NC-SA 4.0",
+   "source": "https://github.com/marytts/dfki-ot-data/",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-tr_TR-dfki-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 921
+    },
+    {
+     "name": "tr_TR-dfki-medium.onnx",
+     "size": 63201422
+    }
+   ],
+   "model": "tr_TR-dfki-medium.onnx",
+   "preview": "voice/tts/preview/tr_TR-dfki-medium.m4a",
+   "f0": 106,
+   "pitch": "deep"
+  },
+  {
+   "id": "ar_JO-kareem-medium",
+   "lang": "ar",
+   "name": "Kareem",
+   "quality": "medium",
+   "bytes": 63202375,
+   "licence": "see source",
+   "source": "https://github.com/AliMokhammad/arabicttstrain/",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-ar_JO-kareem-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 954
+    },
+    {
+     "name": "ar_JO-kareem-medium.onnx",
+     "size": 63201421
+    }
+   ],
+   "model": "ar_JO-kareem-medium.onnx",
+   "preview": "voice/tts/preview/ar_JO-kareem-medium.m4a",
+   "f0": 108,
+   "pitch": "deep"
+  },
+  {
+   "id": "ar_JO-kareem-low",
+   "lang": "ar",
+   "name": "Kareem",
+   "quality": "low",
+   "bytes": 63202375,
+   "licence": "see source",
+   "source": "https://github.com/AliMokhammad/arabicttstrain/",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-ar_JO-kareem-low/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 954
+    },
+    {
+     "name": "ar_JO-kareem-low.onnx",
+     "size": 63201421
+    }
+   ],
+   "model": "ar_JO-kareem-low.onnx",
+   "preview": "voice/tts/preview/ar_JO-kareem-low.m4a",
+   "f0": 103,
+   "pitch": "deep"
+  },
+  {
+   "id": "ar_JO-SA_miro-high-int8",
+   "lang": "ar",
+   "name": "Miro",
+   "quality": "high-int8",
+   "bytes": 18567218,
+   "licence": "see source",
+   "source": "https://huggingface.co/csukuangfj/vits-piper-ar_JO-SA_miro-high-int8",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-ar_JO-SA_miro-high-int8/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 970
+    },
+    {
+     "name": "ar_JO-SA_miro-high.onnx",
+     "size": 18566248
+    }
+   ],
+   "model": "ar_JO-SA_miro-high.onnx",
+   "preview": "voice/tts/preview/ar_JO-SA_miro-high-int8.m4a",
+   "f0": 108,
+   "pitch": "deep"
+  },
+  {
+   "id": "ar_JO-SA_miro_V2-high-int8",
+   "lang": "ar",
+   "name": "Miro V2",
+   "quality": "high-int8",
+   "bytes": 18567217,
+   "licence": "see source",
+   "source": "https://huggingface.co/csukuangfj/vits-piper-ar_JO-SA_miro_V2-high-int8",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-ar_JO-SA_miro_V2-high-int8/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 970
+    },
+    {
+     "name": "ar_JO-SA_miro_V2-high.onnx",
+     "size": 18566247
+    }
+   ],
+   "model": "ar_JO-SA_miro_V2-high.onnx",
+   "preview": "voice/tts/preview/ar_JO-SA_miro_V2-high-int8.m4a",
+   "f0": 111,
+   "pitch": "deep"
+  },
+  {
+   "id": "ar_JO-SA_dii-high-int8",
+   "lang": "ar",
+   "name": "Dii",
+   "quality": "high-int8",
+   "bytes": 18567221,
+   "licence": "see source",
+   "source": "https://huggingface.co/csukuangfj/vits-piper-ar_JO-SA_dii-high-int8",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-ar_JO-SA_dii-high-int8/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 970
+    },
+    {
+     "name": "ar_JO-SA_dii-high.onnx",
+     "size": 18566251
+    }
+   ],
+   "model": "ar_JO-SA_dii-high.onnx",
+   "preview": "voice/tts/preview/ar_JO-SA_dii-high-int8.m4a",
+   "f0": 185,
+   "pitch": "high"
+  },
+  {
+   "id": "en_US-lessac-medium",
+   "lang": "en",
+   "name": "Lessac",
+   "quality": "medium",
+   "bytes": 63202346,
+   "licence": "Blizzard 2013 (non-commercial)",
+   "source": "https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-en_US-lessac-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 921
+    },
+    {
+     "name": "en_US-lessac-medium.onnx",
+     "size": 63201425
+    }
+   ],
+   "model": "en_US-lessac-medium.onnx",
+   "preview": "voice/tts/preview/en_US-lessac-medium.m4a",
+   "f0": 198,
+   "pitch": "high"
+  },
+  {
+   "id": "en_US-amy-medium",
+   "lang": "en",
+   "name": "Amy",
+   "quality": "medium",
+   "bytes": 63202346,
+   "licence": "see source",
+   "source": "https://github.com/MycroftAI/mimic3-voices",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-en_US-amy-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 921
+    },
+    {
+     "name": "en_US-amy-medium.onnx",
+     "size": 63201425
+    }
+   ],
+   "model": "en_US-amy-medium.onnx",
+   "preview": "voice/tts/preview/en_US-amy-medium.m4a",
+   "f0": 210,
+   "pitch": "high"
+  },
+  {
+   "id": "en_US-ryan-medium",
+   "lang": "en",
+   "name": "Ryan",
+   "quality": "medium",
+   "bytes": 63202346,
+   "licence": "CC BY-NC-SA 4.0",
+   "source": "https://www.kaggle.com/datasets/roholazandie/ryanspeech",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-en_US-ryan-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 921
+    },
+    {
+     "name": "en_US-ryan-medium.onnx",
+     "size": 63201425
+    }
+   ],
+   "model": "en_US-ryan-medium.onnx",
+   "preview": "voice/tts/preview/en_US-ryan-medium.m4a",
+   "f0": 164,
+   "pitch": "mid"
+  },
+  {
+   "id": "en_US-hfc_female-medium",
+   "lang": "en",
+   "name": "HFC (female)",
+   "quality": "medium",
+   "bytes": 63202379,
+   "licence": "CC BY-NC-SA 4.0",
+   "source": "https://ast-astrec.nict.go.jp/en/release/hi-fi-captain/",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-en_US-hfc_female-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 954
+    },
+    {
+     "name": "en_US-hfc_female-medium.onnx",
+     "size": 63201425
+    }
+   ],
+   "model": "en_US-hfc_female-medium.onnx",
+   "preview": "voice/tts/preview/en_US-hfc_female-medium.m4a",
+   "f0": 232,
+   "pitch": "high"
+  },
+  {
+   "id": "en_US-hfc_male-medium",
+   "lang": "en",
+   "name": "HFC (male)",
+   "quality": "medium",
+   "bytes": 63202379,
+   "licence": "CC BY-NC-SA 4.0",
+   "source": "https://ast-astrec.nict.go.jp/en/release/hi-fi-captain/",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-en_US-hfc_male-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 954
+    },
+    {
+     "name": "en_US-hfc_male-medium.onnx",
+     "size": 63201425
+    }
+   ],
+   "model": "en_US-hfc_male-medium.onnx",
+   "preview": "voice/tts/preview/en_US-hfc_male-medium.m4a",
+   "f0": 127,
+   "pitch": "deep"
+  },
+  {
+   "id": "en_US-kristin-medium",
+   "lang": "en",
+   "name": "Kristin",
+   "quality": "medium",
+   "bytes": 63532447,
+   "licence": "Public domain",
+   "source": "https://librivox.org",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-en_US-kristin-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 940
+    },
+    {
+     "name": "en_US-kristin-medium.onnx",
+     "size": 63531507
+    }
+   ],
+   "model": "en_US-kristin-medium.onnx",
+   "preview": "voice/tts/preview/en_US-kristin-medium.m4a",
+   "f0": 138,
+   "pitch": "mid"
+  },
+  {
+   "id": "en_US-joe-medium",
+   "lang": "en",
+   "name": "Joe",
+   "quality": "medium",
+   "bytes": 63202324,
+   "licence": "CC0",
+   "source": "https://github.com/NabuCasa/voice-datasets",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-en_US-joe-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 899
+    },
+    {
+     "name": "en_US-joe-medium.onnx",
+     "size": 63201425
+    }
+   ],
+   "model": "en_US-joe-medium.onnx",
+   "preview": "voice/tts/preview/en_US-joe-medium.m4a",
+   "f0": 100,
+   "pitch": "deep"
+  },
+  {
+   "id": "en_US-norman-medium",
+   "lang": "en",
+   "name": "Norman",
+   "quality": "medium",
+   "bytes": 63532447,
+   "licence": "Public domain",
+   "source": "https://librivox.org",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-en_US-norman-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 940
+    },
+    {
+     "name": "en_US-norman-medium.onnx",
+     "size": 63531507
+    }
+   ],
+   "model": "en_US-norman-medium.onnx",
+   "preview": "voice/tts/preview/en_US-norman-medium.m4a",
+   "f0": 85,
+   "pitch": "deep"
+  },
+  {
+   "id": "id_ID-news_tts-medium",
+   "lang": "id",
+   "name": "News TTS",
+   "quality": "medium",
+   "bytes": 62947406,
+   "licence": "see source",
+   "source": "https://www.kaggle.com/code/mpwolke/indic-tts-malayalam-speech-corpus",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-id_ID-news_tts-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 968
+    },
+    {
+     "name": "id_ID-news_tts-medium.onnx",
+     "size": 62946438
+    }
+   ],
+   "model": "id_ID-news_tts-medium.onnx",
+   "preview": "voice/tts/preview/id_ID-news_tts-medium.m4a",
+   "f0": 262,
+   "pitch": "high"
+  },
+  {
+   "id": "hi_IN-priyamvada-medium",
+   "lang": "hi",
+   "name": "Priyamvada",
+   "quality": "medium",
+   "bytes": 63146118,
+   "licence": "CC BY-NC-SA 4.0",
+   "source": "https://huggingface.co/csukuangfj/vits-piper-hi_IN-priyamvada-medium",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-hi_IN-priyamvada-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 940
+    },
+    {
+     "name": "hi_IN-priyamvada-medium.onnx",
+     "size": 63145178
+    }
+   ],
+   "model": "hi_IN-priyamvada-medium.onnx",
+   "preview": "voice/tts/preview/hi_IN-priyamvada-medium.m4a",
+   "f0": 214,
+   "pitch": "high"
+  },
+  {
+   "id": "hi_IN-pratham-medium",
+   "lang": "hi",
+   "name": "Pratham",
+   "quality": "medium",
+   "bytes": 63146118,
+   "licence": "CC BY-NC-SA 4.0",
+   "source": "https://huggingface.co/csukuangfj/vits-piper-hi_IN-pratham-medium",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-hi_IN-pratham-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 940
+    },
+    {
+     "name": "hi_IN-pratham-medium.onnx",
+     "size": 63145178
+    }
+   ],
+   "model": "hi_IN-pratham-medium.onnx",
+   "preview": "voice/tts/preview/hi_IN-pratham-medium.m4a",
+   "f0": 115,
+   "pitch": "deep"
+  },
+  {
+   "id": "hi_IN-rohan-medium",
+   "lang": "hi",
+   "name": "Rohan",
+   "quality": "medium",
+   "bytes": 62947396,
+   "licence": "IndicTTS (IIT Madras)",
+   "source": "https://www.iitm.ac.in/donlab/indictts",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-hi_IN-rohan-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 968
+    },
+    {
+     "name": "hi_IN-rohan-medium.onnx",
+     "size": 62946428
+    }
+   ],
+   "model": "hi_IN-rohan-medium.onnx",
+   "preview": "voice/tts/preview/hi_IN-rohan-medium.m4a",
+   "f0": 140,
+   "pitch": "mid"
+  },
+  {
+   "id": "zh_CN-huayan-medium",
+   "lang": "zh",
+   "name": "Huayan",
+   "quality": "medium",
+   "bytes": 63202330,
+   "licence": "unknown",
+   "source": "https://github.com/PlayVoice/HuaYan_TTS",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-zh_CN-huayan-medium/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 907
+    },
+    {
+     "name": "zh_CN-huayan-medium.onnx",
+     "size": 63201423
+    }
+   ],
+   "model": "zh_CN-huayan-medium.onnx",
+   "preview": "voice/tts/preview/zh_CN-huayan-medium.m4a",
+   "f0": 246,
+   "pitch": "high"
+  },
+  {
+   "id": "zh_CN-huayan-x_low",
+   "lang": "zh",
+   "name": "Huayan",
+   "quality": "x_low",
+   "bytes": 20629750,
+   "licence": "unknown",
+   "source": "https://github.com/PlayVoice/HuaYan_TTS",
+   "base": "https://huggingface.co/csukuangfj/vits-piper-zh_CN-huayan-x_low/resolve/main/",
+   "files": [
+    {
+     "name": "tokens.txt",
+     "size": 763
+    },
+    {
+     "name": "zh_CN-huayan-x_low.onnx",
+     "size": 20628987
+    }
+   ],
+   "model": "zh_CN-huayan-x_low.onnx",
+   "preview": "voice/tts/preview/zh_CN-huayan-x_low.m4a",
+   "f0": 235,
+   "pitch": "high"
+  }
+ ]
+}
