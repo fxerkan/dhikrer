@@ -130,3 +130,15 @@ test('silence and room noise are never counted', () => {
   ks.seg.flush();
   assert.equal(n, 0);
 });
+
+test('finger snaps and key clicks are not voice: never counted', () => {
+  const samples = [say(A, 1, 1), say(A, 0.95, 1), say(A, 1.05, 1)].map(D.mfcc);
+  let n = 0, miss = 0;
+  const ks = new D.KeywordSpotter({ templates: samples, sensitivity: 0.5, onCount: k => { n += k; }, onMiss: () => { miss++; } });
+  const parts = [silence(300)];
+  for (let i = 0; i < 8; i++) { parts.push(burst(60, i % 2 ? 'hi' : 'lo')); parts.push(silence(i % 3 ? 120 : 400)); }
+  const stream = cat(parts.concat([silence(600)]));
+  for (let i = 0; i < stream.length; i += 4096) ks.push(stream.subarray(i, i + 4096));
+  ks.seg.flush();
+  assert.equal(n, 0); assert.equal(miss, 0);
+});
