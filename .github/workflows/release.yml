@@ -57,6 +57,10 @@ jobs:
           keyPassword=$KEY_PASSWORD
           EOF
 
+      # sherpa-onnx native libraries for natural voices are not in git (docs/offline-tts.md)
+      - name: Fetch sherpa-onnx
+        run: sh tools/tts/fetch-sherpa.sh
+
       - name: Build release AAB
         run: ./gradlew :app:bundleRelease
         working-directory: android
@@ -111,6 +115,7 @@ jobs:
       # (No gen_app.mjs — see the android job; committed assets are the source of truth.)
       - name: Build web assets + sync iOS
         run: |
+          sh tools/tts/fetch-sherpa.sh
           npm run ios:web
           npx cap sync ios
 
