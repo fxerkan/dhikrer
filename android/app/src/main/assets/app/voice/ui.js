@@ -164,6 +164,7 @@
       const bars = Array.from(document.querySelectorAll('.zk-app *')).filter(el => { const r = el.getBoundingClientRect(); return r.width >= innerWidth * 0.9 && r.height > 40 && r.height < 120 && r.bottom >= innerHeight - 4; });
       return bars.length ? Math.min(...bars.map(el => el.getBoundingClientRect().top)) : 0;
     },
+    rtl() { return ((E().s() || {}).lang) === 'ar'; },
     busy() { const st = E().state; return st.counting || st.narrating || st.commandListening || st.soundsOn; },
     onFab() {
       const en = E();
@@ -193,6 +194,7 @@
       if (sec !== 'hub') this.openSec = (sec && sec !== 'settings') ? sec : (this.openSec || 'count');
       if (!this.sheet) { this.sheet = h('div', { class: 'zkv-sheet-bg', onclick: e => { if (e.target === this.sheet) this.close(); } }); document.body.appendChild(this.sheet); }
       this.sheet.classList.toggle('center', this.mode === 'hub');
+      this.sheet.dir = this.rtl() ? 'rtl' : 'ltr';
       this._sig = null; this.render();
     },
     close() { if (this.sheet) this.sheet.remove(); this.sheet = null; },
@@ -302,6 +304,7 @@
     // ---- live voice assistant (hold the voice button, the hub's Voice commands card, or the wake word)
     liveShow(state, said, chips) {
       if (!this.live) { this.live = h('div', { class: 'zkv-live' }); document.body.appendChild(this.live); }
+      this.live.dir = this.rtl() ? 'rtl' : 'ltr';
       this.live.className = 'zkv-live' + (state === 'listening' ? '' : ' idle');
       this.live.replaceChildren(h('div', { class: 'glow' }), h('div', { class: 'panel' },
         h('div', { class: 'st' }, state === 'listening' ? t('listeningNow') : state === 'unknown' ? t('didYouMean') : state === 'none' ? t('notHeard') : '✓'),
