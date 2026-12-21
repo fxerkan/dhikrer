@@ -1,7 +1,7 @@
 /* Zikirci voice — downloadable natural (neural) voices for "Recite aloud".
  *
  * A gallery inside the Seslendirme settings: per language, several Piper voices with a
- * short bundled preview (voice/tts/preview/*.m4a, ~12 KB), size and licence. The user
+ * short bundled preview (voice/tts/preview/*.m4a, ~12 KB), and size. The user
  * downloads any number of them (from Hugging Face, resumable), deletes them, and picks
  * one per language; it then shows up in the normal voice picker as "neural:<id>".
  *
