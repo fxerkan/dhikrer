@@ -131,10 +131,8 @@ const restore = `<script>
 if (!scriptBlock.includes('componentDidMount(){')) throw new Error('could not locate componentDidMount for voice hook');
 scriptBlock = scriptBlock.replace('componentDidMount(){', 'componentDidMount(){window.__zkApp=this;');
 const voice = ['text', 'g2p', 'commands', 'dsp', 'bridge', 'i18n-more', 'engine', 'ui', 'tts-gallery']
-  .map(n => `<script src="voice/${n}.js"></script>`).join('
-')
-  + '
-<script src="sync.js"></script>'; // watch sync (docs/watch.md)
+  .map(n => `<script src="voice/${n}.js"></script>`).join('\n')
+  + '\n<script src="sync.js"></script>'; // watch sync (docs/watch.md)
 
 // native bridge: mirror counter state to native, and let native drive taps
 const bridge = `<script>
