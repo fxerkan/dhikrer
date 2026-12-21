@@ -3,9 +3,9 @@
 
 For every voice below it downloads the model once (cache dir), reads its licence from the
 model card, synthesises a ~3 s preview with sherpa-onnx using the app's own phonemes
-(voice/g2p.js, so the preview sounds like the app will), guesses the voice's gender from
-its median pitch, and writes a 32 kbit/s AAC clip (~12 KB). The app ships the clips and the
-catalogue; models are fetched on demand from Hugging Face.
+(voice/g2p.js, so the preview sounds like the app will), measures its median pitch
+(shown as deep / mid / high), and writes a 32 kbit/s AAC clip (~16 KB). The app ships the
+clips and the catalogue; models are fetched on demand from Hugging Face.
 
 Needs: pip install sherpa-onnx soundfile numpy; brew install espeak-ng ffmpeg; node.
 Usage: python3 tools/tts/build-catalog.py <cache-dir>
@@ -25,7 +25,7 @@ VOICES = [
     ('tr', 'vits-piper-tr_TR-fettah-medium', 'Fettah'),
     ('tr', 'vits-piper-tr_TR-dfki-medium', 'DFKI'),
     ('ar', 'vits-piper-ar_JO-kareem-medium', 'Kareem'),
-    ('ar', 'vits-piper-ar_JO-kareem-low', 'Kareem (hafif)'),
+    ('ar', 'vits-piper-ar_JO-kareem-low', 'Kareem'),
     ('ar', 'vits-piper-ar_JO-SA_miro-high-int8', 'Miro'),
     ('ar', 'vits-piper-ar_JO-SA_miro_V2-high-int8', 'Miro V2'),
     ('ar', 'vits-piper-ar_JO-SA_dii-high-int8', 'Dii'),
@@ -42,7 +42,7 @@ VOICES = [
     ('hi', 'vits-piper-hi_IN-pratham-medium', 'Pratham'),
     ('hi', 'vits-piper-hi_IN-rohan-medium', 'Rohan'),
     ('zh', 'vits-piper-zh_CN-huayan-medium', 'Huayan'),
-    ('zh', 'vits-piper-zh_CN-huayan-x_low', 'Huayan (hafif)'),
+    ('zh', 'vits-piper-zh_CN-huayan-x_low', 'Huayan'),
 ]
 PREVIEW = {
     'tr': ['Sübhanallah.', 'Elhamdülillah.', 'Otuz üç.'],
@@ -79,18 +79,22 @@ def phonemes(text, lang):
 
 
 def median_f0(x, sr):
-    """Crude autocorrelation pitch over voiced 40 ms frames; enough to tell low from high voices."""
+    """Autocorrelation pitch over voiced 40 ms frames (first peak near the best one, so no
+    octave errors). Shown as deep / mid / high: we do not guess anyone's gender from it."""
     f0 = []
-    n = int(0.04 * sr)
+    n, lo, hi = int(0.04 * sr), int(sr / 400), int(sr / 70)
     for i in range(0, len(x) - n, n // 2):
         fr = x[i:i + n] - x[i:i + n].mean()
         if np.sqrt((fr ** 2).mean()) < 0.02:
             continue
-        ac = np.correlate(fr, fr, 'full')[n - 1:]
-        lo, hi = int(sr / 400), int(sr / 70)
-        k = lo + int(np.argmax(ac[lo:hi]))
-        if ac[k] > 0.3 * ac[0]:
-            f0.append(sr / k)
+        seg = np.correlate(fr, fr, 'full')[n - 1:][lo:hi]
+        m = seg.max()
+        if m < 0.3 * np.dot(fr, fr):
+            continue
+        for k in range(1, len(seg) - 1):
+            if seg[k] >= 0.85 * m and seg[k] >= seg[k - 1] and seg[k] >= seg[k + 1]:
+                f0.append(sr / (lo + k))
+                break
     return float(np.median(f0)) if f0 else 0.0
 
 
@@ -104,8 +108,12 @@ def licence(repo):
         url = re.search(r'URL:\s*(\S+)', txt)
         if m:
             lic = m.group(1).strip()
-            lic = {'https://creativecommons.org/licenses/by-nc-sa/4.0/': 'CC BY-NC-SA 4.0',
-                   'Attribution 4.0 International': 'CC BY 4.0'}.get(lic, lic)
+            lic = {'See URL': 'see source', 'Unknown': 'unknown', 'public domain': 'Public domain',
+                   'Attribution 4.0 International': 'CC BY 4.0',
+                   'https://www.iitm.ac.in/donlab/indictts/downloads/license.pdf': 'IndicTTS (IIT Madras)',
+                   'https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html': 'Blizzard 2013 (non-commercial)'}.get(lic, lic)
+            if 'by-nc-sa/4.0' in lic:
+                lic = 'CC BY-NC-SA 4.0'
             return lic, url.group(1) if url else f'{HF}/csukuangfj/{repo}'
     return 'see source', f'{HF}/csukuangfj/{repo}'
 
@@ -137,7 +145,7 @@ for lang, repo, name in VOICES:
     lic, src_url = licence(repo)
     q = re.search(r'-(x_low|low|medium|high)', repo).group(1)
     entry = {
-        'id': vid, 'lang': lang, 'name': name, 'gender': 'female' if f0 > 165 else 'male',
+        'id': vid, 'lang': lang, 'name': name, 'f0': round(f0), 'pitch': 'deep' if f0 < 130 else 'mid' if f0 < 180 else 'high',
         'quality': q + ('-int8' if repo.endswith('-int8') else ''),
         'bytes': files[onnx] + files['tokens.txt'], 'licence': lic, 'source': src_url,
         'base': f'{HF}/csukuangfj/{repo}/resolve/main/',
@@ -145,7 +153,7 @@ for lang, repo, name in VOICES:
         'model': onnx, 'preview': f'voice/tts/preview/{vid}.m4a',
     }
     catalog.append(entry)
-    print(f"{vid:34} {entry['gender']:6} f0={f0:5.0f} {entry['bytes'] / 1e6:5.1f} MB  {lic:22} phonemes:{'+'.join(sorted(srcs))}  clip {os.path.getsize(clip) // 1024} KB", flush=True)
+    print(f"{vid:34} {entry['pitch']:5} f0={f0:5.0f} {entry['bytes'] / 1e6:5.1f} MB  {lic:22} phonemes:{'+'.join(sorted(srcs))}  clip {os.path.getsize(clip) // 1024} KB", flush=True)
 
 with open(os.path.join(TTS, 'voices.json'), 'w', encoding='utf-8') as f:
     json.dump({'version': 1, 'voices': catalog}, f, ensure_ascii=False, indent=1)

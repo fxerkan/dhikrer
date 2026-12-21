@@ -130,7 +130,7 @@ const restore = `<script>
 // app's own methods (tap, set, updActive) exactly like a finger tap.
 if (!scriptBlock.includes('componentDidMount(){')) throw new Error('could not locate componentDidMount for voice hook');
 scriptBlock = scriptBlock.replace('componentDidMount(){', 'componentDidMount(){window.__zkApp=this;');
-const voice = ['text', 'g2p', 'commands', 'dsp', 'bridge', 'engine', 'ui']
+const voice = ['text', 'g2p', 'commands', 'dsp', 'bridge', 'engine', 'ui', 'tts-gallery']
   .map(n => `<script src="voice/${n}.js"></script>`).join('\n');
 
 // native bridge: mirror counter state to native, and let native drive taps

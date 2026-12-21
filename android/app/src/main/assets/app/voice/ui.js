@@ -210,6 +210,7 @@
           this.row(t('narrLang'), this.sel(n.voiceLang, [['app', t('vlApp')], ['tr', 'Türkçe'], ['en', 'English'], ['ar', 'العربية'], ['id', 'Bahasa Indonesia'], ['hi', 'हिन्दी'], ['zh', '中文']], v => { this._noVoice = null; en.setCfg('narrate.voiceLang', v); })),
           this.row(t('voicePick'), this.voiceSel()),
           this.voiceHelp(),
+          ZKV.tts ? ZKV.tts.section() : null,                       // natural voices gallery (tts-gallery.js)
           this.row(t('pitch') + ' · ' + (n.pitch || 1).toFixed(2), this.range(n.pitch || 1, 0.6, 1.6, 0.05, v => en.setCfg('narrate.pitch', v))),
           this.row(t('format'), this.sel(n.format || 'name', [['name', t('fName')], ['nameCount', t('fNameCount')]], v => en.setCfg('narrate.format', v))),
           h('button', { class: 'zkv-b', onclick: () => { const zz = en.active(); if (zz) { const x = en.narrationText(zz); en.speak(x.text, { lang: x.lang, rate: n.rate }); } } }, h('i', { class: 'ph ph-speaker-high' }), ' ', t('preview'))
@@ -333,8 +334,8 @@
         if (this._vFor !== L) { this._vFor = L; en.voicesFor(en.locOf(L)).then(v => { this._voices[L] = v; this._vFor = null; this._sig = null; this.render(); }); }
         return this.sel('', [['', '…']], () => {});
       }
-      const q = v => v.quality === 'premium' ? t('qPremium') : v.quality === 'enhanced' ? t('qEnhanced') : t('qDefault');
-      const pretty = (v, i) => (ZKV.native.host === 'android' ? 'Ses ' + (i + 1) : v.name) + ' · ' + q(v) + (v.gender ? ' · ' + t(v.gender) : '') + (v.network ? ' · ' + t('online') : '');
+      const q = v => v.quality === 'neural' ? ZKV.tts.t('natural') : v.quality === 'premium' ? t('qPremium') : v.quality === 'enhanced' ? t('qEnhanced') : t('qDefault');
+      const pretty = (v, i) => (ZKV.native.host === 'android' && v.quality !== 'neural' ? 'Ses ' + (i + 1 - list.filter(x => x.quality === 'neural').length) : v.name) + ' · ' + q(v) + (v.gender ? ' · ' + t(v.gender) : '') + (v.network ? ' · ' + t('online') : '');
       return this.sel((en.cfg.narrate.voice || {})[L] || '', [['', t('voiceAuto')]].concat(list.map((v, i) => [v.id, pretty(v, i)])),
         v => { en.cfg.narrate.voice = Object.assign({}, en.cfg.narrate.voice, { [L]: v }); en.save(); });
     },
