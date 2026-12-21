@@ -14,11 +14,32 @@
   const LOCALE = { tr: 'tr-TR', en: 'en-US', ar: 'ar-SA', id: 'id-ID', hi: 'hi-IN', zh: 'zh-CN' };
   const TABS = ['sayac', 'kutup', 'stat', 'ayar'];
   const DESIGNS = ['klasik', 'birlesik', 'tespih'];
+  const WAKE = '__wake';            // samples of the user saying "Zikirci" (wake word)
+  const MIN_SAMPLES = 3;            // recordings needed per dhikr before counting by voice
+
+  // short earcons so the user hears whether a repetition counted (high tick) or was
+  // heard but not recognised (two low beeps). Kept under the segmenter's 220 ms
+  // minimum so the mic never treats our own beep as speech.
+  let beepCtx = null;
+  function beep(freqs, ms) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      beepCtx = beepCtx || new Ctx(); if (beepCtx.state === 'suspended') beepCtx.resume();
+      let t = beepCtx.currentTime;
+      freqs.forEach(f => {
+        const o = beepCtx.createOscillator(), g = beepCtx.createGain();
+        o.frequency.value = f; o.type = 'sine';
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+        o.connect(g); g.connect(beepCtx.destination); o.start(t); o.stop(t + ms / 1000 + 0.02);
+        t += (ms + 45) / 1000;
+      });
+    } catch (e) {}
+  }
 
   const DEFAULTS = {
-    count: { enabled: false, method: 'samples', sensitivity: 0.5, keepAwake: true },
-    narrate: { source: 'tts', voiceLang: 'app', rate: 1, gapMs: 1200, countUp: true, stops: 'voice', atTarget: 'voice', stopAtTarget: true },
-    commands: { enabled: true, wakeWord: true },
+    count: { enabled: false, method: 'samples', sensitivity: 0.5, keepAwake: true, feedback: true },
+    narrate: { source: 'tts', voiceLang: 'app', voice: {}, rate: 1, pitch: 1, format: 'name', gapMs: 1200, countUp: true, stops: 'voice', atTarget: 'voice', stopAtTarget: true },
+    commands: { enabled: true, wakeWord: true, wake: false },
     sounds: { enabled: false, map: { 'snap1': 'tab+1', 'snap2': 'tab-1', 'clap2': 'listenCommand', 'clap3': 'closeApp', 'knock1': 'increment' } },
     ui: { tap: 'ask' },
     aliases: {}
@@ -119,6 +140,7 @@
       for (const [id, v] of Object.entries(all)) this.samples[id] = { clips: v.clips || [], mfcc: (v.mfcc || []).map(fromPlain) };
       this.soundExamples = await store.all('sounds').catch(() => ({}));
       if (this.cfg.sounds.enabled) this.startSounds().catch(() => {});
+      if (this.cfg.commands.wake) this.startWake().catch(() => {});
     },
 
     // ---------------- app actions (all go through the app's own methods, so
@@ -177,19 +199,27 @@
         case 'stop': this.stopNarration(); this.stopCounting(); break;
         case 'closeApp': this.stopAll(); if (ZKV.native.host === 'ios') ZKV.ui && ZKV.ui.toast(this.t('iosClose')); else ZKV.native.closeApp && ZKV.native.closeApp(); break;
         case 'listenCommand': await this.listenCommand(); break;
-        case 'unknown': { const ex = this.t('ex'); ZKV.ui && ZKV.ui.toast('"' + (cmd.text || '') + '" ' + this.t('notCommand') + (Array.isArray(ex) ? ' · ' + this.t('tryLike') + ': "' + ex[2] + '"' : '')); return false; }
+        case 'unknown': return false;   // the UI offers the closest commands
         default: return false;
       }
       return true;
     },
 
+    parse(text) { const s = this.s(); return s ? commands.parse(text, { zikirs: s.zikirs, themeLabels: {} }) : []; },
+    // runs a spoken sentence; returns whether any part of it was understood
     async runText(text) {
-      const s = this.s(); if (!s) return;
-      const themeLabels = {};
-      const cmds = commands.parse(text, { zikirs: s.zikirs, themeLabels });
+      const cmds = this.parse(text); if (!cmds.length) return false;
       this.set({ lastHeard: text });
-      ZKV.ui && ZKV.ui.toast('🎙 ' + text);
-      for (const c of cmds) await this.exec(c);
+      let ok = false;
+      for (const c of cmds) if ((await this.exec(c)) !== false) ok = true;
+      return ok;
+    },
+    // closest example sentences to something we could not parse (offered as choices)
+    suggest(text) {
+      const ex = this.t('ex'); if (!Array.isArray(ex)) return [];
+      const a = ZKV.norm(text).split(' ').filter(w => w.length > 1);
+      const score = e => { const b = ZKV.norm(e).split(' '); let s = 0; for (const w of a) { let best = 0; for (const x of b) best = Math.max(best, ZKV.similarity(w, x)); s += best; } return s / Math.max(1, a.length); };
+      return ex.map(e => [e, score(e)]).sort((x, y) => y[1] - x[1]).slice(0, 3).map(x => x[0]);
     },
 
     // ---------------- speech (native first, web fallback)
@@ -197,8 +227,10 @@
       opts = opts || {};
       const lang = opts.lang || this.locale();
       const rate = opts.rate || 1;
+      const n = this.cfg.narrate;
+      const voice = (n.voice || {})[lang.split('-')[0]] || '';
       return new Promise(res => {
-        if (ZKV.native.speak) return ZKV.native.speak({ text, lang, rate }).then(res, res);
+        if (ZKV.native.speak) return ZKV.native.speak({ text, lang, rate, pitch: n.pitch || 1, voice }).then(res, res);
         if (root.speechSynthesis && root.SpeechSynthesisUtterance) {
           const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
           u.onend = u.onerror = () => res(); root.speechSynthesis.speak(u);
@@ -230,23 +262,39 @@
       this.pauseMic();
       this.set({ commandListening: true });
       if (this.state.narrating) this.stopSpeaking();
-      const text = await this.recognizeOnce(this.locale(), p => ZKV.ui && ZKV.ui.hint(p));
+      const text = await this.recognizeOnce(this.locale(), p => ZKV.ui && ZKV.ui.heard(p));
       this.set({ commandListening: false });
-      if (text) await this.runText(text);
-      if (resumeCount && this.cfg.count.method === 'samples') await this.startCounting();
+      const ok = text ? await this.runText(text) : false;
+      if (resumeCount && this.cfg.count.method === 'samples' && !this.state.counting) await this.startCounting();
       if (resumeSounds) await this.startSounds();
+      if (this.cfg.commands.wake) this.startWake();
+      return { text, ok };
     },
+
+    // ---------------- wake word: the user's own "Zikirci" recordings, spotted offline
+    // on the same mic stream as voice counting, so it also works while counting
+    async startWake() {
+      const smp = this.samples[WAKE];
+      if (!smp || smp.mfcc.length < MIN_SAMPLES || this._wakeSink || this.state.commandListening) return;
+      this.wake = new dsp.KeywordSpotter({ templates: smp.mfcc, sensitivity: 0.35, onCount: () => ZKV.ui && ZKV.ui.assist() });
+      this._wakeSink = pcm => this.wake && this.wake.push(pcm);
+      try { await mic.start(); } catch (e) { this._wakeSink = null; return; }
+      mic.sinks.add(this._wakeSink);
+    },
+    stopWake() { if (this._wakeSink) { mic.sinks.delete(this._wakeSink); this._wakeSink = null; } this.wake = null; if (!mic.sinks.size) mic.stop(); },
 
     // ---------------- counting by voice
     async startCounting() {
       const z = this.active(); if (!z) return;
-      this.set({ error: null });
+      this.set({ error: null, errorName: null });
       if (this.cfg.count.keepAwake && ZKV.native.keepAwake) ZKV.native.keepAwake(true);
       if (this.cfg.count.method === 'samples') {
         const smp = this.samples[z.id];
-        if (!smp || smp.mfcc.length < 2) { this.set({ error: 'needSamples' }); ZKV.ui && ZKV.ui.open('count'); return; }
+        if (!smp || smp.mfcc.length < MIN_SAMPLES) { this.set({ error: 'needSamples', errorName: z.name, errorHave: smp ? smp.mfcc.length : 0 }); return; }
         const others = Object.entries(this.samples).filter(([id, v]) => String(id) !== String(z.id) && v.mfcc.length).map(([, v]) => v.mfcc);
-        this.spotter = new dsp.KeywordSpotter({ templates: smp.mfcc, others, sensitivity: this.cfg.count.sensitivity, onCount: n => this.onHeard(n) });
+        this.spotter = new dsp.KeywordSpotter({ templates: smp.mfcc, others, sensitivity: this.cfg.count.sensitivity,
+          onCount: n => { this.onHeard(n); if (this.cfg.count.feedback) beep([1320], 55); },
+          onMiss: () => { if (this.cfg.count.feedback) { beep([330, 247], 70); navigator.vibrate && navigator.vibrate([30, 50, 30]); } } });
         this._spotSink = pcm => this.spotter && this.spotter.push(pcm);
         try { await mic.start(); } catch (e) { this.set({ error: 'micDenied' }); return; }
         mic.sinks.add(this._spotSink);
@@ -275,6 +323,7 @@
         const n = ZKV.countOccurrences(text, variants, 0.78 - 0.12 * this.cfg.count.sensitivity);
         if (n > counted) { this.onHeard(n - counted); counted = n; }
         if (final) counted = 0;
+        return n;
       };
       ZKV.native.onStt = ev => {
         if (!this.state.counting) return;
@@ -282,8 +331,12 @@
           // "Zikirci, ..." while counting = a command, not a repetition
           const nt = ZKV.norm(ev.text);
           if (this.cfg.commands.wakeWord && /^(zikirci|dhikrer)\b/.test(nt)) { if (ev.type === 'final') this.runText(ev.text); return; }
-          apply(ev.text, ev.type === 'final');
+          const heard = apply(ev.text, ev.type === 'final');
           this.set({ lastHeard: ev.text });
+          if (ev.type === 'final' && heard === 0) {
+            const cmds = this.parse(ev.text).filter(c => c.type !== 'unknown' && c.type !== 'increment');
+            if (cmds.length) { this.runText(ev.text).then(ok => ok && ZKV.ui && ZKV.ui.toast('✓ ' + ev.text)); }
+          }
         }
         if (ev.type === 'end' || ev.type === 'error' || ev.type === 'final') {
           clearTimeout(this._sttT); this._sttT = setTimeout(() => this._sttLoop(), ev.type === 'error' ? 400 : 60);
@@ -292,6 +345,7 @@
       ZKV.native.sttStart({ lang: this.locale(), continuous: true }).catch(() => this.set({ error: 'noStt', counting: false }));
     },
     pauseMic() {
+      this.stopWake();
       if (this._spotSink) mic.sinks.delete(this._spotSink);
       if (this._soundSink) mic.sinks.delete(this._soundSink);
       mic.stop();
@@ -306,6 +360,45 @@
       if (ZKV.native.keepAwake && !this.state.narrating) ZKV.native.keepAwake(false);
       this.set({ counting: false });
     },
+
+    // manual recording: the user starts it, says the dhikr ONCE, and stops it (long
+    // dhikrs fit); 20 s cap. One recording = one template.
+    async beginSample(zid) {
+      if (this._rec) return;
+      if (this.state.counting) this.stopCounting();
+      if (this.state.narrating) this.stopNarration();
+      await mic.start();
+      const r = this._rec = { zid, chunks: [], got: 0, at: Date.now() };
+      r.sink = pcm => { r.chunks.push(pcm); r.got += pcm.length; if (r.got >= 16000 * 20) this.endSample(); };
+      mic.sinks.add(r.sink);
+      this.emit();
+    },
+    recording() { return this._rec ? { zid: this._rec.zid, ms: Date.now() - this._rec.at } : null; },
+    async endSample() {
+      const r = this._rec; if (!r) return 0;
+      this._rec = null; mic.sinks.delete(r.sink);
+      if (!mic.sinks.size) mic.stop();
+      const raw = new Float32Array(r.got); let k = 0; r.chunks.forEach(c => { raw.set(c, k); k += c.length; });
+      const clip = trim(raw);
+      if (clip.length < 16000 * 0.25) { this.emit(); throw new Error('tooShort'); }
+      const cur = this.samples[r.zid] || { clips: [], mfcc: [] };
+      cur.clips.push(clip); cur.mfcc.push(dsp.mfcc(clip));
+      if (cur.clips.length > 6) { cur.clips.shift(); cur.mfcc.shift(); }
+      this.samples[r.zid] = cur;
+      await store.put('samples', r.zid, { clips: cur.clips, mfcc: cur.mfcc.map(toPlain) });
+      this.emit();
+      if (r.zid === WAKE && this.cfg.commands.wake) this.startWake();
+      return cur.clips.length;
+    },
+    async deleteSample(zid, i) {
+      const cur = this.samples[zid]; if (!cur) return;
+      cur.clips.splice(i, 1); cur.mfcc.splice(i, 1);
+      if (!cur.clips.length) return this.clearSamples(zid);
+      await store.put('samples', zid, { clips: cur.clips, mfcc: cur.mfcc.map(toPlain) });
+      this.emit();
+    },
+    playSample(zid, i) { const cur = this.samples[zid]; if (cur && cur.clips[i]) return this.playClip(cur.clips[i], 1); },
+    minSamples: MIN_SAMPLES, WAKE,
 
     // record one sample of the active (or given) dhikr
     async recordSample(zid, onLevel) {
@@ -350,15 +443,21 @@
       const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate || 1; src.connect(ctx.destination);
       return new Promise(res => { src.onended = res; src.start(); });
     },
+    locOf(c) { return LOCALE[c] || c; },
+    narrLang() { const vl = this.cfg.narrate.voiceLang; return vl && vl !== 'app' ? vl : ((this.s() || {}).lang || 'tr'); },
     narrationText(z) {
-      const vl = this.cfg.narrate.voiceLang;
+      const vl = this.narrLang();
+      const lang = LOCALE[vl] || this.locale();
       if (vl === 'ar') {
         const grp = ZKV.ALIASES.find(g => g.map(ZKV.phon).some(k => ZKV.similarity(k, ZKV.phon(z.name)) >= 0.8));
         const arabic = grp && grp.find(x => /[\u0600-\u06FF]/.test(x));
         if (arabic) return { text: arabic, lang: 'ar-SA' };
       }
-      return { text: z.name, lang: this.locale() };
+      return { text: z.name, lang };
     },
+    // a missing voice for the chosen language: stop and tell the user how to get one
+    onNoVoice(lang) { this.stopNarration(); ZKV.ui && ZKV.ui.noVoice(lang); },
+    voicesFor(lang) { return ZKV.native.voices ? ZKV.native.voices(lang).catch(() => []) : Promise.resolve([]); },
     async startNarration() {
       if (this.state.narrating) return;
       // reciting while the mic listens would count our own voice and, on iOS, keep the
@@ -377,7 +476,7 @@
         if (z.target && z.count >= z.target) { await this.announceTarget(z); break; }
         const smp = this.samples[z.id];
         if (c.source === 'recording' && smp && smp.clips.length) await this.playClip(smp.clips[smp.clips.length - 1], c.rate);
-        else { const n = this.narrationText(z); await this.speak(n.text, { lang: n.lang, rate: c.rate }); }
+        else { const n = this.narrationText(z); await this.speak(c.format === 'nameCount' ? n.text + ', ' + (z.count + 1) : n.text, { lang: n.lang, rate: c.rate }); }
         if (!this.state.narrating || myRun !== this._narrRun) break;
         if (c.countUp) {
           await this.tap(1);

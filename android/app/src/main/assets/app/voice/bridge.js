@@ -17,7 +17,10 @@
     if (typeof e === 'string') { try { e = JSON.parse(e); } catch (x) { return; } }
     if (!e) return;
     if (e.kind === 'stt') { N.onStt && N.onStt(e); }
-    else if (e.kind === 'tts') { const cb = N._tts[e.id]; if (cb && (e.type === 'done' || e.type === 'error')) { delete N._tts[e.id]; cb(); } }
+    else if (e.kind === 'tts') {
+      const cb = N._tts[e.id]; if (cb && (e.type === 'done' || e.type === 'error')) { delete N._tts[e.id]; cb(); }
+      if (e.error === 'noVoice' && ZKV.engine) ZKV.engine.onNoVoice(e.lang);
+    }
     else if (e.kind === 'perm') { const cb = N._perm; N._perm = null; cb && cb(!!e.granted); }
   };
 
@@ -40,6 +43,9 @@
     N.micPermission = () => new Promise(res => { if (A.hasMic()) return res(true); N._perm = res; A.requestMic(); });
     N.keepAwake = on => { try { A.keepAwake(!!on); } catch (e) {} };
     N.closeApp = () => { try { A.closeApp(); } catch (e) {} };
+    // the engine may still be starting: ask again shortly if it answered nothing
+    N.voices = lang => new Promise(res => { const get = () => { try { return JSON.parse(A.voices(lang) || '[]'); } catch (e) { return []; } }; const v = get(); v.length ? res(v) : setTimeout(() => res(get()), 900); });
+    N.installVoices = () => { try { A.installVoices(); } catch (e) {} };
   } else if (capP()) {
     N.host = 'ios';
     const P = capP();
@@ -53,6 +59,7 @@
     N.micPermission = () => P.requestPermissions().then(r => r.microphone === 'granted' && r.speech !== 'denied', () => false);
     N.keepAwake = on => { P.keepAwake({ on: !!on }).catch(() => {}); };
     N.closeApp = () => {}; // iOS does not allow an app to close itself
+    N.voices = lang => P.voices({ lang }).then(r => r.voices || [], () => []);
   } else {
     const SR = root.SpeechRecognition || root.webkitSpeechRecognition;
     let rec = null;
@@ -105,14 +112,22 @@
       'act_theme+1': 'Sonraki tema', 'act_design+1': 'Görünümü değiştir', act_reset: 'Sıfırla', act_listenCommand: 'Sesli komut dinle',
       act_toggleVoiceCount: 'Sesle saymayı aç/kapat', act_toggleNarrate: 'Seslendirmeyi aç/kapat', act_closeApp: 'Uygulamayı kapat', act_speakStatus: 'Durumu söyle', act_resumeLast: 'Son zikre dön',
       heardSound: 'Duyuldu', notUnderstood: 'Anlayamadım', noStt: 'Bu cihazda konuşma tanıma yok', micDenied: 'Mikrofon izni verilmedi',
-      needSamples: 'Önce bu zikir için en az 2 ses kaydı yapın', tooShort: 'Kayıt çok kısa, tekrar deneyin',
+      needSamples: 'Önce bu zikir için en az 3 ses kaydı yapın', tooShort: 'Kayıt çok kısa, tekrar deneyin',
       newName: 'Yeni Zikir', target: 'hedef', free: 'serbest', remaining: 'kalan', resetDone: 'sıfırlandı', targetDone: 'Hedefe ulaştınız',
       iosClose: 'iOS uygulamanın kendini kapatmasına izin vermez',
       hubSub: 'Ne yapmak istersiniz?', d_count: 'Zikri söyleyin, sayaç kendiliğinden artsın', d_narr: 'Uygulama zikri okusun ve saysın',
       d_cmd: 'Bir komut söyleyin: "sayacı sıfırla"', d_snd: 'Alkış ve şıklatmayla kontrol edin',
       tapAction: 'Ses düğmesine dokununca', taAsk: 'Her seferinde sor', holdHint: 'Ses düğmesini basılı tutunca bu seçenekler her zaman açılır.',
       settings: 'Ses ayarları', stopAll: 'Hepsini durdur', stopped: 'Durduruldu', notCommand: 'bir komut değil', tryLike: 'Örnek',
-      cardDesc: 'Sesle sayma, seslendirme, sesli komutlar, el sesleri'
+      cardDesc: 'Sesle sayma, seslendirme, sesli komutlar, el sesleri',
+      needSamplesFor: 'için en az 3 ses kaydı gerekiyor', recHelp: 'Her kayıtta zikri BİR kez söyleyin. Kaydı siz başlatıp bitirirsiniz; uzun zikirler de olur. En az 3 kayıt yapın, ne kadar çok olursa o kadar iyi tanır.',
+      recStart: 'Kaydet', recStop: 'Bitir', play: 'Dinle', del: 'Sil', ready: 'Hazır', feedback: 'Sesli geri bildirim (sayıldı / anlaşılamadı)',
+      narrLang: 'Okuma dili', voicePick: 'Ses (kişi)', voiceAuto: 'Otomatik (en iyi kalite)', pitch: 'Ton', format: 'Okuma biçimi', fName: 'Sadece zikir', fNameCount: 'Zikir + sayı',
+      preview: 'Sesi dinle', qPremium: 'Premium', qEnhanced: 'Gelişmiş', qDefault: 'Standart', female: 'Kadın', male: 'Erkek', online: 'internet ister',
+      noVoice: 'Bu dil için telefonda ses yok', getVoiceIos: 'Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler bölümünden bu dilin Gelişmiş veya Premium sesini indirin. İndirilen ses internetsiz çalışır.',
+      getVoiceAndroid: 'Google ses verilerinden bu dilin sesini indirin; indirilen ses internetsiz çalışır.', getVoiceBtn: 'Ses indir',
+      wake: '"Zikirci" deyince dinlemeye başla', wakeHelp: '"Zikirci" kelimesini 3 kez kaydedin. Sesle sayarken de çalışır: "Zikirci, sayacı sıfırla".', wakeRec: '"Zikirci" kayıtları',
+      listeningNow: 'Dinliyorum…', saySomething: 'Bir komut söyleyin', didYouMean: 'Bunlardan birini mi demek istediniz?', notHeard: 'Bir şey duyamadım', again: 'Tekrar dinle', done: 'Tamam'
     },
     en: {
       title: 'Voice Control', close: 'Close', on: 'On', off: 'Off',
@@ -139,14 +154,22 @@
       'act_theme+1': 'Next theme', 'act_design+1': 'Change view', act_reset: 'Reset', act_listenCommand: 'Listen for a command',
       act_toggleVoiceCount: 'Toggle voice counting', act_toggleNarrate: 'Toggle reciting', act_closeApp: 'Close the app', act_speakStatus: 'Say the count', act_resumeLast: 'Back to last dhikr',
       heardSound: 'Heard', notUnderstood: 'Didn\'t catch that', noStt: 'Speech recognition isn\'t available on this device', micDenied: 'Microphone permission was not given',
-      needSamples: 'Record this dhikr at least twice first', tooShort: 'Too short, try again',
+      needSamples: 'Record this dhikr at least 3 times first', tooShort: 'Too short, try again',
       newName: 'New Dhikr', target: 'target', free: 'free', remaining: 'left', resetDone: 'reset', targetDone: 'Target reached',
       iosClose: 'iOS doesn\'t let an app close itself',
       hubSub: 'What would you like to do?', d_count: 'Say the dhikr and the counter goes up', d_narr: 'The app recites and counts for you',
       d_cmd: 'Say a command: "reset the counter"', d_snd: 'Control it with claps and snaps',
       tapAction: 'When I tap the voice button', taAsk: 'Ask every time', holdHint: 'Hold the voice button to always open these options.',
       settings: 'Voice settings', stopAll: 'Stop all', stopped: 'Stopped', notCommand: 'isn\'t a command', tryLike: 'Try',
-      cardDesc: 'Count by voice, recite aloud, voice commands, hand sounds'
+      cardDesc: 'Count by voice, recite aloud, voice commands, hand sounds',
+      needSamplesFor: 'needs at least 3 voice recordings', recHelp: 'Say the dhikr ONCE per recording. You start and stop it, so long dhikrs fit. Record at least 3; more recordings, better recognition.',
+      recStart: 'Record', recStop: 'Stop', play: 'Play', del: 'Delete', ready: 'Ready', feedback: 'Sound feedback (counted / not recognised)',
+      narrLang: 'Reading language', voicePick: 'Voice', voiceAuto: 'Automatic (best quality)', pitch: 'Pitch', format: 'Reading format', fName: 'Dhikr only', fNameCount: 'Dhikr + count',
+      preview: 'Preview voice', qPremium: 'Premium', qEnhanced: 'Enhanced', qDefault: 'Standard', female: 'Female', male: 'Male', online: 'needs internet',
+      noVoice: 'No voice for this language on this phone', getVoiceIos: 'Download this language\'s Enhanced or Premium voice in Settings › Accessibility › Spoken Content › Voices. Downloaded voices work offline.',
+      getVoiceAndroid: 'Download this language\'s voice from Google speech data; downloaded voices work offline.', getVoiceBtn: 'Get voice',
+      wake: 'Start listening when I say "Dhikrer"', wakeHelp: 'Record the word "Dhikrer" 3 times. Works while counting too: "Dhikrer, reset the counter".', wakeRec: '"Dhikrer" recordings',
+      listeningNow: 'Listening…', saySomething: 'Say a command', didYouMean: 'Did you mean one of these?', notHeard: 'I didn\'t hear anything', again: 'Listen again', done: 'Done'
     }
   };
   ZKV.i18n = function (k, lang, fb) {
