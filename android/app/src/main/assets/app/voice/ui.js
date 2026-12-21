@@ -57,6 +57,26 @@
 .zkv-act.cmd{background:linear-gradient(135deg,#9333ea,#c026d3)}.zkv-act.snd{background:linear-gradient(135deg,#ea580c,#d97706)}
 .zkv-foot{display:flex;gap:8px;margin-top:12px}.zkv-foot .zkv-b{flex:1;min-height:44px}
 .zkv-card-in{display:flex;align-items:center;gap:10px;cursor:pointer}
+.zkv-pill{top:auto!important;left:auto!important;transform:none!important;right:calc(max(14px,env(safe-area-inset-right)) + 62px)!important;bottom:calc(92px + max(env(safe-area-inset-bottom), var(--zk-sab,0px)))!important;max-width:calc(100vw - 100px)!important}
+.zkv-recrow{padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--color-divider,#4446) 50%,transparent)}
+.zkv-recrow .c.ok{color:#22c55e;opacity:1;font-weight:700}
+.zkv-b.rec{background:#dc2626;color:#fff;border-color:transparent;animation:zkvPulse 1.4s infinite}
+.zkv-clips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+.zkv-clip{display:inline-flex;border:1px solid var(--color-divider,#4446);border-radius:999px;overflow:hidden}
+.zkv-clip button{border:0;background:transparent;color:inherit;font:inherit;font-size:12px;padding:5px 9px;cursor:pointer}.zkv-clip button+button{border-left:1px solid var(--color-divider,#4446);opacity:.7}
+.zkv-note{background:color-mix(in srgb,var(--color-accent,#9184d9) 14%,transparent);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.4;margin:6px 0}
+.zkv-live{position:fixed;left:0;right:0;bottom:0;height:0;z-index:85}
+.zkv-live .glow{position:fixed;left:-15%;right:-15%;bottom:-60px;height:170px;filter:blur(30px);pointer-events:none;
+  background:linear-gradient(90deg,#4285f4,#9b72cb,#d96570,#f4b400,#34a853,#4285f4);background-size:200% 100%;animation:zkvFlow 2.8s linear infinite,zkvBreath 1.5s ease-in-out infinite;opacity:.9}
+.zkv-live.idle .glow{animation:zkvFlow 6s linear infinite;opacity:.45}
+@keyframes zkvFlow{to{background-position:200% 0}}@keyframes zkvBreath{50%{transform:scaleY(1.4);opacity:1}}
+.zkv-live .panel{position:fixed;left:12px;right:12px;bottom:calc(22px + max(env(safe-area-inset-bottom), var(--zk-sab,0px)));max-width:520px;margin:0 auto;
+  background:color-mix(in srgb,var(--color-bg,#161826) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--color-text,#eee);
+  border:1px solid var(--color-divider,#4446);border-radius:22px;padding:14px 14px 12px;text-align:center;box-shadow:0 10px 40px #0007}
+.zkv-live .st{opacity:.65;font-size:13px}.zkv-live .said{font-size:19px;font-weight:600;min-height:26px;margin:4px 0}
+.zkv-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.zkv-chips button{border:1px solid var(--color-divider,#4446);background:var(--color-surface,#232532);color:inherit;font:inherit;font-size:13.5px;border-radius:999px;padding:8px 13px;cursor:pointer}
+.zkv-chips button.pri{background:var(--color-accent,#9184d9);color:#fff;border-color:transparent}
 `;
 
   const UI = {
@@ -69,7 +89,7 @@
       this.fab = h('div', { class: 'zkv-fab' });
       // one voice button: tap = the chosen default (or the menu), hold = always the menu
       this.micBtn = h('button', { class: 'zkv-btn', 'aria-label': 'voice', onclick: () => { if (this._held) { this._held = false; return; } this.onFab(); } }, h('i', { class: 'ph ph-microphone' }));
-      const hold = () => { clearTimeout(this._ht); this._ht = setTimeout(() => { this._held = true; navigator.vibrate && navigator.vibrate(20); this.open('hub'); }, 550); };
+      const hold = () => { clearTimeout(this._ht); this._ht = setTimeout(() => { this._held = true; navigator.vibrate && navigator.vibrate(20); this.assist(); }, 500); };
       ['pointerdown'].forEach(ev => this.micBtn.addEventListener(ev, hold));
       ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => this.micBtn.addEventListener(ev, () => clearTimeout(this._ht)));
       this.fab.append(this.micBtn);
@@ -94,12 +114,12 @@
       this.settingsCard();
       // counter + dhikr list only: Settings has its own Voice Control card, Statistics needs no mic
       const hide = !!s.modal || s.view !== 'main' || !(s.tab === 'sayac' || s.tab === 'kutup');
-      this.fab.style.display = hide ? 'none' : 'flex';
+      this.fab.style.display = hide || this.live ? 'none' : 'flex';
       const live = this.busy();
       this.micBtn.classList.toggle('live', !!live);
       if (this._live !== !!live) { this._live = !!live; this.micBtn.firstChild.className = 'ph ' + (live ? 'ph-stop' : 'ph-microphone'); }
       const busy = st.counting || st.narrating || st.commandListening || st.soundsOn;
-      if (!busy) { this.pill.style.display = 'none'; }
+      if (!busy || this.live) { this.pill.style.display = 'none'; }
       else {
         const hasStop = st.counting || st.narrating || st.soundsOn;
         const label0 = st.commandListening ? t('speakNow') : st.counting ? t('secCount') : st.narrating ? t('secNarrate') : t('secSnd');
@@ -122,7 +142,7 @@
     },
     sheetSig() {
       const en = E(), st = en.state, s = en.s();
-      return JSON.stringify([this.mode, st.counting, st.narrating, st.commandListening, st.soundsOn, st.error, en.cfg,
+      return JSON.stringify([this.mode, (en.recording() || {}).zid, this._noVoice, Object.keys(this._voices || {}).join(), st.counting, st.narrating, st.commandListening, st.soundsOn, st.error, en.cfg,
         s ? s.zikirs.map(z => [z.id, z.name, en.sampleCount(z.id)]) : 0, Object.keys(en.soundExamples).map(k => (en.soundExamples[k] || []).length)]);
     },
     busy() { const st = E().state; return st.counting || st.narrating || st.commandListening || st.soundsOn; },
@@ -135,9 +155,9 @@
     // the four voice features, started the same way from the menu, the default tap and the settings
     async run(a) {
       const en = E(), st = en.state;
-      if (a === 'count') { if (st.counting) return en.stopCounting(); await en.startCounting(); if (en.state.error) { this.toast(t(en.state.error)); if (en.state.error === 'needSamples' || en.state.error === 'noStt') this.open('count'); } }
+      if (a === 'count') { if (st.counting) return en.stopCounting(); await en.startCounting(); const er = en.state.error; if (er) { this.toast(er === 'needSamples' && en.state.errorName ? en.state.errorName + ' ' + t('needSamplesFor') + ' (' + en.state.errorHave + '/3)' : t(er)); if (er === 'needSamples' || er === 'noStt') this.open('count'); } }
       else if (a === 'narr') { st.narrating ? en.stopNarration() : en.startNarration(); }
-      else if (a === 'cmd') { if (st.commandListening) { ZKV.native.sttStop && ZKV.native.sttStop(); return; } if (!ZKV.native.sttStart) { this.toast(t('noStt')); return; } en.listenCommand(); }
+      else if (a === 'cmd') { if (st.commandListening) { ZKV.native.sttStop && ZKV.native.sttStop(); return; } this.assist(); }
       else if (a === 'snd') { const on = !st.soundsOn; en.setCfg('sounds.enabled', on); on ? en.startSounds().catch(() => this.toast(t('micDenied'))) : en.stopSounds(); }
     },
     toast(msg) {
@@ -176,10 +196,7 @@
 
       // --- count by voice
       const zs = s.zikirs;
-      const sampleList = h('div', {}, zs.map(x => h('div', { class: 'zkv-z' },
-        h('span', { class: 'n' }, x.name, ' ', h('span', { class: 'c' }, en.sampleCount(x.id) + ' ' + t('samplesOf'))),
-        h('button', { class: 'zkv-b', onclick: e => this.recordSample(x, e.currentTarget) }, h('i', { class: 'ph ph-record' }), ' ', t('record')),
-        en.sampleCount(x.id) ? h('button', { class: 'zkv-b', onclick: () => en.clearSamples(x.id) }, t('clear')) : null)));
+      const sampleList = h('div', {}, h('p', { class: 'zkv-help' }, t('recHelp')), zs.map(x => this.recRow(x.id, x.name)));
       const learnList = h('div', {},
         h('button', { class: 'zkv-b', onclick: () => this.learnAll() }, t('learnAll')),
         zs.map(x => h('div', { class: 'zkv-z' }, h('span', { class: 'n' }, x.name, (c.aliases[x.id] || []).length ? h('span', { class: 'c' }, ' ✓ ' + t('learned')) : null),
@@ -190,9 +207,10 @@
           st.counting ? t('stop') : t('start') + ' · ' + (z ? z.name : '')),
         st.error ? h('p', { class: 'zkv-help', style: 'color:var(--color-accent)' }, t(st.error)) : null,
         this.row(t('method'), this.sel(c.count.method, [['samples', t('mSamples')], ['auto', t('mAuto')]], v => { en.stopCounting(); en.setCfg('count.method', v); })),
-        h('p', { class: 'zkv-help' }, c.count.method === 'samples' ? t('mSamplesHelp') : t('mAutoHelp')),
+        c.count.method === 'samples' ? null : h('p', { class: 'zkv-help' }, t('mAutoHelp')),
         c.count.method === 'samples' ? sampleList : learnList,
         this.row(t('sensitivity'), this.range(c.count.sensitivity, 0, 1, 0.05, v => en.setCfg('count.sensitivity', v))),
+        this.row(t('feedback'), this.sw(c.count.feedback, v => en.setCfg('count.feedback', v))),
         this.row(t('keepAwake'), this.sw(c.count.keepAwake, v => en.setCfg('count.keepAwake', v))));
 
       // --- narration
@@ -201,7 +219,14 @@
         h('p', { class: 'zkv-help' }, t('narrHelp')),
         h('button', { class: 'zkv-b pri zkv-big', onclick: () => st.narrating ? en.stopNarration() : en.startNarration() }, st.narrating ? t('stop') : t('start') + ' · ' + (z ? z.name : '')),
         this.row(t('source'), this.sel(n.source, [['tts', t('sTts')], ['recording', t('sRec')]], v => en.setCfg('narrate.source', v))),
-        n.source === 'tts' ? this.row(t('voiceLang'), this.sel(n.voiceLang, [['app', t('vlApp')], ['ar', t('vlAr')]], v => en.setCfg('narrate.voiceLang', v))) : null,
+        n.source === 'tts' ? [
+          this.row(t('narrLang'), this.sel(n.voiceLang, [['app', t('vlApp')], ['tr', 'Türkçe'], ['en', 'English'], ['ar', 'العربية'], ['id', 'Bahasa Indonesia'], ['hi', 'हिन्दी'], ['zh', '中文']], v => { this._noVoice = null; en.setCfg('narrate.voiceLang', v); })),
+          this.row(t('voicePick'), this.voiceSel()),
+          this.voiceHelp(),
+          this.row(t('pitch') + ' · ' + (n.pitch || 1).toFixed(2), this.range(n.pitch || 1, 0.6, 1.6, 0.05, v => en.setCfg('narrate.pitch', v))),
+          this.row(t('format'), this.sel(n.format || 'name', [['name', t('fName')], ['nameCount', t('fNameCount')]], v => en.setCfg('narrate.format', v))),
+          h('button', { class: 'zkv-b', onclick: () => { const zz = en.active(); if (zz) { const x = en.narrationText(zz); en.speak(x.text, { lang: x.lang, rate: n.rate }); } } }, h('i', { class: 'ph ph-speaker-high' }), ' ', t('preview'))
+        ] : null,
         this.row(t('rate') + ' · ' + n.rate.toFixed(2) + '×', this.range(n.rate, 0.5, 2, 0.05, v => en.setCfg('narrate.rate', v))),
         this.row(t('gap') + ' · ' + (n.gapMs / 1000).toFixed(1) + ' sn', this.range(n.gapMs, 0, 6000, 100, v => en.setCfg('narrate.gapMs', v))),
         this.row(t('countUp'), this.sw(n.countUp, v => en.setCfg('narrate.countUp', v))),
@@ -213,10 +238,12 @@
       const exs = t('ex');
       const cmd = this.sec('cmd', t('secCmd'),
         h('p', { class: 'zkv-help' }, t('cmdHelp')),
-        h('button', { class: 'zkv-b pri zkv-big', onclick: () => en.listenCommand() }, h('i', { class: 'ph ph-microphone' }), ' ', st.commandListening ? t('listening') : t('speakNow')),
+        h('button', { class: 'zkv-b pri zkv-big', onclick: () => this.assist() }, h('i', { class: 'ph ph-microphone' }), ' ', st.commandListening ? t('listening') : t('speakNow')),
         h('div', { class: 'zkv-hint' }, st.lastHeard || ''),
+        this.row(t('wake'), this.sw(c.commands.wake, v => { en.setCfg('commands.wake', v); v ? en.startWake() : en.stopWake(); })),
+        c.commands.wake ? [h('p', { class: 'zkv-help' }, t('wakeHelp')), this.recRow(en.WAKE, t('wakeRec'))] : null,
         h('div', { class: 'zkv-help' }, t('examples')),
-        h('div', { class: 'zkv-ex' }, (Array.isArray(exs) ? exs : []).map(x => h('button', { onclick: () => en.runText(x) }, x))));
+        h('div', { class: 'zkv-ex' }, (Array.isArray(exs) ? exs : []).map(x => h('button', { onclick: async () => { const ok = await en.runText(x); this.toast((ok ? '✓ ' : '') + x); } }, x))));
 
       // --- hand sounds
       const acts = ['none', 'increment', 'decrement', 'tab+1', 'tab-1', 'theme+1', 'design+1', 'reset', 'resumeLast', 'listenCommand', 'toggleVoiceCount', 'toggleNarrate', 'speakStatus', 'closeApp'];
@@ -237,6 +264,75 @@
       this.sheet.replaceChildren(sheet);
       sheet.scrollTop = scroll;
     },
+
+    // ---- live voice assistant (hold the voice button, the hub's Voice commands card, or the wake word)
+    liveShow(state, said, chips) {
+      if (!this.live) { this.live = h('div', { class: 'zkv-live' }); document.body.appendChild(this.live); }
+      this.live.className = 'zkv-live' + (state === 'listening' ? '' : ' idle');
+      this.live.replaceChildren(h('div', { class: 'glow' }), h('div', { class: 'panel' },
+        h('div', { class: 'st' }, state === 'listening' ? t('listeningNow') : state === 'unknown' ? t('didYouMean') : state === 'none' ? t('notHeard') : '✓'),
+        h('div', { class: 'said' }, said || (state === 'listening' ? t('saySomething') : '')),
+        chips && chips.length ? h('div', { class: 'zkv-chips' }, chips) : null));
+    },
+    liveHide() { if (this.live) { this.live.remove(); this.live = null; } this.refresh(); },
+    heard(text) { const el = this.live && this.live.querySelector('.said'); if (el) el.textContent = text; else this.hint(text); },
+    async assist() {
+      const en = E();
+      if (en.state.commandListening) return;
+      if (!ZKV.native.sttStart) { this.toast(t('noStt')); return; }
+      this.close();
+      this.liveShow('listening'); this.refresh();
+      const r = await en.listenCommand();
+      if (!r) return this.liveHide();
+      const again = h('button', { onclick: () => this.assist() }, h('i', { class: 'ph ph-microphone' }), ' ', t('again'));
+      const done = h('button', { onclick: () => this.liveHide() }, t('done'));
+      if (r.ok) { this.liveShow('ok', r.text); setTimeout(() => { if (this.live && this.live.className.includes('idle')) this.liveHide(); }, 1300); return; }
+      if (!r.text) return this.liveShow('none', '', [again, done]);
+      // not understood: offer the closest commands instead of guessing
+      const picks = en.suggest(r.text).map(x => h('button', { class: 'pri', onclick: async () => { this.liveHide(); const ok = await en.runText(x); this.toast((ok ? '✓ ' : '') + x); } }, x));
+      this.liveShow('unknown', '"' + r.text + '"', picks.concat([again, done]));
+    },
+
+    // ---- per-dhikr recordings: start/stop by hand, play back, delete
+    recRow(id, name) {
+      const en = E(), n = en.sampleCount(id), rec = en.recording(), mine = rec && rec.zid === id, min = en.minSamples;
+      const btn = mine
+        ? h('button', { class: 'zkv-b rec', onclick: () => this.stopRec() }, h('i', { class: 'ph ph-stop' }), ' ', t('recStop'), ' ', h('span', { class: 'zkv-rt' }, '0.0 s'))
+        : h('button', { class: 'zkv-b', disabled: !!rec, onclick: () => this.startRec(id) }, h('i', { class: 'ph ph-record' }), ' ', t('recStart'));
+      const clips = Array.from({ length: n }, (_, i) => h('span', { class: 'zkv-clip' },
+        h('button', { 'aria-label': t('play'), onclick: () => en.playSample(id, i) }, h('i', { class: 'ph ph-play' }), ' ', String(i + 1)),
+        h('button', { 'aria-label': t('del'), onclick: () => en.deleteSample(id, i) }, h('i', { class: 'ph ph-x' }))));
+      return h('div', { class: 'zkv-recrow' },
+        h('div', { class: 'zkv-z' }, h('span', { class: 'n' }, name, ' ', h('span', { class: 'c' + (n >= min ? ' ok' : '') }, n >= min ? '✓ ' + n : n + '/' + min)), btn),
+        n ? h('div', { class: 'zkv-clips' }, clips) : null);
+    },
+    startRec(id) {
+      E().beginSample(id).catch(() => this.toast(t('micDenied')));
+      clearInterval(this._recT);
+      this._recT = setInterval(() => { const r = E().recording(), el = this.sheet && this.sheet.querySelector('.zkv-rt'); if (!r) return clearInterval(this._recT); if (el) el.textContent = (r.ms / 1000).toFixed(1) + ' s'; }, 100);
+    },
+    async stopRec() { clearInterval(this._recT); try { await E().endSample(); } catch (e) { this.toast(t('tooShort')); } },
+
+    // ---- narration voices
+    voiceSel() {
+      const en = E(), L = en.narrLang(); this._voices = this._voices || {};
+      const list = this._voices[L];
+      if (!list) {
+        if (this._vFor !== L) { this._vFor = L; en.voicesFor(en.locOf(L)).then(v => { this._voices[L] = v; this._vFor = null; this._sig = null; this.render(); }); }
+        return this.sel('', [['', '…']], () => {});
+      }
+      const q = v => v.quality === 'premium' ? t('qPremium') : v.quality === 'enhanced' ? t('qEnhanced') : t('qDefault');
+      const pretty = (v, i) => (ZKV.native.host === 'android' ? 'Ses ' + (i + 1) : v.name) + ' · ' + q(v) + (v.gender ? ' · ' + t(v.gender) : '') + (v.network ? ' · ' + t('online') : '');
+      return this.sel((en.cfg.narrate.voice || {})[L] || '', [['', t('voiceAuto')]].concat(list.map((v, i) => [v.id, pretty(v, i)])),
+        v => { en.cfg.narrate.voice = Object.assign({}, en.cfg.narrate.voice, { [L]: v }); en.save(); });
+    },
+    voiceHelp() {
+      const L = E().narrLang(), list = (this._voices || {})[L];
+      if (this._noVoice !== L && !(list && !list.length)) return null;
+      return h('div', { class: 'zkv-note' }, h('b', {}, t('noVoice')), h('br'), ZKV.native.host === 'ios' ? t('getVoiceIos') : t('getVoiceAndroid'),
+        ZKV.native.installVoices ? h('div', { style: 'margin-top:8px' }, h('button', { class: 'zkv-b pri', onclick: () => ZKV.native.installVoices() }, t('getVoiceBtn'))) : null);
+    },
+    noVoice(lang) { const L = String(lang || '').split('-')[0]; this._noVoice = L; this._voices && delete this._voices[L]; this.toast(t('noVoice')); this.open('narr'); },
 
     tapSel() { const en = E(); return this.sel(en.cfg.ui.tap, [['ask', t('taAsk')], ['count', t('secCount')], ['narr', t('secNarrate')], ['cmd', t('secCmd')], ['snd', t('secSnd')]], v => en.setCfg('ui.tap', v)); },
     renderHub() {

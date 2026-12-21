@@ -22,6 +22,7 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
         CAPPluginMethod(name: "sttStop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "speak", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stopSpeak", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "voices", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepAwake", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "checkPermissions", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestPermissions", returnType: CAPPluginReturnPromise)
@@ -180,27 +181,71 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
 
     // MARK: speech
 
+    /// Installed voices for a language ("tr", "ar-SA"...), best quality first.
+    private func voicesFor(_ lang: String) -> [AVSpeechSynthesisVoice] {
+        let want = lang.lowercased().replacingOccurrences(of: "_", with: "-")
+        let base = String(want.split(separator: "-").first ?? "")
+        let all = AVSpeechSynthesisVoice.speechVoices()
+        let exact = all.filter { $0.language.lowercased() == want }
+        let same = exact.isEmpty ? all.filter { $0.language.lowercased().hasPrefix(base + "-") || $0.language.lowercased() == base } : exact
+        // novelty voices (Bells, Bubbles...) are not for recitation
+        let novelty: Set<String> = ["com.apple.speech.synthesis.voice"]
+        return same.filter { v in !novelty.contains(where: { v.identifier.hasPrefix($0) }) }
+            .sorted { a, b in
+                if a.quality != b.quality { return a.quality.rawValue > b.quality.rawValue }
+                // Eloquence voices (Eddy, Flo...) are robotic: keep them after the natural ones
+                return !a.identifier.contains("eloquence") && b.identifier.contains("eloquence")
+            }
+    }
+
+    @objc func voices(_ call: CAPPluginCall) {
+        let lang = call.getString("lang") ?? "tr-TR"
+        let list = voicesFor(lang).map { v -> [String: Any] in
+            let gender = v.gender == .female ? "female" : v.gender == .male ? "male" : ""
+            var q = v.quality == .enhanced ? "enhanced" : "default"
+            if #available(iOS 16.0, *), v.quality == .premium { q = "premium" }
+            return ["id": v.identifier, "name": v.name, "lang": v.language, "quality": q, "gender": gender]
+        }
+        call.resolve(["voices": list])
+    }
+
     @objc func speak(_ call: CAPPluginCall) {
         let text = call.getString("text") ?? ""
         let lang = call.getString("lang") ?? "tr-TR"
+        let voiceId = call.getString("voice") ?? ""
         let rate = Float(call.getDouble("rate") ?? 1.0)
         let pitch = Float(call.getDouble("pitch") ?? 1.0)
         let id = call.getString("id") ?? "u"
         DispatchQueue.main.async {
-            let session = AVAudioSession.sharedInstance()
-            if self.audioEngine == nil {
-                try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-            } else {
-                // still listening: speak through the loudspeaker, not the earpiece
-                try? session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
+            // never fall back to the phone's own language: a Turkish dhikr read by an
+            // English voice is worse than silence, so say which voice is missing instead
+            let voice = (voiceId.isEmpty ? nil : AVSpeechSynthesisVoice(identifier: voiceId)) ?? self.voicesFor(lang).first
+            guard let v = voice else {
+                print("ZikirVoice speak: no voice for \(lang)")
+                self.notifyListeners("tts", data: ["type": "error", "id": id, "error": "noVoice", "lang": lang])
+                call.resolve()
+                return
             }
-            try? session.setActive(true)
+            let session = AVAudioSession.sharedInstance()
+            do {
+                if self.audioEngine == nil {
+                    try session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+                } else {
+                    // still listening: speak through the loudspeaker, not the earpiece
+                    try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
+                }
+                try session.setActive(true)
+            } catch {
+                print("ZikirVoice speak: audio session error \(error)")
+            }
             let u = AVSpeechUtterance(string: text)
-            u.voice = AVSpeechSynthesisVoice(language: lang) ?? AVSpeechSynthesisVoice(language: Locale.current.identifier)
+            u.voice = v
             let base = AVSpeechUtteranceDefaultSpeechRate
             u.rate = min(AVSpeechUtteranceMaximumSpeechRate, max(AVSpeechUtteranceMinimumSpeechRate, base * rate))
             u.pitchMultiplier = min(2, max(0.5, pitch))
+            u.volume = 1
             self.utteranceIds[ObjectIdentifier(u)] = id
+            print("ZikirVoice speak: '\(text)' voice=\(v.identifier) cat=\(session.category.rawValue) route=\(session.currentRoute.outputs.map { $0.portType.rawValue }) vol=\(session.outputVolume)")
             self.synth.speak(u)
             call.resolve()
         }
@@ -213,6 +258,7 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
         }
     }
 
+    public func speechSynthesizer(_ s: AVSpeechSynthesizer, didStart u: AVSpeechUtterance) { print("ZikirVoice tts started") }
     public func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { ttsDone(u) }
     public func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) { ttsDone(u) }
 
