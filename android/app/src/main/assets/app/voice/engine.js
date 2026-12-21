@@ -109,13 +109,23 @@
       });
     }
   };
-  // trim leading/trailing silence from a recorded clip
+  // trim leading/trailing silence from a recorded clip. The cut sits above the room's own
+  // noise floor (fan, street), so a late "Stop" or a noisy room never leaves seconds of hum
+  // inside the template; then the loudest continuous speech stretch is kept.
   function trim(pcm) {
     const hop = 160; let peak = 0; const en = [];
     for (let i = 0; i + hop <= pcm.length; i += hop) { let s = 0; for (let j = 0; j < hop; j++) s += pcm[i + j] ** 2; const e = Math.sqrt(s / hop); en.push(e); peak = Math.max(peak, e); }
-    const th = peak * 0.08; let a = en.findIndex(e => e > th), b = en.length - 1 - en.slice().reverse().findIndex(e => e > th);
-    if (a < 0) return pcm;
-    a = Math.max(0, a - 5); b = Math.min(en.length - 1, b + 5);
+    if (!en.length) return pcm;
+    const sorted = en.slice().sort((x, y) => x - y), floor = sorted[Math.floor(sorted.length * 0.2)];
+    const th = Math.max(peak * 0.1, floor * 4);
+    // speech runs, merging gaps shorter than 250 ms (pauses inside a dhikr)
+    const runs = []; let st = -1, last = -1;
+    en.forEach((e, i) => { if (e > th) { if (st < 0 || i - last > 25) { if (st >= 0) runs.push([st, last]); st = i; } last = i; } });
+    if (st >= 0) runs.push([st, last]);
+    if (!runs.length) return pcm;
+    const loud = r => { let s = 0; for (let i = r[0]; i <= r[1]; i++) s += en[i]; return s; };
+    const best = runs.reduce((x, y) => (loud(y) > loud(x) ? y : x));
+    const a = Math.max(0, best[0] - 5), b = Math.min(en.length - 1, best[1] + 5);
     return pcm.slice(a * hop, (b + 1) * hop);
   }
 
