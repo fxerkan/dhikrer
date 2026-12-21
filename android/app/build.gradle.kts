@@ -37,6 +37,9 @@ android {
         }
     }
     buildTypes {
+        // ./gradlew -PdevSuffix :app:installDebug puts a debug build next to the store app
+        // (com.fxerkan.dhikrer.dev) so testing on a real phone never wipes its data.
+        debug { if (project.hasProperty("devSuffix")) applicationIdSuffix = ".dev" }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("release")
@@ -62,4 +65,6 @@ dependencies {
     implementation("androidx.webkit:webkit:1.11.0")
     // Wear OS watch sync (Data Layer). Fails quietly on phones without Play services.
     implementation("com.google.android.gms:play-services-wearable:19.0.0")
+    // new-version reminder: asks Google Play whether a newer version is live (update.js)
+    implementation("com.google.android.play:app-update:2.1.0")
 }

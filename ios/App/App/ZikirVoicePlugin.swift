@@ -168,6 +168,8 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
         request?.endAudio()
         task?.cancel()
         audioEngine = nil; request = nil; task = nil
+        // leave record/measurement mode, or the next spoken dhikr plays distorted
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         if !ended, let t = type { emitStt(t, lastText) }
         ended = true
     }
@@ -185,10 +187,14 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
         let pitch = Float(call.getDouble("pitch") ?? 1.0)
         let id = call.getString("id") ?? "u"
         DispatchQueue.main.async {
+            let session = AVAudioSession.sharedInstance()
             if self.audioEngine == nil {
-                try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.mixWithOthers])
-                try? AVAudioSession.sharedInstance().setActive(true)
+                try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+            } else {
+                // still listening: speak through the loudspeaker, not the earpiece
+                try? session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
             }
+            try? session.setActive(true)
             let u = AVSpeechUtterance(string: text)
             u.voice = AVSpeechSynthesisVoice(language: lang) ?? AVSpeechSynthesisVoice(language: Locale.current.identifier)
             let base = AVSpeechUtteranceDefaultSpeechRate

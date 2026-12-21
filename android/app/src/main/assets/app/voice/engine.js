@@ -20,6 +20,7 @@
     narrate: { source: 'tts', voiceLang: 'app', rate: 1, gapMs: 1200, countUp: true, stops: 'voice', atTarget: 'voice', stopAtTarget: true },
     commands: { enabled: true, wakeWord: true },
     sounds: { enabled: false, map: { 'snap1': 'tab+1', 'snap2': 'tab-1', 'clap2': 'listenCommand', 'clap3': 'closeApp', 'knock1': 'increment' } },
+    ui: { tap: 'ask' },
     aliases: {}
   };
   function deep(a, b) { const o = Array.isArray(a) ? a.slice() : Object.assign({}, a); for (const k in b) o[k] = (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a && typeof a[k] === 'object') ? deep(a[k], b[k]) : b[k]; return o; }
@@ -176,7 +177,7 @@
         case 'stop': this.stopNarration(); this.stopCounting(); break;
         case 'closeApp': this.stopAll(); if (ZKV.native.host === 'ios') ZKV.ui && ZKV.ui.toast(this.t('iosClose')); else ZKV.native.closeApp && ZKV.native.closeApp(); break;
         case 'listenCommand': await this.listenCommand(); break;
-        case 'unknown': ZKV.ui && ZKV.ui.toast(this.t('notUnderstood') + ': "' + (cmd.text || '') + '"'); return false;
+        case 'unknown': { const ex = this.t('ex'); ZKV.ui && ZKV.ui.toast('"' + (cmd.text || '') + '" ' + this.t('notCommand') + (Array.isArray(ex) ? ' · ' + this.t('tryLike') + ': "' + ex[2] + '"' : '')); return false; }
         default: return false;
       }
       return true;
@@ -360,6 +361,10 @@
     },
     async startNarration() {
       if (this.state.narrating) return;
+      // reciting while the mic listens would count our own voice and, on iOS, keep the
+      // audio session in record mode (distorted speech)
+      if (this.state.counting) this.stopCounting();
+      if (this.state.soundsOn) this.stopSounds();
       this.set({ narrating: true });
       if (ZKV.native.keepAwake) ZKV.native.keepAwake(true);
       this._narrRun = (this._narrRun || 0) + 1;
