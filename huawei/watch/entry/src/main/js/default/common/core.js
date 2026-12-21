@@ -9,7 +9,7 @@ function defaults(lang) {
     activeId: '100', lang: lang || 'tr', accent: '', rev: 0,
     milestones: [33, 66, 99, 100, 999, 1000],
     zikirs: [
-      { id: '100', name: lang === 'en' ? 'Dhikr' : 'Zikir', target: 99, count: 0, pinned: true, today: 0, week: 0 },
+      { id: '100', name: ({ tr: 'Zikir', en: 'Dhikr', ar: 'ذكر', id: 'Zikir', hi: 'ज़िक्र', zh: '赞念' })[lang] || 'Dhikr', target: 99, count: 0, pinned: true, today: 0, week: 0 },
       { id: '1', name: 'Sübhanallah', target: 33, count: 0, today: 0, week: 0 },
       { id: '2', name: 'Elhamdülillah', target: 33, count: 0, today: 0, week: 0 },
       { id: '3', name: 'Allahu Ekber', target: 0, count: 0, today: 0, week: 0 },
