@@ -99,7 +99,8 @@
   const iosP = () => {
     const C = root.Capacitor;
     if (!C || !(C.getPlatform && C.getPlatform() === 'ios')) return null;
-    return (C.Plugins && C.Plugins.ZikirWatch) || (C.registerPlugin ? C.registerPlugin('ZikirWatch') : null);
+    // registered from MainViewController, so not in Capacitor's plugin list: see ZKV.capPlugin (voice/bridge.js)
+    return root.ZKV && root.ZKV.capPlugin ? root.ZKV.capPlugin(C, 'ZikirWatch') : ((C.Plugins && C.Plugins.ZikirWatch) || null);
   };
 
   const sync = {
