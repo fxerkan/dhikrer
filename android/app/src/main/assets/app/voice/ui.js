@@ -18,13 +18,14 @@
   };
 
   const CSS = `
+.zkv-sheet-bg,.zkv-pill,.zkv-toast,.zkv-btn,.zkv-b,.zkv-sel,.zkv-num{font-family:var(--zkv-font,-apple-system,system-ui,sans-serif)}
 .zkv-fab{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;gap:10px;align-items:center}
 .zkv-btn{width:52px;height:52px;border-radius:50%;border:1px solid var(--color-divider,#4446);background:var(--color-surface,#232532);color:var(--color-text,#eee);display:grid;place-items:center;font-size:24px;box-shadow:0 4px 14px #0004;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .zkv-btn.sm{width:40px;height:40px;font-size:18px}
 .zkv-btn.live{background:var(--color-accent,#9184d9);color:#fff;border-color:transparent;animation:zkvPulse 1.4s infinite}
 @keyframes zkvPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--color-accent,#9184d9) 60%,transparent)}70%{box-shadow:0 0 0 14px transparent}100%{box-shadow:0 0 0 0 transparent}}
 .zkv-pill{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:61;display:flex;gap:8px;align-items:center;padding:7px 8px 7px 14px;border-radius:999px;background:var(--color-surface,#232532);color:var(--color-text,#eee);border:1px solid var(--color-divider,#4446);font-size:13px;box-shadow:0 4px 14px #0004;max-width:92vw}
-.zkv-pill b{font-weight:700}.zkv-pill .zkv-x{border:0;background:var(--color-accent,#9184d9);color:#fff;border-radius:999px;padding:4px 10px;font:inherit;cursor:pointer}
+.zkv-pill b{font-weight:700;white-space:nowrap}.zkv-pill .zkv-x{border:0;background:var(--color-accent,#9184d9);color:#fff;border-radius:999px;padding:4px 10px;font:inherit;cursor:pointer}
 .zkv-lvl{width:36px;height:6px;border-radius:3px;background:var(--color-divider,#4446);overflow:hidden}.zkv-lvl i{display:block;height:100%;background:var(--color-accent,#9184d9);width:0}
 .zkv-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:70;padding:9px 14px;border-radius:12px;background:#000c;color:#fff;font-size:14px;max-width:86vw;text-align:center;pointer-events:none;transition:opacity .3s}
 .zkv-sheet-bg{position:fixed;inset:0;z-index:80;background:#0007;display:flex;align-items:flex-end;justify-content:center}
@@ -41,7 +42,7 @@
 .zkv-b.pri{background:var(--color-accent,#9184d9);color:#fff;border-color:transparent}.zkv-b:disabled{opacity:.5}
 .zkv-big{width:100%;min-height:46px;font-size:16px;font-weight:700;margin:4px 0 6px}
 .zkv-z{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}.zkv-z .n{flex:1}.zkv-z .c{opacity:.65;font-size:12px}
-.zkv-sw{position:relative;width:44px;height:26px;flex:none}.zkv-sw input{opacity:0;width:0;height:0}.zkv-sw span{position:absolute;inset:0;border-radius:13px;background:var(--color-divider,#4446);transition:.2s}
+.zkv-sw,.zkv-row label.zkv-sw{position:relative;width:44px;height:26px;flex:none;display:block}.zkv-sw input{opacity:0;width:0;height:0}.zkv-sw span{position:absolute;inset:0;border-radius:13px;background:var(--color-divider,#4446);transition:.2s}
 .zkv-sw span:before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}.zkv-sw input:checked+span{background:var(--color-accent,#9184d9)}.zkv-sw input:checked+span:before{transform:translateX(18px)}
 .zkv-ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.zkv-ex button{font-size:12px;padding:5px 9px;border-radius:999px;border:1px solid var(--color-divider,#4446);background:transparent;color:inherit;cursor:pointer}
 .zkv-hint{min-height:20px;font-size:14px;opacity:.85;text-align:center}
@@ -74,6 +75,7 @@
         this._themeFrom = s.theme;
         const cs = getComputedStyle(app);
         ['--color-bg', '--color-surface', '--color-text', '--color-accent', '--color-divider'].forEach(v => document.body.style.setProperty(v, cs.getPropertyValue(v)));
+        document.body.style.setProperty('--zkv-font', cs.fontFamily);
       }
       const hide = !!s.modal || s.view !== 'main';
       this.fab.style.display = hide ? 'none' : 'flex';
@@ -81,7 +83,11 @@
       const busy = st.counting || st.narrating || st.commandListening || st.soundsOn;
       if (!busy) { this.pill.style.display = 'none'; }
       else {
-        if (!tick || !this.pill.firstChild) {
+        const hasStop = st.counting || st.narrating || st.soundsOn;
+        const label0 = st.commandListening ? t('speakNow') : st.counting ? t('secCount') : st.narrating ? t('secNarrate') : t('secSnd');
+        const key = label0 + '|' + hasStop;
+        if (this._pillKey !== key || !this.pill.firstChild) {
+          this._pillKey = key;
           const label = st.commandListening ? t('speakNow') : st.counting ? t('secCount') : st.narrating ? t('secNarrate') : t('secSnd');
           this.pill.replaceChildren(h('i', { class: 'ph ph-microphone' }), h('b', {}, label), h('span', { class: 'zkv-lvl' }, h('i', {})),
             (st.counting || st.narrating || st.soundsOn) ? h('button', { class: 'zkv-x', onclick: () => E().stopAll() }, t('stop')) : '');
@@ -89,7 +95,17 @@
         this.pill.style.display = 'flex';
         const bar = this.pill.querySelector('.zkv-lvl i'); if (bar) bar.style.width = Math.min(100, (ZKV.mic.level || 0) * 600) + '%';
       }
-      if (!tick && this.sheet) this.render();
+      // rebuilding on every STT partial dropped taps (touchstart on a node that is gone by touchend)
+      if (!tick && this.sheet) {
+        const sg = this.sheetSig();
+        if (sg !== this._sig) this.render();
+        else { const hint = this.sheet.querySelector('.zkv-hint'); if (hint) hint.textContent = st.lastHeard || ''; }
+      }
+    },
+    sheetSig() {
+      const en = E(), st = en.state, s = en.s();
+      return JSON.stringify([st.counting, st.narrating, st.commandListening, st.soundsOn, st.error, en.cfg,
+        s ? s.zikirs.map(z => [z.id, z.name, en.sampleCount(z.id)]) : 0, Object.keys(en.soundExamples).map(k => (en.soundExamples[k] || []).length)]);
     },
     onMic() {
       const st = E().state;
@@ -120,6 +136,7 @@
     },
     render() {
       const en = E(), c = en.cfg, st = en.state, s = en.s(); if (!s || !this.sheet) return;
+      this._sig = this.sheetSig();
       const scroll = this.sheet.firstChild ? this.sheet.firstChild.scrollTop : 0;
       const z = en.active();
 
