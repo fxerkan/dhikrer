@@ -124,6 +124,27 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
         }
     }
 
+    /** Installed offline voices for a language, best first, as JSON:
+     *  [{id, name, lang, quality, network}]. Empty until the engine is ready. */
+    @JavascriptInterface
+    fun voices(lang: String): String {
+        val t = tts
+        if (t == null || !ttsReady) { ui { if (tts == null) initTts() }; return "[]" }
+        val arr = org.json.JSONArray()
+        voicesFor(lang).forEach { v ->
+            arr.put(JSONObject().put("id", v.name).put("name", v.name).put("lang", v.locale.toLanguageTag())
+                .put("quality", if (v.quality >= android.speech.tts.Voice.QUALITY_HIGH) "enhanced" else "default")
+                .put("network", v.isNetworkConnectionRequired))
+        }
+        return arr.toString()
+    }
+
+    /** Opens the system screen that downloads text-to-speech voices. */
+    @JavascriptInterface
+    fun installVoices() = ui {
+        try { act.startActivity(android.content.Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+    }
+
     @JavascriptInterface
     fun stopSpeak() = ui {
         ttsQueue.clear()
@@ -220,12 +241,33 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
         }
     }
 
+    private fun voicesFor(lang: String): List<android.speech.tts.Voice> {
+        val want = Locale.forLanguageTag(lang)
+        val all = (tts?.voices ?: emptySet()).filter { !it.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) }
+        val exact = all.filter { it.locale.language == want.language && (want.country.isEmpty() || it.locale.country == want.country) }
+        val same = exact.ifEmpty { all.filter { it.locale.language == want.language } }
+        // offline first (works without internet), then quality
+        return same.sortedWith(compareBy<android.speech.tts.Voice> { it.isNetworkConnectionRequired }.thenByDescending { it.quality })
+    }
+    private fun bestVoice(lang: String) = voicesFor(lang).firstOrNull()
+
     private fun speakNow(o: JSONObject) {
         val t = tts ?: return
         val id = o.optString("id", "u")
-        val loc = Locale.forLanguageTag(o.optString("lang", "tr-TR"))
-        val r = t.setLanguage(loc)
-        if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) t.setLanguage(Locale.getDefault())
+        val lang = o.optString("lang", "tr-TR")
+        val loc = Locale.forLanguageTag(lang)
+        // a chosen voice wins; otherwise the best installed voice of that language.
+        // Never fall back to the phone's own language: say which voice is missing instead.
+        val chosen = o.optString("voice").takeIf { it.isNotEmpty() }?.let { n -> t.voices?.firstOrNull { it.name == n } }
+        val ok = if (chosen != null) t.setVoice(chosen) == TextToSpeech.SUCCESS else {
+            val r = t.setLanguage(loc)
+            r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED &&
+                (bestVoice(lang)?.let { t.setVoice(it) } ?: TextToSpeech.SUCCESS) == TextToSpeech.SUCCESS
+        }
+        if (!ok) {
+            emit(JSONObject().put("kind", "tts").put("type", "error").put("id", id).put("error", "noVoice").put("lang", lang))
+            return
+        }
         t.setSpeechRate(o.optDouble("rate", 1.0).toFloat().coerceIn(0.3f, 3f))
         t.setPitch(o.optDouble("pitch", 1.0).toFloat().coerceIn(0.5f, 2f))
         t.speak(o.optString("text"), TextToSpeech.QUEUE_ADD, null, id)

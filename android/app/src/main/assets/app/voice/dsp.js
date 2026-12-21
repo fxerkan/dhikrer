@@ -176,7 +176,7 @@
       if (!Q.length) continue;
       for (const r of subDtw(Q, S)) {
         const len = r.end - r.start + 1;
-        if (len < Q.length * 0.55 || len > Q.length * 1.8) continue;
+        if (len < Q.length * 0.4 || len > Q.length * 1.8) continue;   // fast chanting is ~half as long
         if (r.cost <= threshold) cand.push(r);
       }
     }
@@ -195,7 +195,7 @@
     const d = [];
     for (let i = 0; i < templates.length; i++) for (let j = i + 1; j < templates.length; j++) d.push(dtw(templates[i], templates[j]));
     const base = d.length ? d.reduce((a, b) => a + b, 0) / d.length : 9;
-    return base * (1.15 + 0.5 * sensitivity);
+    return base * (1.4 + 0.6 * sensitivity);   // streams read a bit less like the samples than the samples read like each other
   }
 
   // ------------------------------------------------------------ VAD + spotter
@@ -204,6 +204,7 @@
     constructor(opts) {
       opts = opts || {};
       this.hangMs = opts.hangMs || 220; this.minMs = opts.minMs || 220; this.maxMs = opts.maxMs || 9000;
+      this.overlapMs = opts.overlapMs || 0;
       this.noise = 0.004; this.buf = []; this.inSpeech = false; this.silent = 0; this.pre = [];
       this.onSegment = opts.onSegment || (() => {});
     }
@@ -223,17 +224,20 @@
         } else {
           this.pre.push(fr.slice()); if (this.pre.length > 12) this.pre.shift();
         }
-        if (this.inSpeech && this.buf.length * 10 >= this.maxMs) this.flush();
+        if (this.inSpeech && this.buf.length * 10 >= this.maxMs) this.flush(true);
       }
     }
-    flush() {
+    flush(cut) {
       const ms = this.buf.length * 10;
       if (ms >= this.minMs) {
         const out = new Float32Array(this.buf.length * HOP);
         this.buf.forEach((b, i) => out.set(b, i * HOP));
-        this.onSegment(out);
+        this.onSegment(out, this.carried || 0);
       }
-      this.buf = []; this.inSpeech = false; this.silent = 0; this.pre = [];
+      // cut mid-speech: keep the tail so the next window starts before the cut
+      const keep = cut ? Math.floor(this.overlapMs / 10) : 0;
+      this.carried = keep * 10;
+      this.buf = keep ? this.buf.slice(-keep) : []; this.inSpeech = !!keep; this.silent = 0; this.pre = [];
     }
   }
 
@@ -243,26 +247,34 @@
   class KeywordSpotter {
     constructor(opts) {
       this.set(opts || {});
-      this.seg = new Segmenter({ onSegment: s => this._onSeg(s) });
+      // windows of at most 4× the longest recording (≥4 s), overlapping by 1.5× of it
+      const L = Math.max(60, ...this.templates.map(t => t.length)) * 10;
+      this.seg = new Segmenter({ maxMs: Math.max(4000, L * 4), overlapMs: Math.round(L * 1.5), onSegment: (s, carried) => this._onSeg(s, carried) });
     }
     set(opts) {
       this.templates = opts.templates || this.templates || [];
       this.others = opts.others || this.others || [];
       this.threshold = opts.threshold || this.threshold || calibrate(this.templates, opts.sensitivity);
       this.onCount = opts.onCount || this.onCount || (() => {});
+      this.onMiss = opts.onMiss || this.onMiss || (() => {});
     }
     push(pcm16k) { this.seg.push(pcm16k); }
-    _onSeg(pcm) {
+    _onSeg(pcm, carriedMs) {
       const S = mfcc(pcm);
       const r = countMatches(this.templates, S, this.threshold);
-      let n = r.count;
+      // hits that end inside the carried-over tail were counted by the previous window
+      const skip = Math.floor((carriedMs || 0) / 10);
+      let hits = r.hits.filter(h => h.end >= skip);
+      let n = hits.length;
       if (n && this.others.length) {
-        n = r.hits.filter(h => {
+        n = hits.filter(h => {
           const piece = S.slice(h.start, h.end + 1);
           return !this.others.some(o => o.some(t => dtw(t, piece) < h.cost * 0.92));
         }).length;
       }
       if (n > 0) this.onCount(n);
+      // speech long enough to be a word, but nothing matched: tell the user
+      else if (!carriedMs && pcm.length >= SR * 0.35) this.onMiss();
     }
   }
 

@@ -56,6 +56,38 @@ test('back-to-back repetitions without a pause are counted separately', () => {
   assert.equal(n, 3);
 });
 
+test('fast chanting (~60% of the recorded tempo) is still counted', () => {
+  const samples = [say(A, 1, 1), say(A, 0.95, 1), say(A, 1.05, 1)].map(D.mfcc);
+  let n = 0;
+  const ks = new D.KeywordSpotter({ templates: samples, sensitivity: 0.5, onCount: k => { n += k; } });
+  const reps = []; for (let i = 0; i < 6; i++) reps.push(say(A, 0.6 + (i % 2) * 0.05, 1));
+  const stream = cat([silence(300), ...reps, silence(500)]);
+  for (let i = 0; i < stream.length; i += 4096) ks.push(stream.subarray(i, i + 4096));
+  ks.seg.flush();
+  assert.equal(n, 6);
+});
+
+test('a long unbroken recitation is cut into overlapping windows without losing or doubling', () => {
+  const samples = [say(A, 1, 1), say(A, 0.95, 1), say(A, 1.05, 1)].map(D.mfcc);
+  let n = 0;
+  const ks = new D.KeywordSpotter({ templates: samples, sensitivity: 0.5, onCount: k => { n += k; } });
+  const reps = []; for (let i = 0; i < 20; i++) reps.push(say(A, 0.9 + (i % 3) * 0.05, 1));
+  const stream = cat([silence(300), ...reps, silence(500)]);
+  for (let i = 0; i < stream.length; i += 4096) ks.push(stream.subarray(i, i + 4096));
+  ks.seg.flush();
+  assert.ok(Math.abs(n - 20) <= 1, 'counted ' + n + ' of 20');
+});
+
+test('speech that is not the dhikr reports a miss, not a count', () => {
+  const samples = [say(A, 1, 1), say(A, 0.95, 1), say(A, 1.05, 1)].map(D.mfcc);
+  let n = 0, miss = 0;
+  const ks = new D.KeywordSpotter({ templates: samples, sensitivity: 0.5, onCount: k => { n += k; }, onMiss: () => { miss++; } });
+  const stream = cat([silence(300), say(B, 1, 1), silence(600)]);
+  for (let i = 0; i < stream.length; i += 4096) ks.push(stream.subarray(i, i + 4096));
+  ks.seg.flush();
+  assert.equal(n, 0); assert.equal(miss, 1);
+});
+
 function burst(ms, color) { // decaying noise; color 'hi' = finger-snap-like (high-passed)
   const n = Math.round(SR * ms / 1000), o = new Float32Array(n); let prev = 0;
   for (let i = 0; i < n; i++) { const w = rnd() * 2 - 1; const v = color === 'hi' ? w - prev : w; prev = w; o[i] = v * Math.exp(-i / (n / 5)) * 0.8; }
