@@ -24,13 +24,22 @@
     else if (e.kind === 'perm') { const cb = N._perm; N._perm = null; cb && cb(!!e.granted); }
   };
 
+  // a Capacitor plugin by name, through the native bridge itself when Capacitor's
+  // plugin list does not have it ('then' stays undefined so it is never mistaken for a promise)
+  ZKV.capPlugin = (C, name) => (C.Plugins && C.Plugins[name]) || (C.registerPlugin ? C.registerPlugin(name) : null) ||
+    (C.nativePromise ? new Proxy({}, { get: (_, m) => m === 'then' ? undefined : m === 'addListener'
+      ? (ev, cb) => { C.nativeCallback(name, 'addListener', { eventName: ev }, cb); return Promise.resolve({ remove() {} }); }
+      : o => C.nativePromise(name, m, o || {}) }) : null);
+
   const A = root.ZikirVoice;                                   // Android
-  // iOS: the plugin is registered from MainViewController, so ask Capacitor for it by name
+  // iOS: the plugin is registered from MainViewController, AFTER Capacitor wrote its
+  // plugin list into the page, and the app ships no @capacitor/core (no registerPlugin).
+  // Without this fallback ZikirVoice was never found and iOS silently used WebKit's own
+  // speech (no sound / a buzz) instead of the native plugin.
   const capP = () => {
     const C = root.Capacitor;
     if (!C || !(C.getPlatform && C.getPlatform() === 'ios')) return null;
-    if (C.Plugins && C.Plugins.ZikirVoice) return C.Plugins.ZikirVoice;
-    return C.registerPlugin ? C.registerPlugin('ZikirVoice') : null;
+    return ZKV.capPlugin(C, 'ZikirVoice');
   };
 
   if (A) {
