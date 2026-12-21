@@ -67,6 +67,7 @@ import androidx.wear.compose.material.ToggleChipDefaults
 import androidx.wear.input.RemoteInputIntentHelper
 import com.fxerkan.zikirci.wear.core.Cmd
 import com.fxerkan.zikirci.wear.core.Feedback
+import com.fxerkan.zikirci.wear.core.Snapshot
 import com.fxerkan.zikirci.wear.core.VoiceCommands
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -149,7 +150,7 @@ class MainActivity : ComponentActivity() {
         val lang = store.state.value.view.lang
         val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (lang == "tr") "tr-TR" else "en-US")
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, mapOf("tr" to "tr-TR", "ar" to "ar-SA", "id" to "id-ID", "hi" to "hi-IN", "zh" to "zh-CN")[lang] ?: "en-US")
             .putExtra(RecognizerIntent.EXTRA_PROMPT, T.s(lang, "say"))
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
         try { speech.launch(i) } catch (e: Exception) { say(T.s(lang, "noVoice")) }
@@ -165,7 +166,7 @@ class MainActivity : ComponentActivity() {
             Cmd.Reset -> { store.reset(); say(T.s(lang, "reset") + " ✓") }
             is Cmd.Target -> { store.setTarget(cmd.n); say(T.s(lang, "target") + ": " + cmd.n) }
             is Cmd.New -> {
-                val name = cmd.name.ifBlank { (if (lang == "tr") "Zikir " else "Dhikr ") + (view.zikirs.size + 1) }
+                val name = cmd.name.ifBlank { ((Snapshot.DHIKR[lang] ?: "Dhikr") + " ") + (view.zikirs.size + 1) }
                 store.create(name, cmd.target); goToPage.value = 0; say("$name · ${if (cmd.target > 0) cmd.target else T.s(lang, "free")}")
             }
             is Cmd.Select -> { store.select(cmd.id); goToPage.value = 0 }
@@ -182,7 +183,7 @@ class MainActivity : ComponentActivity() {
         val ri = RemoteInput.Builder(KEY_NAME).setLabel(T.s(lang, "newName")).build()
         val i = RemoteInputIntentHelper.createActionRemoteInputIntent()
         RemoteInputIntentHelper.putRemoteInputsExtra(i, listOf(ri))
-        try { nameInput.launch(i) } catch (e: Exception) { store.create((if (lang == "tr") "Zikir " else "Dhikr ") + (store.state.value.view.zikirs.size + 1), 0) }
+        try { nameInput.launch(i) } catch (e: Exception) { store.create(((Snapshot.DHIKR[lang] ?: "Dhikr") + " ") + (store.state.value.view.zikirs.size + 1), 0) }
     }
 
     // ------------------------------------------------------------------ UI
@@ -201,6 +202,8 @@ class MainActivity : ComponentActivity() {
         val msg by toast
         LaunchedEffect(msg) { if (msg != null) { delay(2200); toast.value = null } }
 
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides
+            if (ui.view.lang == "ar") androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr) {
         MaterialTheme {
             Scaffold(
                 modifier = Modifier.background(Color.Black),
@@ -218,6 +221,7 @@ class MainActivity : ComponentActivity() {
                 if (editTarget.value) TargetEditor(ui, accent) { editTarget.value = false }
                 msg?.let { Toast(it) }
             }
+        }
         }
     }
 

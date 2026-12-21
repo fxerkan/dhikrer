@@ -31,7 +31,8 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     private let kBase = "base", kOps = "ops", kSettings = "settings", kSync = "lastSync"
 
     override init() {
-        let lang = Locale.current.language.languageCode?.identifier == "tr" ? "tr" : "en"
+        let sys = Locale.current.language.languageCode?.identifier ?? "en"
+        let lang = ["tr", "ar", "id", "hi", "zh"].contains(sys) ? sys : "en"
         base = WatchStore.load(Snapshot.self, "base") ?? Snapshot.defaults(lang: lang)
         queue = OpQueue(sealed: WatchStore.load([Op].self, "ops") ?? [])
         settings = WatchStore.load(WatchSettings.self, "settings") ?? WatchSettings()
