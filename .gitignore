@@ -31,7 +31,9 @@ android/app/build/
 Thumbs.db
 
 
-webapp-handoff/
+webapp-handoff/*
+!webapp-handoff/Zikirci.dc.html
+!webapp-handoff/support.js
 device-tests/
 __pycache__/
 
