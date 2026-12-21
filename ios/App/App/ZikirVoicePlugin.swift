@@ -28,7 +28,9 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
         CAPPluginMethod(name: "requestPermissions", returnType: CAPPluginReturnPromise)
     ]
 
-    private let synth = AVSpeechSynthesizer()
+    private var synth = AVSpeechSynthesizer()
+    private var sessionWasReset = true  // also replace the synthesizer made before any session existed
+    private var ttsStartedAt = Date()
     private var utteranceIds: [ObjectIdentifier: String] = [:]
 
     private var audioEngine: AVAudioEngine?
@@ -37,6 +39,7 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
     private var lastText = ""
     private var silenceTimer: Timer?
     private var silenceSeconds: TimeInterval = 2.0
+    private var initialWait: TimeInterval = 8.0
     private var ended = true
 
     override public func load() {
@@ -119,7 +122,9 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
                 self.request = req
                 self.lastText = ""
                 self.ended = false
-                self.silenceSeconds = continuous ? 4.0 : 2.0
+                let silenceMs = call.getDouble("silenceMs") ?? 0
+                self.silenceSeconds = silenceMs > 0 ? silenceMs / 1000 : (continuous ? 4.0 : 2.0)
+                self.initialWait = (call.getDouble("waitMs") ?? 8000) / 1000
                 self.task = recognizer.recognitionTask(with: req) { [weak self] result, error in
                     guard let self = self else { return }
                     DispatchQueue.main.async {
@@ -152,7 +157,7 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
     private func armSilenceTimer(initial: Bool = false) {
         silenceTimer?.invalidate()
         // a session that hears nothing at all ends after 8 s
-        let wait = initial ? 8.0 : silenceSeconds
+        let wait = initial ? initialWait : silenceSeconds
         silenceTimer = Timer.scheduledTimer(withTimeInterval: wait, repeats: false) { [weak self] _ in
             guard let self = self else { return }
             self.finishRecognition(type: self.lastText.isEmpty ? "end" : "final")
@@ -171,6 +176,7 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
         audioEngine = nil; request = nil; task = nil
         // leave record/measurement mode, or the next spoken dhikr plays distorted
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        sessionWasReset = true
         if !ended, let t = type { emitStt(t, lastText) }
         ended = true
     }
@@ -245,6 +251,11 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
             u.pitchMultiplier = min(2, max(0.5, pitch))
             u.volume = 1
             self.utteranceIds[ObjectIdentifier(u)] = id
+            // a synthesizer that lived through an audio-session deactivation (after speech
+            // recognition) can stay silent while still reporting start/finish: use a fresh one
+            if self.sessionWasReset && !self.synth.isSpeaking {
+                self.synth = AVSpeechSynthesizer(); self.synth.delegate = self; self.sessionWasReset = false
+            }
             print("ZikirVoice speak: '\(text)' voice=\(v.identifier) cat=\(session.category.rawValue) route=\(session.currentRoute.outputs.map { $0.portType.rawValue }) vol=\(session.outputVolume)")
             self.synth.speak(u)
             call.resolve()
@@ -258,8 +269,11 @@ public class ZikirVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerD
         }
     }
 
-    public func speechSynthesizer(_ s: AVSpeechSynthesizer, didStart u: AVSpeechUtterance) { print("ZikirVoice tts started") }
-    public func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { ttsDone(u) }
+    public func speechSynthesizer(_ s: AVSpeechSynthesizer, didStart u: AVSpeechUtterance) { self.ttsStartedAt = Date(); print("ZikirVoice tts started") }
+    public func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) {
+        print(String(format: "ZikirVoice tts finished after %.2f s", Date().timeIntervalSince(ttsStartedAt)))
+        ttsDone(u)
+    }
     public func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) { ttsDone(u) }
 
     private func ttsDone(_ u: AVSpeechUtterance) {
