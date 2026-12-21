@@ -288,6 +288,24 @@ class MainActivity : AppCompatActivity() {
 
         /** Returns the last full-state backup, or "" if none. The web app restores
          *  from this only when its own localStorage is empty (see gen_app.mjs). */
+        /** New-version reminder (update.js): asks Google Play whether a newer version is
+         *  live and answers with ZKUpdate.play(available, versionCode). Builds not installed
+         *  from Play get a failure or "not available", so they never show the reminder. */
+        @JavascriptInterface
+        fun checkUpdate() {
+            runOnUiThread {
+                val answer = { ok: Boolean, code: Int -> web.evaluateJavascript("window.ZKUpdate&&ZKUpdate.play($ok,$code)", null) }
+                try {
+                    com.google.android.play.core.appupdate.AppUpdateManagerFactory.create(this@MainActivity).appUpdateInfo
+                        .addOnSuccessListener { i ->
+                            val ok = i.updateAvailability() == com.google.android.play.core.install.model.UpdateAvailability.UPDATE_AVAILABLE
+                            answer(ok, i.availableVersionCode())
+                        }
+                        .addOnFailureListener { answer(false, 0) }
+                } catch (e: Exception) { answer(false, 0) }
+            }
+        }
+
         @JavascriptInterface
         fun restore(): String =
             try { File(filesDir, BACKUP_FILE).let { if (it.exists()) it.readText() else "" } }

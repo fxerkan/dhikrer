@@ -19,12 +19,12 @@
 
   const CSS = `
 .zkv-sheet-bg,.zkv-pill,.zkv-toast,.zkv-btn,.zkv-b,.zkv-sel,.zkv-num{font-family:var(--zkv-font,-apple-system,system-ui,sans-serif)}
-.zkv-fab{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;gap:10px;align-items:center}
+.zkv-fab{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(84px + max(env(safe-area-inset-bottom), var(--zk-sab,0px)));z-index:60;display:flex;flex-direction:column;gap:10px;align-items:center}
 .zkv-btn{width:52px;height:52px;border-radius:50%;border:1px solid var(--color-divider,#4446);background:var(--color-surface,#232532);color:var(--color-text,#eee);display:grid;place-items:center;font-size:24px;box-shadow:0 4px 14px #0004;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .zkv-btn.sm{width:40px;height:40px;font-size:18px}
 .zkv-btn.live{background:var(--color-accent,#9184d9);color:#fff;border-color:transparent;animation:zkvPulse 1.4s infinite}
 @keyframes zkvPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--color-accent,#9184d9) 60%,transparent)}70%{box-shadow:0 0 0 14px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.zkv-pill{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:61;display:flex;gap:8px;align-items:center;padding:7px 8px 7px 14px;border-radius:999px;background:var(--color-surface,#232532);color:var(--color-text,#eee);border:1px solid var(--color-divider,#4446);font-size:13px;box-shadow:0 4px 14px #0004;max-width:92vw}
+.zkv-pill{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + max(env(safe-area-inset-top), var(--zk-sat,0px)));z-index:61;display:flex;gap:8px;align-items:center;padding:7px 8px 7px 14px;border-radius:999px;background:var(--color-surface,#232532);color:var(--color-text,#eee);border:1px solid var(--color-divider,#4446);font-size:13px;box-shadow:0 4px 14px #0004;max-width:92vw}
 .zkv-pill b{font-weight:700;white-space:nowrap}.zkv-pill .zkv-x{border:0;background:var(--color-accent,#9184d9);color:#fff;border-radius:999px;padding:4px 10px;font:inherit;cursor:pointer}
 .zkv-lvl{width:36px;height:6px;border-radius:3px;background:var(--color-divider,#4446);overflow:hidden}.zkv-lvl i{display:block;height:100%;background:var(--color-accent,#9184d9);width:0}
 .zkv-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:70;padding:9px 14px;border-radius:12px;background:#000c;color:#fff;font-size:14px;max-width:86vw;text-align:center;pointer-events:none;transition:opacity .3s}
@@ -46,6 +46,17 @@
 .zkv-sw span:before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}.zkv-sw input:checked+span{background:var(--color-accent,#9184d9)}.zkv-sw input:checked+span:before{transform:translateX(18px)}
 .zkv-ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.zkv-ex button{font-size:12px;padding:5px 9px;border-radius:999px;border:1px solid var(--color-divider,#4446);background:transparent;color:inherit;cursor:pointer}
 .zkv-hint{min-height:20px;font-size:14px;opacity:.85;text-align:center}
+.zkv-sheet-bg.center{align-items:center;padding:16px;box-sizing:border-box}
+.zkv-hub{width:100%;max-width:440px;max-height:92vh;overflow:auto;background:var(--color-bg,#161826);color:var(--color-text,#eee);border-radius:24px;padding:18px 16px 16px;box-sizing:border-box;box-shadow:0 20px 60px #0008}
+.zkv-hub h3{margin:0;font-size:21px}.zkv-hub .sub{opacity:.65;font-size:13px;margin:2px 0 14px}
+.zkv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zkv-act{position:relative;min-height:128px;border:0;border-radius:18px;padding:14px 12px;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent;box-shadow:0 6px 18px #0004}
+.zkv-act i{font-size:30px}.zkv-act b{font-size:16px;font-weight:700;line-height:1.15}.zkv-act small{display:block;font-size:11.5px;opacity:.88;line-height:1.3;margin-top:3px}
+.zkv-act.on{outline:3px solid #fff;outline-offset:-3px}.zkv-act .st{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;background:#0005;border-radius:999px;padding:3px 8px}
+.zkv-act.count{background:linear-gradient(135deg,#16a34a,#0f766e)}.zkv-act.narr{background:linear-gradient(135deg,#2563eb,#4f46e5)}
+.zkv-act.cmd{background:linear-gradient(135deg,#9333ea,#c026d3)}.zkv-act.snd{background:linear-gradient(135deg,#ea580c,#d97706)}
+.zkv-foot{display:flex;gap:8px;margin-top:12px}.zkv-foot .zkv-b{flex:1;min-height:44px}
+.zkv-card-in{display:flex;align-items:center;gap:10px;cursor:pointer}
 `;
 
   const UI = {
@@ -56,9 +67,12 @@
       this.mounted = true;
       document.head.appendChild(h('style', {}, CSS));
       this.fab = h('div', { class: 'zkv-fab' });
-      this.micBtn = h('button', { class: 'zkv-btn', 'aria-label': 'mic', onclick: () => this.onMic() }, h('i', { class: 'ph ph-microphone' }));
-      this.cfgBtn = h('button', { class: 'zkv-btn sm', 'aria-label': 'voice settings', onclick: () => this.open() }, h('i', { class: 'ph ph-waveform' }));
-      this.fab.append(this.cfgBtn, this.micBtn);
+      // one voice button: tap = the chosen default (or the menu), hold = always the menu
+      this.micBtn = h('button', { class: 'zkv-btn', 'aria-label': 'voice', onclick: () => { if (this._held) { this._held = false; return; } this.onFab(); } }, h('i', { class: 'ph ph-microphone' }));
+      const hold = () => { clearTimeout(this._ht); this._ht = setTimeout(() => { this._held = true; navigator.vibrate && navigator.vibrate(20); this.open('hub'); }, 550); };
+      ['pointerdown'].forEach(ev => this.micBtn.addEventListener(ev, hold));
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => this.micBtn.addEventListener(ev, () => clearTimeout(this._ht)));
+      this.fab.append(this.micBtn);
       this.pill = h('div', { class: 'zkv-pill', style: 'display:none' });
       this.toastEl = h('div', { class: 'zkv-toast', style: 'opacity:0' });
       document.body.append(this.fab, this.pill, this.toastEl);
@@ -77,9 +91,13 @@
         ['--color-bg', '--color-surface', '--color-text', '--color-accent', '--color-divider'].forEach(v => document.body.style.setProperty(v, cs.getPropertyValue(v)));
         document.body.style.setProperty('--zkv-font', cs.fontFamily);
       }
-      const hide = !!s.modal || s.view !== 'main';
+      this.settingsCard();
+      // counter + dhikr list only: Settings has its own Voice Control card, Statistics needs no mic
+      const hide = !!s.modal || s.view !== 'main' || !(s.tab === 'sayac' || s.tab === 'kutup');
       this.fab.style.display = hide ? 'none' : 'flex';
-      this.micBtn.classList.toggle('live', st.commandListening || st.counting);
+      const live = this.busy();
+      this.micBtn.classList.toggle('live', !!live);
+      if (this._live !== !!live) { this._live = !!live; this.micBtn.firstChild.className = 'ph ' + (live ? 'ph-stop' : 'ph-microphone'); }
       const busy = st.counting || st.narrating || st.commandListening || st.soundsOn;
       if (!busy) { this.pill.style.display = 'none'; }
       else {
@@ -104,14 +122,23 @@
     },
     sheetSig() {
       const en = E(), st = en.state, s = en.s();
-      return JSON.stringify([st.counting, st.narrating, st.commandListening, st.soundsOn, st.error, en.cfg,
+      return JSON.stringify([this.mode, st.counting, st.narrating, st.commandListening, st.soundsOn, st.error, en.cfg,
         s ? s.zikirs.map(z => [z.id, z.name, en.sampleCount(z.id)]) : 0, Object.keys(en.soundExamples).map(k => (en.soundExamples[k] || []).length)]);
     },
-    onMic() {
-      const st = E().state;
-      if (st.commandListening) { ZKV.native.sttStop && ZKV.native.sttStop(); return; }
-      if (!ZKV.native.sttStart) { this.open('cmd'); this.toast(t('noStt')); return; }
-      E().listenCommand();
+    busy() { const st = E().state; return st.counting || st.narrating || st.commandListening || st.soundsOn; },
+    onFab() {
+      const en = E();
+      if (this.busy()) { if (en.state.commandListening && ZKV.native.sttStop) ZKV.native.sttStop(); en.stopAll(); if (en.cfg.sounds.enabled) en.setCfg('sounds.enabled', false); this.toast(t('stopped')); return; }
+      const a = en.cfg.ui.tap;
+      if (a && a !== 'ask') this.run(a); else this.open('hub');
+    },
+    // the four voice features, started the same way from the menu, the default tap and the settings
+    async run(a) {
+      const en = E(), st = en.state;
+      if (a === 'count') { if (st.counting) return en.stopCounting(); await en.startCounting(); if (en.state.error) { this.toast(t(en.state.error)); if (en.state.error === 'needSamples' || en.state.error === 'noStt') this.open('count'); } }
+      else if (a === 'narr') { st.narrating ? en.stopNarration() : en.startNarration(); }
+      else if (a === 'cmd') { if (st.commandListening) { ZKV.native.sttStop && ZKV.native.sttStop(); return; } if (!ZKV.native.sttStart) { this.toast(t('noStt')); return; } en.listenCommand(); }
+      else if (a === 'snd') { const on = !st.soundsOn; en.setCfg('sounds.enabled', on); on ? en.startSounds().catch(() => this.toast(t('micDenied'))) : en.stopSounds(); }
     },
     toast(msg) {
       if (!this.toastEl) return;
@@ -120,7 +147,13 @@
     },
     hint(text) { const el = this.sheet && this.sheet.querySelector('.zkv-hint'); if (el) el.textContent = text; else this.toast('🎙 ' + text); },
 
-    open(sec) { this.openSec = sec || this.openSec || 'count'; if (this.sheet) return this.render(); this.sheet = h('div', { class: 'zkv-sheet-bg', onclick: e => { if (e.target === this.sheet) this.close(); } }); document.body.appendChild(this.sheet); this.render(); },
+    open(sec) {
+      this.mode = sec === 'hub' ? 'hub' : 'settings';
+      if (sec !== 'hub') this.openSec = (sec && sec !== 'settings') ? sec : (this.openSec || 'count');
+      if (!this.sheet) { this.sheet = h('div', { class: 'zkv-sheet-bg', onclick: e => { if (e.target === this.sheet) this.close(); } }); document.body.appendChild(this.sheet); }
+      this.sheet.classList.toggle('center', this.mode === 'hub');
+      this._sig = null; this.render();
+    },
     close() { if (this.sheet) this.sheet.remove(); this.sheet = null; },
 
     // ---------------- sheet
@@ -137,6 +170,7 @@
     render() {
       const en = E(), c = en.cfg, st = en.state, s = en.s(); if (!s || !this.sheet) return;
       this._sig = this.sheetSig();
+      if (this.mode === 'hub') return this.renderHub();
       const scroll = this.sheet.firstChild ? this.sheet.firstChild.scrollTop : 0;
       const z = en.active();
 
@@ -198,9 +232,40 @@
 
       const sheet = h('div', { class: 'zkv-sheet' },
         h('div', { class: 'zkv-head' }, h('h3', {}, t('title')), h('button', { class: 'zkv-b', onclick: () => this.close() }, t('close'))),
+        this.row(t('tapAction'), this.tapSel()), h('p', { class: 'zkv-help' }, t('holdHint')),
         count, narr, cmd, snd);
       this.sheet.replaceChildren(sheet);
       sheet.scrollTop = scroll;
+    },
+
+    tapSel() { const en = E(); return this.sel(en.cfg.ui.tap, [['ask', t('taAsk')], ['count', t('secCount')], ['narr', t('secNarrate')], ['cmd', t('secCmd')], ['snd', t('secSnd')]], v => en.setCfg('ui.tap', v)); },
+    renderHub() {
+      const st = E().state;
+      const card = (id, cls, icon, on) => h('button', { class: 'zkv-act ' + cls + (on ? ' on' : ''), onclick: () => { if (!on) this.close(); this.run(id); } },
+        on ? h('span', { class: 'st' }, t('stop')) : null,
+        h('i', { class: 'ph ' + icon }),
+        h('span', {}, h('b', {}, t(id === 'count' ? 'secCount' : id === 'narr' ? 'secNarrate' : id === 'cmd' ? 'secCmd' : 'secSnd')), h('small', {}, t('d_' + id))));
+      this.sheet.replaceChildren(h('div', { class: 'zkv-hub' },
+        h('div', { class: 'zkv-head' }, h('h3', {}, t('title')), h('button', { class: 'zkv-b', onclick: () => this.close() }, t('close'))),
+        h('p', { class: 'sub' }, t('hubSub')),
+        h('div', { class: 'zkv-grid' },
+          card('count', 'count', 'ph-waveform', st.counting), card('narr', 'narr', 'ph-speaker-high', st.narrating),
+          card('cmd', 'cmd', 'ph-chat-circle-dots', st.commandListening), card('snd', 'snd', 'ph-hands-clapping', st.soundsOn)),
+        this.row(t('tapAction'), this.tapSel()),
+        h('div', { class: 'zkv-foot' },
+          this.busy() ? h('button', { class: 'zkv-b pri', onclick: () => { E().stopAll(); E().setCfg('sounds.enabled', false); } }, t('stopAll')) : null,
+          h('button', { class: 'zkv-b', onclick: () => this.open('settings') }, h('i', { class: 'ph ph-gear' }), ' ', t('settings')))));
+    },
+    // the app's Settings tab gets a "Voice control" card that opens the full voice settings
+    settingsCard() {
+      const s = E().s(); if (!s || s.tab !== 'ayar' || s.view !== 'main') return;
+      if (document.getElementById('zkv-set-card')) return;
+      const bell = document.querySelector('.zk-app .card .ph-bell'); const anchor = bell && bell.closest('.card'); if (!anchor) return;
+      const c = h('div', { id: 'zkv-set-card', class: 'card', style: 'box-shadow:var(--shadow-sm);cursor:pointer', onclick: () => this.open('settings') },
+        h('div', { class: 'zkv-card-in' }, h('i', { class: 'ph ph-microphone', style: 'color:var(--color-accent);font-size:19px' }),
+          h('div', { style: 'flex:1' }, h('div', { style: 'font-weight:600;font-size:14px' }, t('title')), h('div', { style: 'font-size:11.5px;opacity:.55' }, t('cardDesc'))),
+          h('i', { class: 'ph ph-caret-right', style: 'font-size:16px;opacity:.45' })));
+      anchor.parentNode.insertBefore(c, anchor);
     },
 
     async recordSample(z, btn) {
