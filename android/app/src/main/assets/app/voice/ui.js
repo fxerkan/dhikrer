@@ -84,7 +84,7 @@
         if (!tick || !this.pill.firstChild) {
           const label = st.commandListening ? t('speakNow') : st.counting ? t('secCount') : st.narrating ? t('secNarrate') : t('secSnd');
           this.pill.replaceChildren(h('i', { class: 'ph ph-microphone' }), h('b', {}, label), h('span', { class: 'zkv-lvl' }, h('i', {})),
-            (st.counting || st.narrating || st.soundsOn) ? h('button', { class: 'zkv-x', onclick: () => E().stopAll() }, t('stop')) : null);
+            (st.counting || st.narrating || st.soundsOn) ? h('button', { class: 'zkv-x', onclick: () => E().stopAll() }, t('stop')) : '');
         }
         this.pill.style.display = 'flex';
         const bar = this.pill.querySelector('.zkv-lvl i'); if (bar) bar.style.width = Math.min(100, (ZKV.mic.level || 0) * 600) + '%';
