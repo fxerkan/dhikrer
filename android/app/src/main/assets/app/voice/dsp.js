@@ -270,6 +270,8 @@
       this.threshold = opts.threshold || this.threshold || calibrate(this.templates, opts.sensitivity);
       this.onCount = opts.onCount || this.onCount || (() => {});
       this.onMiss = opts.onMiss || this.onMiss || (() => {});
+      this.onDebug = opts.onDebug || this.onDebug || (() => {});
+      this.minLen = Math.min(...this.templates.map(t => t.length).concat([200]));
     }
     // ignore the mic for a moment (our own beep / the app's click after a count)
     mute(ms) { this.muteUntil = Date.now() + ms; }
@@ -278,6 +280,14 @@
       this.seg.push(pcm16k);
     }
     _onSeg(pcm, carriedMs) {
+      // speech has voiced frames (energy with a low zero-crossing rate); a finger snap, a
+      // key press or a click is a short broadband burst. Too little voice: not a word at all.
+      let voiced = 0, peak = 0; const en = [];
+      for (let st = 0; st + HOP <= pcm.length; st += HOP) { let e = 0, z = 0; for (let i = st; i < st + HOP; i++) { e += pcm[i] * pcm[i]; if (i > st && (pcm[i] >= 0) !== (pcm[i - 1] >= 0)) z++; } e = Math.sqrt(e / HOP); en.push([e, z / HOP]); if (e > peak) peak = e; }
+      for (const [e, z] of en) if (e > peak * 0.2 && z < 0.22) voiced++;
+      const minVoiced = Math.max(12, Math.round(this.minLen * 0.3));
+      const dbg = { ms: Math.round(pcm.length / 16), voiced: voiced * 10, need: minVoiced * 10, thr: +this.threshold.toFixed(2) };
+      if (voiced < minVoiced) { this.onDebug({ ...dbg, decision: 'not-voice' }); return; }
       const S = mfcc(pcm);
       const r = countMatches(this.templates, S, this.threshold);
       // hits that end inside the carried-over tail were counted by the previous window
@@ -290,6 +300,7 @@
           return !this.others.some(o => o.some(t => dtw(t, piece) < h.cost * 0.92));
         }).length;
       }
+      this.onDebug({ ...dbg, costs: r.hits.map(h => +h.cost.toFixed(2)), counted: n });
       if (n > 0) this.onCount(n);
       // speech long enough to be a word, but nothing matched: tell the user
       else if (!carriedMs && pcm.length >= SR * 0.35) this.onMiss();
@@ -381,6 +392,7 @@
       else { if (this.pending) this._emit(); this.pending = { kind, n: 1, last: this.t }; }
     }
     _emit() { const p = this.pending; this.pending = null; this.onEvent(p.kind, Math.min(p.n, 3)); }
+    mute(ms) { this.cool = Math.max(this.cool, ms); this.cur = null; this.pending = null; }
     // build an example vector from a recorded snippet (for training)
     static example(pcm16k) {
       // locate the loudest 300 ms

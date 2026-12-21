@@ -156,6 +156,7 @@
     },
 
     async init() {
+      console.log('ZKV voice cfg ' + JSON.stringify({ count: this.cfg.count, sounds: this.cfg.sounds.enabled, wake: this.cfg.commands.wake, narr: this.cfg.narrate.source }));
       const all = await store.all('samples').catch(() => ({}));
       for (const [id, v] of Object.entries(all)) this.samples[id] = { clips: v.clips || [], mfcc: (v.mfcc || []).map(fromPlain) };
       this.soundExamples = await store.all('sounds').catch(() => ({}));
@@ -399,8 +400,11 @@
         this.spotter = new dsp.KeywordSpotter({ templates: smp.mfcc, others, sensitivity: this.cfg.count.sensitivity,
           // after a count the app clicks and we beep: deaf for that moment, or (without
           // echo cancellation, e.g. iOS) our own sounds were counted as the next repetition
-          onCount: n => { this.spotter && this.spotter.mute(450); this.onHeard(n); if (this.cfg.count.feedback) beep([1320], 55); },
-          onMiss: () => { this.spotter && this.spotter.mute(400); if (this.cfg.count.feedback) { beep([330, 247], 70); navigator.vibrate && navigator.vibrate([30, 50, 30]); } } });
+          onCount: n => { this.spotter && this.spotter.mute(700); this.onHeard(n); if (this.cfg.count.feedback) beep([1320], 55); },
+          // at most one "not recognised" beep every 2 s: a beep that reached the mic must
+          // never start a beep -> miss -> beep loop
+          onMiss: () => { this.spotter && this.spotter.mute(700); const now = Date.now(); if (this.cfg.count.feedback && now - (this._missAt || 0) > 2000) { this._missAt = now; beep([330, 247], 70); navigator.vibrate && navigator.vibrate([30, 50, 30]); } },
+          onDebug: d => console.log('ZKV count ' + JSON.stringify(d)) });
         this._spotSink = pcm => this.spotter && this.spotter.push(pcm);
         try { await mic.start(); } catch (e) { this.set({ error: 'micDenied' }); return; }
         mic.sinks.add(this._spotSink);
@@ -635,6 +639,9 @@
     onSound(kind, n) {
       const key = kind + n;
       const action = this.cfg.sounds.map[key];
+      console.log('ZKV sound ' + key + ' -> ' + action);
+      // the action makes its own sound (the app's click): don't hear that as the next knock
+      this.events && this.events.mute(900);
       ZKV.ui && ZKV.ui.toast(this.t('heardSound') + ': ' + this.t('snd_' + kind, kind) + (n > 1 ? ' ×' + n : ''));
       if (!action || action === 'none') return;
       const m = /^(tab|theme|design)([+-]1)$/.exec(action);
