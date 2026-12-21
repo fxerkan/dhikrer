@@ -194,22 +194,33 @@
   // other order — like another word). The line sits between the two and adapts to the voice:
   // where the user's words sound alike it gets strict, so "Elhamdülillah" or "Selam" are
   // refused even when only one dhikr has recordings.
+  // Measured on the SAME scale the live stream is judged on (subsequence DTW cost, what
+  // countMatches compares to the threshold). A full-DTW scale read ~1.7x higher on a real
+  // phone and let every other sentence through.
+  function bestSub(Q, S) {
+    let best = Infinity;
+    for (const r of subDtw(Q, S)) { const len = r.end - r.start + 1; if (len >= Q.length * 0.5 && len <= Q.length * 1.8 && r.cost < best) best = r.cost; }
+    return best;
+  }
   function calibrate(templates, sensitivity) {
     sensitivity = sensitivity == null ? 0.5 : sensitivity; // 0 strict .. 1 loose
     const g = [], im = [];
-    for (let i = 0; i < templates.length; i++) {
-      const h = Math.floor(templates[i].length / 2), rev = templates[i].slice(h).concat(templates[i].slice(0, h));
-      for (let j = 0; j < templates.length; j++) {
-        if (j > i) g.push(dtw(templates[i], templates[j]));
-        im.push(dtw(templates[j], rev));
-      }
+    const swap = t => { const h = Math.floor(t.length / 2); return t.slice(h).concat(t.slice(0, h)); };
+    for (let i = 0; i < templates.length; i++) for (let j = 0; j < templates.length; j++) {
+      if (i === j) continue;
+      g.push(bestSub(templates[i], templates[j]));
+      im.push(bestSub(templates[i], swap(templates[j])));
     }
+    const fin = a => a.filter(Number.isFinite);
     const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
-    const base = g.length ? mean(g) : 9;
-    const imp = im.length ? mean(im) : base * 2.2;
-    const k = 0.25 + 0.3 * sensitivity;                // 0.25 .. 0.55 of the way to the impostor
-    const thr = Math.max(base * 1.15, base + (imp - base) * k);
-    calibrate.last = { base: +base.toFixed(2), imp: +imp.toFixed(2), thr: +thr.toFixed(2), genuine: g.map(x => +x.toFixed(2)) };
+    const G = fin(g), I = fin(im);
+    const base = G.length ? mean(G) : 9;
+    // genuine repetitions vary: allow the worst of the user's own pairs plus a little
+    const worst = G.length ? Math.max(...G) : base;
+    const imp = I.length ? mean(I) : base * 1.4;
+    const k = 0.3 + 0.3 * sensitivity;                     // 0.3 .. 0.6 of the way to the impostor
+    const thr = Math.min(Math.max(worst * 1.05, base + (imp - base) * k), imp * 0.97);
+    calibrate.last = { base: +base.toFixed(2), worst: +worst.toFixed(2), imp: +imp.toFixed(2), thr: +thr.toFixed(2) };
     return thr;
   }
 
