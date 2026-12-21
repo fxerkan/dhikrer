@@ -22,6 +22,7 @@
       if (e.error === 'noVoice' && ZKV.engine) ZKV.engine.onNoVoice(e.lang);
     }
     else if (e.kind === 'ai') { const cb = N._ai[e.id]; if (cb) { delete N._ai[e.id]; cb(e); } }
+    else if (e.kind === 'dl') { ZKV.ui && ZKV.ui.onDownload && ZKV.ui.onDownload(e); }
     else if (e.kind === 'perm') { const cb = N._perm; N._perm = null; cb && cb(!!e.granted); }
   };
 
@@ -48,7 +49,11 @@
     N.sttAvailable = () => { try { return !!A.sttAvailable(); } catch (e) { return false; } };
     N.sttStart = o => { A.sttStart(JSON.stringify(o || {})); return Promise.resolve(); };
     N.sttStop = () => { try { A.sttStop(); } catch (e) {} };
-    N.speak = o => new Promise(res => { const id = 't' + (++seq); N._tts[id] = res; A.speak(JSON.stringify(Object.assign({}, o, { id }))); setTimeout(() => N._evt({ kind: 'tts', type: 'done', id }), 15000); });
+    // neural voices need phonemes (voice/g2p.js); null → the native side uses the OS voice
+    const phon = o => String(o.voice || '').startsWith('neural:') && ZKV.g2p ? ZKV.g2p(o.text, o.lang) : null;
+    N.speak = o => new Promise(res => { const id = 't' + (++seq); N._tts[id] = res; A.speak(JSON.stringify(Object.assign({}, o, { id, phonemes: phon(o) }))); setTimeout(() => N._evt({ kind: 'tts', type: 'done', id }), 15000); });
+    N.downloadVoice = id => { try { A.downloadVoice(id); } catch (e) {} };
+    N.deleteVoice = id => { try { A.deleteVoice(id); } catch (e) {} };
     N.stopSpeak = () => { try { A.stopSpeak(); } catch (e) {} Object.keys(N._tts).forEach(k => N._evt({ kind: 'tts', type: 'done', id: k })); };
     N.micPermission = () => new Promise(res => { if (A.hasMic()) return res(true); N._perm = res; A.requestMic(); });
     N.keepAwake = on => { try { A.keepAwake(!!on); } catch (e) {} };
@@ -142,6 +147,7 @@
       needSamplesFor: 'için en az 3 ses kaydı gerekiyor', recHelp: 'Her kayıtta zikri BİR kez söyleyin. Kaydı siz başlatıp bitirirsiniz; uzun zikirler de olur. En az 3 kayıt yapın, ne kadar çok olursa o kadar iyi tanır.',
       recStart: 'Kaydet', recStop: 'Bitir', play: 'Dinle', del: 'Sil', ready: 'Hazır', feedback: 'Sesli geri bildirim (sayıldı / anlaşılamadı)',
       narrLang: 'Okuma dili', voicePick: 'Ses (kişi)', voiceAuto: 'Otomatik (en iyi kalite)', pitch: 'Ton', format: 'Okuma biçimi', fName: 'Sadece zikir', fNameCount: 'Zikir + sayı',
+      qNeural: 'Doğal (cihazda)', dlSize: 'indir', downloading: 'Ses indiriliyor', dlDone: 'Ses indirildi', dlFail: 'Ses indirilemedi',
       preview: 'Sesi dinle', qPremium: 'Premium', qEnhanced: 'Gelişmiş', qDefault: 'Standart', female: 'Kadın', male: 'Erkek', online: 'internet ister',
       noVoice: 'Bu dil için telefonda ses yok', getVoiceIos: 'Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler bölümünden bu dilin Gelişmiş veya Premium sesini indirin. İndirilen ses internetsiz çalışır.',
       getVoiceAndroid: 'Google ses verilerinden bu dilin sesini indirin; indirilen ses internetsiz çalışır.', getVoiceBtn: 'Ses indir',
@@ -186,6 +192,7 @@
       needSamplesFor: 'needs at least 3 voice recordings', recHelp: 'Say the dhikr ONCE per recording. You start and stop it, so long dhikrs fit. Record at least 3; more recordings, better recognition.',
       recStart: 'Record', recStop: 'Stop', play: 'Play', del: 'Delete', ready: 'Ready', feedback: 'Sound feedback (counted / not recognised)',
       narrLang: 'Reading language', voicePick: 'Voice', voiceAuto: 'Automatic (best quality)', pitch: 'Pitch', format: 'Reading format', fName: 'Dhikr only', fNameCount: 'Dhikr + count',
+      qNeural: 'Natural (on device)', dlSize: 'download', downloading: 'Downloading voice', dlDone: 'Voice downloaded', dlFail: 'Voice download failed',
       preview: 'Preview voice', qPremium: 'Premium', qEnhanced: 'Enhanced', qDefault: 'Standard', female: 'Female', male: 'Male', online: 'needs internet',
       noVoice: 'No voice for this language on this phone', getVoiceIos: 'Download this language\'s Enhanced or Premium voice in Settings › Accessibility › Spoken Content › Voices. Downloaded voices work offline.',
       getVoiceAndroid: 'Download this language\'s voice from Google speech data; downloaded voices work offline.', getVoiceBtn: 'Get voice',

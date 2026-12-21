@@ -351,10 +351,22 @@
         if (this._vFor !== L) { this._vFor = L; en.voicesFor(en.locOf(L)).then(v => { this._voices[L] = v; this._vFor = null; this._sig = null; this.render(); }); }
         return this.sel('', [['', '…']], () => {});
       }
-      const q = v => v.quality === 'premium' ? t('qPremium') : v.quality === 'enhanced' ? t('qEnhanced') : t('qDefault');
-      const pretty = (v, i) => (ZKV.native.host === 'android' ? 'Ses ' + (i + 1) : v.name) + ' · ' + q(v) + (v.gender ? ' · ' + t(v.gender) : '') + (v.network ? ' · ' + t('online') : '');
-      return this.sel((en.cfg.narrate.voice || {})[L] || '', [['', t('voiceAuto')]].concat(list.map((v, i) => [v.id, pretty(v, i)])),
-        v => { en.cfg.narrate.voice = Object.assign({}, en.cfg.narrate.voice, { [L]: v }); en.save(); });
+      const q = v => v.quality === 'neural' ? t('qNeural') : v.quality === 'premium' ? t('qPremium') : v.quality === 'enhanced' ? t('qEnhanced') : t('qDefault');
+      const os = list.filter(v => v.quality !== 'neural');
+      const pretty = v => v.quality === 'neural' ? v.name + ' · ' + q(v) + (v.installed ? '' : ' · ' + t('dlSize') + ' ' + v.mb + ' MB')
+        : (ZKV.native.host === 'android' ? 'Ses ' + (os.indexOf(v) + 1) : v.name) + ' · ' + q(v) + (v.gender ? ' · ' + t(v.gender) : '') + (v.network ? ' · ' + t('online') : '');
+      return this.sel((en.cfg.narrate.voice || {})[L] || '', [['', t('voiceAuto')]].concat(list.map(v => [v.id, pretty(v)])),
+        v => {
+          en.cfg.narrate.voice = Object.assign({}, en.cfg.narrate.voice, { [L]: v }); en.save();
+          const nv = list.find(x => x.id === v);
+          // a neural voice is fetched once when picked; until then the OS voice speaks
+          if (nv && nv.quality === 'neural' && !nv.installed && ZKV.native.downloadVoice) { this.toast(t('downloading') + ' · ' + nv.mb + ' MB'); ZKV.native.downloadVoice(v); }
+        });
+    },
+    onDownload(e) {
+      if (e.type === 'progress') { if (e.pct % 10 === 0) this.toast(t('downloading') + ' · %' + e.pct); return; }
+      this.toast(e.type === 'done' ? t('dlDone') : t('dlFail') + (e.error ? ': ' + e.error : ''));
+      this._voices = {}; this._sig = null; this.render();
     },
     voiceHelp() {
       const L = E().narrLang(), list = (this._voices || {})[L];
