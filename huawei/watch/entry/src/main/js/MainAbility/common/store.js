@@ -12,7 +12,13 @@ var K_BASE = 'zk_base', K_OPS = 'zk_ops', K_SET = 'zk_set', K_HIST = 'zk_hist';
 var KEEP_DAYS = 400;
 
 function dayKey(d) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
-function buzz(mode) { try { vibrator.vibrate({ mode: mode }); } catch (e) {} }
+// GT 6 refuses to install a package with reqPermissions (installer error 46: "Invalid value entered for
+// module.abilities.permissions", 2026-12-22), so VIBRATE is not declared; the call is tried anyway and
+// a refusal is logged (DevEco Assistant > Logs shows it).
+function buzz(mode) {
+  try { vibrator.vibrate({ mode: mode, success: function () {}, fail: function (d, code) { console.info('zk vibrate fail ' + code + ' ' + d); } }); }
+  catch (e) { console.info('zk vibrate error ' + e); }
+}
 var SEAL_MS = 1500;
 
 var store = {
