@@ -23,8 +23,8 @@ android {
         targetSdk = 36
         // versionName follows the phone app (CLAUDE.md "Versioning").
         // versionCode = 100000 + phone versionCode: Play needs a distinct code per form factor.
-        versionCode = 100015
-        versionName = "1.3.2"
+        versionCode = 100016
+        versionName = "2.0.0"
     }
 
     signingConfigs {

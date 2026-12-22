@@ -9,7 +9,13 @@ Her sürümde ayrıca bir **Mağaza sürüm notu** vardır — düz metin, ≤50
 
 ---
 
-## [Yayınlanmadı] — saat uygulamaları
+## [2.0.0] — 2026-12-22 · versionCode 16
+
+- **Yeni: sesli kontrol.** Sesle say (kendi kayıtlarınla ya da konuşma tanımayla), zikri doğal
+  seslerle seslendir, sesli komut ver ("sayacı sıfırla", "hedefi 33 yap") ya da **"Hey Zikirci"**
+  diyerek başla; el çırpma / parmak şıklatmayı kısayol olarak kullan. Tek ses düğmesi: dokununca
+  varsayılan, basılı tutunca menü. Konuşma tanıma dışında her şey çevrimdışı çalışır.
+- **Yeni: güncelleme hatırlatıcısı** — mağazada yeni sürüm olduğunda uygulama günde bir kez haber verir.
 
 - **Yeni: Zikirci bileğinde.** **Wear OS** (Pixel Watch, Samsung Galaxy Watch, Xiaomi Watch 2, …),
   **Apple Watch**, **Huawei Watch GT** ve **Xiaomi Vela** saatlerde say. Saat yanında telefon olmadan
@@ -29,6 +35,8 @@ Her sürümde ayrıca bir **Mağaza sürüm notu** vardır — düz metin, ≤50
 | <img src="docs/assets/watch/framed/wearos-about.png" width="140" alt="Wear OS settings: logo and version"> | <img src="docs/assets/watch/framed/applewatch-about.png" width="140" alt="Apple Watch settings: logo and version"> | <img src="docs/assets/watch/framed/huawei-settings.png" width="140" alt="Huawei GT settings"> | <img src="docs/assets/watch/framed/xiaomi-settings.png" width="140" alt="Xiaomi Vela settings"> |
 
 Ayrıntılar: [`docs/watch.md`](docs/watch.md).
+
+**Mağaza sürüm notu:** Büyük güncelleme! Sesli kontrol: sesle sayma, doğal seslerle seslendirme, sesli komutlar ve "Hey Zikirci", el çırpma kısayolları. Yeni saat uygulamaları: Apple Watch, Wear OS (Pixel, Galaxy Watch…) ve Huawei Watch GT'de bileğinden say; telefonun 10 teması, tesbih halkası, hedefte "Yeniden başlansın mı?", telefonla iki yönlü eşitleme.
 
 ---
 

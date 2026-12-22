@@ -9,7 +9,14 @@ paste into the Google Play "What's new" field and the App Store "What's New" sec
 
 ---
 
-## [Unreleased] — watch apps
+## [2.0.0] — 2026-12-22 · versionCode 16
+
+- **New: voice control.** Count by voice (your own recordings or speech recognition), have the
+  dhikr recited with natural voices, give spoken commands ("reset the counter", "set the target
+  to 33") or start with **"Hey Zikirci"**, and use claps / finger snaps as shortcuts. One voice
+  button: tap for your default, hold for the menu. Everything except speech recognition works
+  offline. Details: [`docs/voice.md`](docs/voice.md).
+- **New: update reminder** — the app tells you once a day when a newer version is in the store.
 
 - **New: Zikirci on your wrist.** Count on **Wear OS** (Pixel Watch, Samsung Galaxy Watch, Xiaomi
   Watch 2, …), **Apple Watch**, **Huawei Watch GT** and **Xiaomi Vela** watches. The watch counts with
@@ -29,6 +36,8 @@ paste into the Google Play "What's new" field and the App Store "What's New" sec
 | <img src="docs/assets/watch/framed/wearos-about.png" width="140" alt="Wear OS settings: logo and version"> | <img src="docs/assets/watch/framed/applewatch-about.png" width="140" alt="Apple Watch settings: logo and version"> | <img src="docs/assets/watch/framed/huawei-settings.png" width="140" alt="Huawei GT settings"> | <img src="docs/assets/watch/framed/xiaomi-settings.png" width="140" alt="Xiaomi Vela settings"> |
 
 Details: [`docs/watch.md`](docs/watch.md).
+
+**Store release note:** Big update! Voice control: count by voice, natural-voice recitation, spoken commands and "Hey Zikirci", clap/snap shortcuts. New watch apps for Apple Watch, Wear OS (Pixel, Galaxy Watch…) and Huawei Watch GT: count on your wrist, the phone's 10 themes, prayer-bead ring, "Start again?" at the target, two-way sync with the phone.
 
 ---
 
