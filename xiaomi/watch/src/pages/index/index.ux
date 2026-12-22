@@ -17,8 +17,8 @@
 
     <div if="{{ view === 1 }}" class="col" style="width: {{ w }}px; height: {{ h }}px;" onswipe="swipe">
         <text class="title" style="color: {{ muted }};">{{ t.list }}</text>
-        <list class="list" style="background-color: {{ bg }};">
-            <list-item type="row" for="{{ rows }}" class="row" style="background-color: {{ $item.on ? accent : surface }};" onclick="pick($item.id)">
+        <list class="list" style="height: {{ listH }}px; background-color: {{ bg }};" onswipe="swipe">
+            <list-item type="t1" for="{{ rows }}" class="row" style="background-color: {{ $item.on ? accent : surface }};" onclick="pick($item.id)">
                 <text class="rowname" style="color: {{ $item.on ? '#ffffff' : fg }};">{{ $item.name }}</text>
                 <text class="rownum" style="color: {{ $item.on ? '#ffffff' : muted }};">{{ $item.label }}</text>
             </list-item>
@@ -29,40 +29,68 @@
         </div>
     </div>
 
-    <div if="{{ view === 2 }}" class="col" style="width: {{ w }}px; height: {{ h }}px;" onswipe="swipe">
+        <div if="{{ view === 2 }}" class="col" style="width: {{ w }}px; height: {{ h }}px;" onswipe="swipe">
         <text class="title" style="color: {{ muted }};">{{ t.stats }}</text>
-        <div class="stats">
-            <div class="stat"><text class="big" style="color: {{ accent }};">{{ today }}</text><text class="small" style="color: {{ muted }};">{{ t.today }}</text></div>
-            <div class="stat"><text class="big" style="color: {{ accent }};">{{ week }}</text><text class="small" style="color: {{ muted }};">{{ t.week }}</text></div>
-        </div>
-        <text class="statname" style="color: {{ fg }};">{{ name }}: {{ count }}</text>
+        <list class="list" style="height: {{ setH }}px; background-color: {{ bg }};" onswipe="swipe">
+            <list-item type="t2" class="grid">
+                <div class="cell" style="background-color: {{ surface }};"><text class="big" style="color: {{ accent }};">{{ totD }}</text><text class="small" style="color: {{ muted }};">{{ t.today }}</text></div>
+                <div class="cell" style="background-color: {{ surface }};"><text class="big" style="color: {{ accent }};">{{ totW }}</text><text class="small" style="color: {{ muted }};">{{ t.week }}</text></div>
+            </list-item>
+            <list-item type="t3" class="grid">
+                <div class="cell" style="background-color: {{ surface }};"><text class="big" style="color: {{ accent }};">{{ totM }}</text><text class="small" style="color: {{ muted }};">{{ t.month }}</text></div>
+                <div class="cell" style="background-color: {{ surface }};"><text class="big" style="color: {{ accent }};">{{ totY }}</text><text class="small" style="color: {{ muted }};">{{ t.year }}</text></div>
+            </list-item>
+            <list-item type="t4" class="set" style="background-color: {{ accent }};">
+                <div class="setcol2">
+                    <text class="sub" style="color: #ffffff;">{{ t.top }}</text>
+                    <text class="k" style="color: #ffffff;">{{ topText }}</text>
+                </div>
+            </list-item>
+            <list-item type="t5" for="{{ srows }}" class="set" style="background-color: {{ surface }};">
+                <div class="setcol2">
+                    <text class="k" style="color: {{ fg }};">{{ $item.title }}</text>
+                    <text class="sub" style="color: {{ muted }};">{{ $item.line }}</text>
+                </div>
+            </list-item>
+        </list>
     </div>
 
-    <div if="{{ view === 3 }}" class="col" style="width: {{ w }}px; height: {{ h }}px;" onswipe="swipe">
+        <div if="{{ view === 3 }}" class="col" style="width: {{ w }}px; height: {{ h }}px;" onswipe="swipe">
         <text class="title" style="color: {{ muted }};">{{ t.settings }}</text>
-        <div class="chip" style="background-color: {{ surface }};" onclick="cycleTheme">
-            <div class="swatch" style="background-color: {{ bg }};"><div class="dot" style="background-color: {{ accent }};"></div></div>
-            <div class="chipcol">
-                <text class="k" style="color: {{ fg }};">{{ t.theme }}</text>
-                <text class="sub" style="color: {{ accent }};">{{ themeLabel }}</text>
-            </div>
-        </div>
-        <div class="chip" style="background-color: {{ surface }};" onclick="toggle('keepOn')">
-            <text class="k2" style="color: {{ fg }};">{{ t.keepOn }}</text>
-            <stack class="track" style="background-color: {{ s.keepOn ? accent : muted }};"><div class="thumb" style="left: {{ s.keepOn ? '30px' : '4px' }};"></div></stack>
-        </div>
-        <div class="chip" style="background-color: {{ surface }};" onclick="cycleRing">
-            <div class="swatch" style="background-color: {{ bg }};"><div class="dot" style="background-color: {{ accent }};"></div></div>
-            <div class="chipcol">
-                <text class="k" style="color: {{ fg }};">{{ t.ring }}</text>
-                <text class="sub" style="color: {{ accent }};">{{ s.ring === 'beads' ? t.ringBeads : t.ringLine }}</text>
-            </div>
-        </div>
-        <input type="button" class="sync" style="background-color: {{ surface }}; color: {{ accent }};" value="{{ t.syncNow }}" onclick="syncNow" />
-        <div class="about">
-            <image class="logo" src="/common/about.png"></image>
-            <text class="abt" style="color: {{ muted }};">{{ about }}</text>
-        </div>
+        <list class="list" style="height: {{ setH }}px; background-color: {{ bg }};" onswipe="swipe">
+            <list-item type="t6" class="set" style="background-color: {{ surface }};" onclick="cycleTheme">
+                <div class="ic" style="background-color: {{ accent }};"><image class="icimg" src="/common/ic_theme.png"></image></div>
+                <div class="setcol"><text class="k" style="color: {{ fg }};">{{ t.theme }}</text><text class="sub" style="color: {{ accent }};">{{ themeLabel }}</text></div>
+            </list-item>
+            <list-item type="t7" class="set" style="background-color: {{ surface }};" onclick="cycleLang">
+                <div class="ic" style="background-color: {{ accent }};"><image class="icimg" src="/common/ic_lang.png"></image></div>
+                <div class="setcol"><text class="k" style="color: {{ fg }};">{{ t.language }}</text><text class="sub" style="color: {{ accent }};">{{ langLabel }}</text></div>
+            </list-item>
+            <list-item type="t8" class="set" style="background-color: {{ surface }};" onclick="toggle('tapHaptic')">
+                <div class="ic" style="background-color: {{ accent }};"><image class="icimg" src="/common/ic_tap.png"></image></div>
+                <div class="setcol"><text class="k" style="color: {{ fg }};">{{ t.tapHaptic }}</text><text class="sub" style="color: {{ s.tapHaptic ? accent : muted }};">{{ s.tapHaptic ? t.on : t.off }}</text></div>
+            </list-item>
+            <list-item type="t9" class="set" style="background-color: {{ surface }};" onclick="toggle('milestoneHaptic')">
+                <div class="ic" style="background-color: {{ accent }};"><image class="icimg" src="/common/ic_bell.png"></image></div>
+                <div class="setcol"><text class="k" style="color: {{ fg }};">{{ t.milestoneHaptic }}</text><text class="sub" style="color: {{ s.milestoneHaptic ? accent : muted }};">{{ s.milestoneHaptic ? t.on : t.off }}</text></div>
+            </list-item>
+            <list-item type="t10" class="set" style="background-color: {{ surface }};" onclick="cycleRing">
+                <div class="ic" style="background-color: {{ accent }};"><image class="icimg" src="/common/ic_ring.png"></image></div>
+                <div class="setcol"><text class="k" style="color: {{ fg }};">{{ t.ring }}</text><text class="sub" style="color: {{ accent }};">{{ s.ring === 'beads' ? t.ringBeads : t.ringLine }}</text></div>
+            </list-item>
+            <list-item type="t11" class="set" style="background-color: {{ surface }};" onclick="toggle('keepOn')">
+                <div class="ic" style="background-color: {{ accent }};"><image class="icimg" src="/common/ic_sun.png"></image></div>
+                <div class="setcol"><text class="k" style="color: {{ fg }};">{{ t.keepOn }}</text><text class="sub" style="color: {{ s.keepOn ? accent : muted }};">{{ s.keepOn ? t.on : t.off }}</text></div>
+            </list-item>
+            <list-item type="t12" class="set" style="background-color: {{ surface }};" onclick="syncNow">
+                <div class="ic" style="background-color: {{ accent }};"><image class="icimg" src="/common/ic_sync.png"></image></div>
+                <div class="setcol"><text class="k" style="color: {{ fg }};">{{ t.syncNow }}</text><text class="sub" style="color: {{ muted }};">{{ syncText }}</text></div>
+            </list-item>
+            <list-item type="t13" class="set" style="background-color: {{ bg }};">
+                <image class="logo" src="/common/about.png"></image>
+                <text class="abt" style="color: {{ muted }};">{{ about }}</text>
+            </list-item>
+        </list>
     </div>
 
     <div if="{{ ask }}" class="ask" style="width: {{ w }}px; height: {{ h }}px; background-color: {{ bg }};">
@@ -94,28 +122,6 @@
 .count { width: 220px; height: 104px; font-size: 90px; color: #ffffff; text-align: center; }
 .target { width: 200px; height: 40px; font-size: 30px; color: #ffffff; text-align: center; opacity: 0.8; }
 .undo { width: 140px; height: 52px; border-radius: 26px; font-size: 26px; margin-top: 12px; }
-.title { width: 300px; height: 48px; font-size: 30px; text-align: center; margin-top: 10px; }
-.list { width: 370px; height: 252px; }
-.row { width: 370px; height: 78px; border-radius: 39px; margin-bottom: 6px; flex-direction: row; justify-content: space-between; align-items: center; }
-.rowname { width: 240px; height: 50px; font-size: 34px; margin-left: 24px; text-overflow: ellipsis; }
-.rownum { width: 100px; height: 40px; font-size: 26px; margin-right: 22px; text-align: right; }
-.actions { width: 370px; height: 64px; flex-direction: row; justify-content: space-between; margin-top: 6px; }
-.act { width: 180px; height: 60px; border-radius: 30px; font-size: 26px; }
-.stats { width: 330px; height: 140px; flex-direction: row; justify-content: space-around; }
-.stat { width: 150px; height: 130px; flex-direction: column; align-items: center; justify-content: center; }
-.big { width: 150px; height: 80px; font-size: 64px; text-align: center; }
-.small { width: 320px; height: 36px; font-size: 24px; text-align: center; }
-.statname { width: 320px; height: 44px; font-size: 30px; text-align: center; text-overflow: ellipsis; }
-.chip { width: 350px; height: 66px; border-radius: 33px; flex-direction: row; align-items: center; margin-top: 6px; }
-.swatch { width: 54px; height: 54px; border-radius: 27px; margin-left: 18px; justify-content: center; align-items: center; }
-.dot { width: 28px; height: 28px; border-radius: 14px; }
-.chipcol { width: 250px; height: 62px; flex-direction: column; justify-content: center; margin-left: 14px; }
-.k { width: 260px; height: 34px; font-size: 28px; }
-.sub { width: 260px; height: 28px; font-size: 22px; text-overflow: ellipsis; }
-.k2 { width: 250px; height: 40px; font-size: 26px; margin-left: 26px; }
-.track { width: 60px; height: 34px; border-radius: 17px; margin-left: 10px; }
-.thumb { top: 4px; width: 26px; height: 26px; border-radius: 13px; background-color: #ffffff; }
-.sync { width: 240px; height: 50px; border-radius: 25px; font-size: 24px; margin-top: 6px; }
 .dots { width: 80px; height: 14px; flex-direction: row; justify-content: space-between; }
 .pd { width: 12px; height: 12px; border-radius: 6px; }
 .bead { width: 20px; height: 20px; border-radius: 10px; }
@@ -124,16 +130,35 @@
 .askq { width: 340px; height: 48px; font-size: 30px; text-align: center; }
 .askrow { width: 320px; height: 76px; flex-direction: row; justify-content: space-between; margin-top: 16px; }
 .askb { width: 150px; height: 70px; border-radius: 35px; font-size: 30px; }
-.about { width: 260px; height: 44px; flex-direction: row; justify-content: center; align-items: center; margin-top: 4px; }
-.logo { width: 40px; height: 40px; }
-.abt { width: 200px; height: 40px; font-size: 24px; margin-left: 10px; }
+.title { width: 300px; height: 46px; font-size: 30px; text-align: center; margin-top: 8px; }
+.list { width: 380px; }
+/* dhikr list: big, easy to read rows */
+.row { width: 380px; height: 88px; border-radius: 44px; margin-bottom: 8px; flex-direction: row; justify-content: space-between; align-items: center; }
+.rowname { width: 250px; height: 52px; font-size: 38px; margin-left: 26px; text-overflow: ellipsis; }
+.rownum { width: 100px; height: 40px; font-size: 28px; margin-right: 24px; text-align: right; }
+.actions { width: 380px; height: 70px; flex-direction: row; justify-content: space-between; margin-top: 6px; }
+.act { width: 186px; height: 66px; border-radius: 33px; font-size: 28px; }
+/* settings and stats rows: one size for all */
+.set { width: 380px; height: 92px; border-radius: 46px; margin-bottom: 8px; flex-direction: row; align-items: center; }
+.ic { width: 60px; height: 60px; border-radius: 30px; margin-left: 16px; justify-content: center; align-items: center; }
+.icimg { width: 40px; height: 40px; }
+.setcol { width: 270px; height: 76px; flex-direction: column; justify-content: center; margin-left: 14px; }
+.setcol2 { width: 330px; height: 76px; flex-direction: column; justify-content: center; margin-left: 26px; }
+.k { width: 290px; height: 40px; font-size: 30px; text-overflow: ellipsis; }
+.sub { width: 290px; height: 32px; font-size: 24px; text-overflow: ellipsis; }
+.grid { width: 380px; height: 120px; margin-bottom: 8px; flex-direction: row; justify-content: space-between; }
+.cell { width: 186px; height: 120px; border-radius: 30px; flex-direction: column; justify-content: center; align-items: center; }
+.big { width: 180px; height: 64px; font-size: 50px; text-align: center; }
+.small { width: 180px; height: 34px; font-size: 24px; text-align: center; }
+.logo { width: 40px; height: 40px; margin-left: 70px; }
+.abt { width: 230px; height: 40px; font-size: 24px; margin-left: 12px; }
 </style>
 
 <script>
 import app from '@system.app';
 import brightness from '@system.brightness';
 import device from '@system.device';
-import t from '../../common/i18n.js';
+import t, { LANG_NAMES, LANGS } from '../../common/i18n.js';
 import store from '../../common/store.js';
 import themes from '../../common/themes.js';
 import link from '../../common/link.js';
@@ -142,12 +167,15 @@ var PRESETS = [0, 33, 99, 100, 1000];
 var VIEWS = 4; // 0 counter, 1 dhikr list, 2 stats, 3 settings
 var refresh = null;
 var BEADS = 33;
+var lastSwipe = 0;
+
+function fmt(n) { return n >= 10000 ? Math.floor(n / 1000) + 'k' : String(n); }
 
 export default {
   private: {
     view: 0, name: '', count: 0, targetText: '', percent: 0, ask: false, askText: '', beads: [], beadsFor: '',
     w: 466, h: 466, cx: 233, cy: 233, rr: 220, dotsX: 193, dotsY: 438,
-    about: '', ver: '', rows: [], targetLabel: '', confirm: false, today: 0, week: 0, themeLabel: '', s: {},
+    about: '', ver: '', langLabel: '', syncText: '', listH: 260, setH: 340, totD: 0, totW: 0, totM: 0, totY: 0, topText: '', srows: [], rows: [], targetLabel: '', confirm: false, today: 0, week: 0, themeLabel: '', s: {},
     bg: '#161826', surface: '#232532', accent: '#9184d9', fg: '#e9e9ed', muted: '#9a9bab', t: t('tr')
   },
   onInit: function () {
@@ -163,12 +191,15 @@ export default {
   onDestroy: function () { store.off(refresh); store.flush(); },
   // lite pages: never name a method `render` (it is the page's own template function)
   draw: function () {
-    var v = store.view(), a = store.active(), tr = t(v.lang), th = store.theme();
+    var v = store.view(), a = store.active(), lang = store.lang(), tr = t(lang), th = store.theme();
     this.t = tr;
-    this.about = (v.lang === 'tr' ? 'Zikirci' : 'Dhikrer') + (this.ver ? ' v' + this.ver : '');
+    this.about = (lang === 'tr' ? 'Zikirci' : 'Dhikrer') + (this.ver ? ' v' + this.ver : '');
     this.bg = th.bg; this.surface = th.surface; this.accent = th.accent; this.fg = th.text; this.muted = th.muted;
-    this.s = { theme: store.settings.theme, keepOn: !!store.settings.keepOn, ring: store.settings.ring === 'beads' ? 'beads' : 'line' };
-    var name = themes.name(th.id, v.lang);
+    var st = store.settings;
+    this.s = { theme: st.theme, keepOn: !!st.keepOn, ring: st.ring === 'beads' ? 'beads' : 'line', tapHaptic: st.tapHaptic !== false, milestoneHaptic: st.milestoneHaptic !== false };
+    this.langLabel = st.lang ? LANG_NAMES[st.lang] : tr.followPhone + ' \u00b7 ' + (LANG_NAMES[v.lang] || v.lang);
+    if (!this.syncText) this.syncText = tr.never;
+    var name = themes.name(th.id, lang);
     this.themeLabel = store.settings.theme ? name : tr.followPhone + ' \u00b7 ' + name;
     this.rows = v.zikirs.map(function (z) {
       return { id: String(z.id), name: z.name, on: !!a && String(a.id) === String(z.id), label: z.target > 0 ? z.count + '/' + z.target : String(z.count) };
@@ -179,12 +210,14 @@ export default {
     this.percent = a.target > 0 ? Math.min(100, Math.floor(a.count * 100 / a.target)) : 0;
     this.targetLabel = tr.target + ': ' + (a.target > 0 ? a.target : '\u221e');
     this.today = a.today || 0; this.week = a.week || 0;
+    if (this.view === 2) this.drawStats(tr);
     if (this.s.ring === 'beads') this.drawBeads(a);
   },
   layout: function (w, h) {
     this.w = w; this.h = h; this.cx = Math.floor(w / 2); this.cy = Math.floor(h / 2);
     this.rr = Math.floor(Math.min(w, h) / 2) - 12; // stroke 18 px, all of it on screen
     this.dotsX = this.cx - 40; this.dotsY = h - 30;
+    this.listH = h - 220; this.setH = h - 134;
     this.draw();
   },
   // prayer-bead ring: 33 beads, lit up to the progress (or count mod 33 without a target).
@@ -204,6 +237,14 @@ export default {
     }
     for (var k = 0; k < BEADS; k++) if (this.beads[k].on !== (k < lit)) this.beads[k].on = k < lit;
   },
+  drawStats: function (tr) {
+    var st = store.stats();
+    this.totD = fmt(st.tot.d); this.totW = fmt(st.tot.w); this.totM = fmt(st.tot.m); this.totY = fmt(st.tot.y);
+    this.topText = st.top ? st.top.name + ' \u00b7 ' + st.top.y : '-';
+    this.srows = st.rows.map(function (r) {
+      return { id: r.id, title: r.name + '  ' + r.y, line: tr.today + ' ' + r.d + ' \u00b7 ' + tr.week + ' ' + r.w + ' \u00b7 ' + tr.month + ' ' + r.m };
+    });
+  },
   tap: function () {
     var a = store.active(); if (!a) return;
     var reached = a.target > 0 && a.count < a.target && a.count + 1 >= a.target;
@@ -214,9 +255,13 @@ export default {
   closeAsk: function () { this.ask = false; },
   restart: function () { this.ask = false; store.reset(); },
   cycleRing: function () { store.setSetting('ring', store.settings.ring === 'beads' ? 'line' : 'beads'); },
+  // lists get the swipe too (lite events do not reach the page behind them); a swipe that
+  // arrives twice within 300 ms is one swipe
   swipe: function (e) {
-    if (e.direction === 'left' && this.view < VIEWS - 1) { store.flush(); this.view = this.view + 1; }
-    else if (e.direction === 'right' && this.view > 0) { this.view = this.view - 1; }
+    var now = Date.now();
+    if (e.direction === 'left' || e.direction === 'right') { if (now - lastSwipe < 300) return; lastSwipe = now; }
+    if (e.direction === 'left' && this.view < VIEWS - 1) { store.flush(); this.view = this.view + 1; if (this.view === 2) this.drawStats(this.t); }
+    else if (e.direction === 'right' && this.view > 0) { this.view = this.view - 1; if (this.view === 2) this.drawStats(this.t); }
     else if (this.view === 0 && e.direction === 'up') store.next(1);
     else if (this.view === 0 && e.direction === 'down') store.next(-1);
   },
@@ -236,6 +281,15 @@ export default {
     store.setSetting(k, v);
     if (k === 'keepOn') brightness.setKeepScreenOn({ keepScreenOn: v });
   },
-  syncNow: function () { store.flush(); link.hello(store); }
+  cycleLang: function () {
+    var i = LANGS.indexOf(store.settings.lang || '');
+    store.setSetting('lang', i === LANGS.length - 1 ? '' : LANGS[i + 1]);
+  },
+  syncNow: function () {
+    var self = this;
+    store.flush();
+    this.syncText = this.t.sending;
+    link.ping(store, function (r) { self.syncText = r === 'ok' ? self.t.sentOk : r === 'noLink' ? self.t.noLink : self.t.sentFail; });
+  }
 };
 </script>

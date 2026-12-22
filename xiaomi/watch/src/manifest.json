@@ -20,6 +20,9 @@
     },
     {
       "name": "system.app"
+    },
+    {
+      "name": "system.vibrator"
     }
   ],
   "config": {
