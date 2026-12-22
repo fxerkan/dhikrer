@@ -25,16 +25,12 @@ Everything else is the copy/paste text that follows.
 ## Paste this into the Notes field / Resolution Center reply
 
 ```
-Dhikrer is a simple, fully offline dhikr (tasbih / prayer-bead) counter. 
-Below is the information requested, point by point.
+Dhikrer is a simple dhikr (tasbih / prayer-bead) counter.
 
 1) SCREEN RECORDING
-A screen recording captured on a physical iPhone 14 (iOS 18.6.2) see attached demonstrates the
-typical flow: launch → reset counter → tap the counter to increment → set target → reach a target and feel the
-haptic milestone → switch dhikr via dhkirs page → reset again counter → set lower target → change theme → lock buttons and unlock → open Settings and change language → Change haptics, sound alerts → Change preset, design of the counter and button, customize look and feel → open Settings add a Reminder → open Statistics → click the Developer name (FXerkan) opens an external portfolio web page → click until Target achieved no more counter increase.
+A screen recording on a physical iPhone 14 (iOS 18.6.2) shows the flow: launch, count, set and reach a target (haptic), switch dhikr, change theme, language, haptics and counter design, add a reminder, open Statistics.
 
-The app has NO account registration, login, or account-deletion flow; NO paid content, purchases, or subscriptions;
-NO user-generated content, sharing, or social features. 
+No account, login or deletion flow; no purchases or subscriptions; no user-generated content or social features.
 
 Permission prompts appear only when the user turns on the feature that needs them:
 - Notifications: only if the user enables a daily reminder in Settings.
@@ -54,20 +50,10 @@ Both are shown in the recording.
 - iPhone 17 simulator, iOS 26 (smoke test only)
 
 3) WHAT THE APP DOES & WHO IT IS FOR
-Dhikrer is a digital tasbih: a counter for repeating dhikr (short Islamic remembrance phrases such as SubhanAllah, Alhamdulillah, Allahu Akbar). 
-It replaces physical prayer beads. 
-
-The problem it solves: counting repetitions by hand or with physical beads is easy to lose track of; Dhikrer counts reliably,
-remembers your progress, shows daily/total statistics, and lets you set gentle
-reminders. 
-
-Target audience: Muslim users of any age who perform dhikr and want a
-clean, ad-free, private counter. Core value: fast one-tap counting, haptic
-feedback at each target, 10 themes, and everything stored locally on the device.
+A digital tasbih for repeating dhikr (SubhanAllah, Alhamdulillah, Allahu Akbar), replacing physical prayer beads: reliable counting, saved progress, statistics and reminders. For Muslim users of any age who want a clean, ad-free, private counter.
 
 4) HOW TO SET UP & ACCESS THE MAIN FEATURES
-No setup, no login, no credentials, no sample files needed. 
-The app is fully functional the moment it launches, offline. 
+No setup, login or credentials needed; fully functional at launch.
 
 Main features:
 - Counter tab: tap the large ring/button to count; it shows count, percentage,
@@ -88,23 +74,13 @@ The app works offline. Its only network use is a once-a-day update check: it ask
 public App Store lookup API whether a newer Dhikrer version exists and reads the release
 notes from https://dhikrer.fxerkan.com/version.json. No personal data is sent.
 There is NO backend server, NO account system, NO analytics, NO advertising SDK, NO tracking, NO AI service, and NO payment processor. 
-All data (counts, custom dhikr, settings) is stored only on the device (local storage). 
-
-The only third-party code is the open-source Capacitor runtime and two of its first-party plugins: Haptics (vibration on
-count/milestone) and Local Notifications (on-device daily reminders). 
-Neither sends any data off the device.
+All data stays on the device. Third-party code: the open-source Capacitor runtime (Haptics, Local Notifications) and sherpa-onnx for the offline voices; none sends data off the device.
 
 6) REGIONAL DIFFERENCES
-None. The app behaves identically in every region and country. 
-The only variation is the in-app UI language (Turkish, English, Arabic), which the user
-selects manually in Settings and which also follows the device language for the
-home-screen name. 
-No content, feature, or availability differs by region.
+None; only the UI language (Turkish, English, Arabic) varies.
 
 7) REGULATED INDUSTRY / PROTECTED THIRD-PARTY MATERIAL
-Not applicable. Dhikrer is not in a regulated industry (no health, finance, or similar). 
-The dhikr phrases are short, universally used Islamic remembrance words in the public domain; no copyrighted or licensed third-party material is
-included, so no authorization or documentation is required.
+Not applicable; the dhikr phrases are public-domain remembrance words.
 
 CONTACT: dhikrer@fxerkan.com
 ```
