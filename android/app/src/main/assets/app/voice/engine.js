@@ -372,13 +372,32 @@
       const ALT = ['الذاكر', 'ذاكر', 'ديكرر', 'धिकरर', '迪克尔'].map(w => ZKV.norm(w)).filter(Boolean);
       const WAKE_RE = new RegExp('(^| )(hey |hay |ey )?(zikirci|zikrci|dhikrer|zikirciyi)( |$)|(' + ALT.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')');
       const STOP_RE = /(^| )(dur|durdur|stop|yeter|kes|sus|tamam)( |$)/;
+      // the recogniser often writes the name a little differently ("zikir ci", "zikirji", "zikirli"):
+      // one word, or two joined, within 2 letters of a wake word counts (at least 6 letters, so "zikir" does not)
+      const NAMES = ['zikirci', 'dhikrer', 'zikirciyi'];
+      const dist = (x, y) => { const d = Array.from({ length: x.length + 1 }, (_, i) => [i]); for (let j = 1; j <= y.length; j++) d[0][j] = j;
+        for (let i = 1; i <= x.length; i++) for (let j = 1; j <= y.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+        return d[x.length][y.length]; };
+      const nearWake = n => {
+        const w = n.split(' ');
+        for (let i = 0; i < w.length; i++) for (const k of [1, 2]) {
+          if (i + k > w.length) continue;
+          const c = w.slice(i, i + k).join('');
+          if (c.length >= 6 && NAMES.some(t => dist(c, t) <= 2)) {
+            const before = w.slice(0, i).join(' '), hit = w.slice(i, i + k).join(' ');
+            return { index: before ? before.length + 1 : 0, 0: hit };
+          }
+        }
+        return null;
+      };
       const loop = () => {
         if (!this._wakeStt) return;
         ZKV.native.onStt = ev => {
           if (!this._wakeStt) return;
           const n = ZKV.norm(ev.text || '');
           if (n && this.state.narrating && STOP_RE.test(n)) { this.stopNarration(); ZKV.ui && ZKV.ui.toast(this.t('stopped')); }
-          const m = n && WAKE_RE.exec(n);
+          if (n && ev.type !== 'partial') this.set({ lastHeard: n });   // what the recogniser wrote (for checking)
+          const m = n && (WAKE_RE.exec(n) || nearWake(n));
           if (m) {
             const rest = n.slice(m.index + m[0].length).trim();
             this.stopWake();
