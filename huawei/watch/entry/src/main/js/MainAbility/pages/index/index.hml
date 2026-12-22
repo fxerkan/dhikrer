@@ -20,7 +20,7 @@
 
     <div if="{{ view === 1 }}" class="col" style="width: {{ w }}px; height: {{ h }}px;" onswipe="swipe">
         <text class="title" style="color: {{ muted }};">{{ t.list }}</text>
-        <list class="list" style="background-color: {{ bg }};">
+        <list class="list" style="height: {{ listH }}px; background-color: {{ bg }};" onswipe="swipe">
             <list-item for="{{ rows }}" class="row" style="background-color: {{ $item.on ? accent : surface }};" onclick="pick({{ $item.id }})">
                 <text class="rowname" style="color: {{ $item.on ? '#ffffff' : fg }};">{{ $item.name }}</text>
                 <text class="rownum" style="color: {{ $item.on ? '#ffffff' : muted }};">{{ $item.label }}</text>
@@ -32,40 +32,70 @@
         </div>
     </div>
 
+    <!-- stats: totals for today / 7 days / month / year, the most counted dhikr, then every dhikr -->
     <div if="{{ view === 2 }}" class="col" style="width: {{ w }}px; height: {{ h }}px;" onswipe="swipe">
         <text class="title" style="color: {{ muted }};">{{ t.stats }}</text>
-        <div class="stats">
-            <div class="stat"><text class="big" style="color: {{ accent }};">{{ today }}</text><text class="small" style="color: {{ muted }};">{{ t.today }}</text></div>
-            <div class="stat"><text class="big" style="color: {{ accent }};">{{ week }}</text><text class="small" style="color: {{ muted }};">{{ t.week }}</text></div>
-        </div>
-        <text class="statname" style="color: {{ fg }};">{{ name }}: {{ count }}</text>
+        <list class="list" style="height: {{ setH }}px; background-color: {{ bg }};" onswipe="swipe">
+            <list-item class="grid">
+                <div class="cell" style="background-color: {{ surface }};"><text class="big" style="color: {{ accent }};">{{ totD }}</text><text class="small" style="color: {{ muted }};">{{ t.today }}</text></div>
+                <div class="cell" style="background-color: {{ surface }};"><text class="big" style="color: {{ accent }};">{{ totW }}</text><text class="small" style="color: {{ muted }};">{{ t.week }}</text></div>
+            </list-item>
+            <list-item class="grid">
+                <div class="cell" style="background-color: {{ surface }};"><text class="big" style="color: {{ accent }};">{{ totM }}</text><text class="small" style="color: {{ muted }};">{{ t.month }}</text></div>
+                <div class="cell" style="background-color: {{ surface }};"><text class="big" style="color: {{ accent }};">{{ totY }}</text><text class="small" style="color: {{ muted }};">{{ t.year }}</text></div>
+            </list-item>
+            <list-item class="set" style="background-color: {{ accent }};">
+                <div class="setcol2">
+                    <text class="sub" style="color: #ffffff;">{{ t.top }}</text>
+                    <text class="k" style="color: #ffffff;">{{ topText }}</text>
+                </div>
+            </list-item>
+            <list-item for="{{ srows }}" class="set" style="background-color: {{ surface }};">
+                <div class="setcol2">
+                    <text class="k" style="color: {{ fg }};">{{ $item.title }}</text>
+                    <text class="sub" style="color: {{ muted }};">{{ $item.line }}</text>
+                </div>
+            </list-item>
+        </list>
     </div>
 
+    <!-- settings: every row the same size, its own icon on the left -->
     <div if="{{ view === 3 }}" class="col" style="width: {{ w }}px; height: {{ h }}px;" onswipe="swipe">
         <text class="title" style="color: {{ muted }};">{{ t.settings }}</text>
-        <div class="chip" style="background-color: {{ surface }};" onclick="cycleTheme">
-            <div class="swatch" style="background-color: {{ bg }};"><div class="dot" style="background-color: {{ accent }};"></div></div>
-            <div class="chipcol">
-                <text class="k" style="color: {{ fg }};">{{ t.theme }}</text>
-                <text class="sub" style="color: {{ accent }};">{{ themeLabel }}</text>
-            </div>
-        </div>
-        <div class="chip" style="background-color: {{ surface }};" onclick="toggle('keepOn')">
-            <text class="k2" style="color: {{ fg }};">{{ t.keepOn }}</text>
-            <stack class="track" style="background-color: {{ s.keepOn ? accent : muted }};"><div class="thumb" style="left: {{ s.keepOn ? '30px' : '4px' }};"></div></stack>
-        </div>
-        <div class="chip" style="background-color: {{ surface }};" onclick="cycleRing">
-            <div class="swatch" style="background-color: {{ bg }};"><div class="dot" style="background-color: {{ accent }};"></div></div>
-            <div class="chipcol">
-                <text class="k" style="color: {{ fg }};">{{ t.ring }}</text>
-                <text class="sub" style="color: {{ accent }};">{{ s.ring === 'beads' ? t.ringBeads : t.ringLine }}</text>
-            </div>
-        </div>
-        <input type="button" class="sync" style="background-color: {{ surface }}; color: {{ accent }};" value="{{ t.syncNow }}" onclick="syncNow" />
-        <div class="about">
-            <image class="logo" src="/common/about.png"></image>
-            <text class="abt" style="color: {{ muted }};">{{ about }}</text>
-        </div>
+        <list class="list" style="height: {{ setH }}px; background-color: {{ bg }};" onswipe="swipe">
+            <list-item class="set" style="background-color: {{ surface }};" onclick="cycleTheme">
+                <div class="ic" style="background-color: {{ accent }};"><image class="icimg" src="/common/ic_theme.png"></image></div>
+                <div class="setcol"><text class="k" style="color: {{ fg }};">{{ t.theme }}</text><text class="sub" style="color: {{ accent }};">{{ themeLabel }}</text></div>
+            </list-item>
+            <list-item class="set" style="background-color: {{ surface }};" onclick="cycleLang">
+                <div class="ic" style="background-color: {{ accent }};"><image class="icimg" src="/common/ic_lang.png"></image></div>
+                <div class="setcol"><text class="k" style="color: {{ fg }};">{{ t.language }}</text><text class="sub" style="color: {{ accent }};">{{ langLabel }}</text></div>
+            </list-item>
+            <list-item class="set" style="background-color: {{ surface }};" onclick="toggle('tapHaptic')">
+                <div class="ic" style="background-color: {{ accent }};"><image class="icimg" src="/common/ic_tap.png"></image></div>
+                <div class="setcol"><text class="k" style="color: {{ fg }};">{{ t.tapHaptic }}</text><text class="sub" style="color: {{ s.tapHaptic ? accent : muted }};">{{ s.tapHaptic ? t.on : t.off }}</text></div>
+            </list-item>
+            <list-item class="set" style="background-color: {{ surface }};" onclick="toggle('milestoneHaptic')">
+                <div class="ic" style="background-color: {{ accent }};"><image class="icimg" src="/common/ic_bell.png"></image></div>
+                <div class="setcol"><text class="k" style="color: {{ fg }};">{{ t.milestoneHaptic }}</text><text class="sub" style="color: {{ s.milestoneHaptic ? accent : muted }};">{{ s.milestoneHaptic ? t.on : t.off }}</text></div>
+            </list-item>
+            <list-item class="set" style="background-color: {{ surface }};" onclick="cycleRing">
+                <div class="ic" style="background-color: {{ accent }};"><image class="icimg" src="/common/ic_ring.png"></image></div>
+                <div class="setcol"><text class="k" style="color: {{ fg }};">{{ t.ring }}</text><text class="sub" style="color: {{ accent }};">{{ s.ring === 'beads' ? t.ringBeads : t.ringLine }}</text></div>
+            </list-item>
+            <list-item class="set" style="background-color: {{ surface }};" onclick="toggle('keepOn')">
+                <div class="ic" style="background-color: {{ accent }};"><image class="icimg" src="/common/ic_sun.png"></image></div>
+                <div class="setcol"><text class="k" style="color: {{ fg }};">{{ t.keepOn }}</text><text class="sub" style="color: {{ s.keepOn ? accent : muted }};">{{ s.keepOn ? t.on : t.off }}</text></div>
+            </list-item>
+            <list-item class="set" style="background-color: {{ surface }};" onclick="syncNow">
+                <div class="ic" style="background-color: {{ accent }};"><image class="icimg" src="/common/ic_sync.png"></image></div>
+                <div class="setcol"><text class="k" style="color: {{ fg }};">{{ t.syncNow }}</text><text class="sub" style="color: {{ muted }};">{{ syncText }}</text></div>
+            </list-item>
+            <list-item class="set" style="background-color: {{ bg }};">
+                <image class="logo" src="/common/about.png"></image>
+                <text class="abt" style="color: {{ muted }};">{{ about }}</text>
+            </list-item>
+        </list>
     </div>
 
     <div if="{{ ask }}" class="ask" style="width: {{ w }}px; height: {{ h }}px; background-color: {{ bg }};">

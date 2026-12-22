@@ -44,6 +44,12 @@
           "pages/index/index"
         ]
       }
+    ],
+    "reqPermissions": [
+      {
+        "name": "ohos.permission.VIBRATE",
+        "reason": "Vibrate on each count, at milestones and at the target"
+      }
     ]
   }
 }

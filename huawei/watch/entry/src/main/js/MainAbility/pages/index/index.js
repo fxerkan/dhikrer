@@ -1,7 +1,7 @@
 import app from '@system.app';
 import brightness from '@system.brightness';
 import device from '@system.device';
-import t from '../../common/i18n.js';
+import t, { LANG_NAMES, LANGS } from '../../common/i18n.js';
 import store from '../../common/store.js';
 import themes from '../../common/themes.js';
 import link from '../../common/link.js';
@@ -10,12 +10,15 @@ var PRESETS = [0, 33, 99, 100, 1000];
 var VIEWS = 4; // 0 counter, 1 dhikr list, 2 stats, 3 settings
 var refresh = null;
 var BEADS = 33;
+var lastSwipe = 0;
+
+function fmt(n) { return n >= 10000 ? Math.floor(n / 1000) + 'k' : String(n); }
 
 export default {
   data: {
     view: 0, name: '', count: 0, targetText: '', percent: 0, ask: false, askText: '', beads: [], beadsFor: '',
     w: 466, h: 466, cx: 233, cy: 233, rr: 220, dotsX: 193, dotsY: 438,
-    about: '', ver: '', rows: [], targetLabel: '', confirm: false, today: 0, week: 0, themeLabel: '', s: {},
+    about: '', ver: '', langLabel: '', syncText: '', listH: 260, setH: 340, totD: 0, totW: 0, totM: 0, totY: 0, topText: '', srows: [], rows: [], targetLabel: '', confirm: false, today: 0, week: 0, themeLabel: '', s: {},
     bg: '#161826', surface: '#232532', accent: '#9184d9', fg: '#e9e9ed', muted: '#9a9bab', t: t('tr')
   },
   onInit: function () {
@@ -31,12 +34,15 @@ export default {
   onDestroy: function () { store.off(refresh); store.flush(); },
   // lite pages: never name a method `render` (it is the page's own template function)
   draw: function () {
-    var v = store.view(), a = store.active(), tr = t(v.lang), th = store.theme();
+    var v = store.view(), a = store.active(), lang = store.lang(), tr = t(lang), th = store.theme();
     this.t = tr;
-    this.about = (v.lang === 'tr' ? 'Zikirci' : 'Dhikrer') + (this.ver ? ' v' + this.ver : '');
+    this.about = (lang === 'tr' ? 'Zikirci' : 'Dhikrer') + (this.ver ? ' v' + this.ver : '');
     this.bg = th.bg; this.surface = th.surface; this.accent = th.accent; this.fg = th.text; this.muted = th.muted;
-    this.s = { theme: store.settings.theme, keepOn: !!store.settings.keepOn, ring: store.settings.ring === 'beads' ? 'beads' : 'line' };
-    var name = themes.name(th.id, v.lang);
+    var st = store.settings;
+    this.s = { theme: st.theme, keepOn: !!st.keepOn, ring: st.ring === 'beads' ? 'beads' : 'line', tapHaptic: st.tapHaptic !== false, milestoneHaptic: st.milestoneHaptic !== false };
+    this.langLabel = st.lang ? LANG_NAMES[st.lang] : tr.followPhone + ' \u00b7 ' + (LANG_NAMES[v.lang] || v.lang);
+    if (!this.syncText) this.syncText = tr.never;
+    var name = themes.name(th.id, lang);
     this.themeLabel = store.settings.theme ? name : tr.followPhone + ' \u00b7 ' + name;
     this.rows = v.zikirs.map(function (z) {
       return { id: String(z.id), name: z.name, on: !!a && String(a.id) === String(z.id), label: z.target > 0 ? z.count + '/' + z.target : String(z.count) };
@@ -47,12 +53,14 @@ export default {
     this.percent = a.target > 0 ? Math.min(100, Math.floor(a.count * 100 / a.target)) : 0;
     this.targetLabel = tr.target + ': ' + (a.target > 0 ? a.target : '\u221e');
     this.today = a.today || 0; this.week = a.week || 0;
+    if (this.view === 2) this.drawStats(tr);
     if (this.s.ring === 'beads') this.drawBeads(a);
   },
   layout: function (w, h) {
     this.w = w; this.h = h; this.cx = Math.floor(w / 2); this.cy = Math.floor(h / 2);
     this.rr = Math.floor(Math.min(w, h) / 2) - 12; // stroke 18 px, all of it on screen
     this.dotsX = this.cx - 40; this.dotsY = h - 30;
+    this.listH = h - 210; this.setH = h - 104;
     this.draw();
   },
   // prayer-bead ring: 33 beads, lit up to the progress (or count mod 33 without a target).
@@ -72,6 +80,14 @@ export default {
     }
     for (var k = 0; k < BEADS; k++) if (this.beads[k].on !== (k < lit)) this.beads[k].on = k < lit;
   },
+  drawStats: function (tr) {
+    var st = store.stats();
+    this.totD = fmt(st.tot.d); this.totW = fmt(st.tot.w); this.totM = fmt(st.tot.m); this.totY = fmt(st.tot.y);
+    this.topText = st.top ? st.top.name + ' \u00b7 ' + st.top.y : '-';
+    this.srows = st.rows.map(function (r) {
+      return { id: r.id, title: r.name + '  ' + r.y, line: tr.today + ' ' + r.d + ' \u00b7 ' + tr.week + ' ' + r.w + ' \u00b7 ' + tr.month + ' ' + r.m };
+    });
+  },
   tap: function () {
     var a = store.active(); if (!a) return;
     var reached = a.target > 0 && a.count < a.target && a.count + 1 >= a.target;
@@ -82,9 +98,13 @@ export default {
   closeAsk: function () { this.ask = false; },
   restart: function () { this.ask = false; store.reset(); },
   cycleRing: function () { store.setSetting('ring', store.settings.ring === 'beads' ? 'line' : 'beads'); },
+  // lists get the swipe too (lite events do not reach the page behind them); a swipe that
+  // arrives twice within 300 ms is one swipe
   swipe: function (e) {
-    if (e.direction === 'left' && this.view < VIEWS - 1) { store.flush(); this.view = this.view + 1; }
-    else if (e.direction === 'right' && this.view > 0) { this.view = this.view - 1; }
+    var now = Date.now();
+    if (e.direction === 'left' || e.direction === 'right') { if (now - lastSwipe < 300) return; lastSwipe = now; }
+    if (e.direction === 'left' && this.view < VIEWS - 1) { store.flush(); this.view = this.view + 1; if (this.view === 2) this.drawStats(this.t); }
+    else if (e.direction === 'right' && this.view > 0) { this.view = this.view - 1; if (this.view === 2) this.drawStats(this.t); }
     else if (this.view === 0 && e.direction === 'up') store.next(1);
     else if (this.view === 0 && e.direction === 'down') store.next(-1);
   },
@@ -104,5 +124,14 @@ export default {
     store.setSetting(k, v);
     if (k === 'keepOn') brightness.setKeepScreenOn({ keepScreenOn: v });
   },
-  syncNow: function () { store.flush(); link.hello(store); }
+  cycleLang: function () {
+    var i = LANGS.indexOf(store.settings.lang || '');
+    store.setSetting('lang', i === LANGS.length - 1 ? '' : LANGS[i + 1]);
+  },
+  syncNow: function () {
+    var self = this;
+    store.flush();
+    this.syncText = this.t.sending;
+    link.ping(store, function (r) { self.syncText = r === 'ok' ? self.t.sentOk : r === 'noLink' ? self.t.noLink : self.t.sentFail; });
+  }
 };
