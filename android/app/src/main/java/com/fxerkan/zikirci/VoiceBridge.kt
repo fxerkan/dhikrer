@@ -40,6 +40,7 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
     private var recognizer: SpeechRecognizer? = null
     private var recognizerOnDevice = false
     private var busyInRow = 0
+    private var cancelledAt = 0L
     private var onDeviceFailed = false
     private var lastOpts = JSONObject()
     /** The background wake-word listener restarts the recogniser over and over; its start
@@ -242,7 +243,7 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
             recognizer = if (useOnDevice && Build.VERSION.SDK_INT >= 33) SpeechRecognizer.createOnDeviceSpeechRecognizer(act)
             else SpeechRecognizer.createSpeechRecognizer(act)
             recognizerOnDevice = useOnDevice
-        } else recognizer?.cancel()
+        } else { recognizer?.cancel(); cancelledAt = android.os.SystemClock.elapsedRealtime() }
         lastText = ""
         val lang = o.optString("lang", "tr-TR")
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
@@ -299,6 +300,9 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
             }
 
             override fun onError(error: Int) {
+                // cancel() of the previous session reports ERROR_CLIENT to the listener set right after it:
+                // that is not this session's error
+                if (error == SpeechRecognizer.ERROR_CLIENT && android.os.SystemClock.elapsedRealtime() - cancelledAt < 600) return
                 // on-device model missing for this language -> use the system recognizer
                 val langMissing = Build.VERSION.SDK_INT >= 31 &&
                     (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE)
