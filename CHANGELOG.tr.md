@@ -9,6 +9,37 @@ Her sürümde ayrıca bir **Mağaza sürüm notu** vardır — düz metin, ≤50
 
 ---
 
+## [2.0.0] — 2026-12-22 · versionCode 16
+
+- **Yeni: sesli kontrol.** Sesle say (kendi kayıtlarınla ya da konuşma tanımayla), zikri doğal
+  seslerle seslendir, sesli komut ver ("sayacı sıfırla", "hedefi 33 yap") ya da **"Hey Zikirci"**
+  diyerek başla; el çırpma / parmak şıklatmayı kısayol olarak kullan. Tek ses düğmesi: dokununca
+  varsayılan, basılı tutunca menü. Konuşma tanıma dışında her şey çevrimdışı çalışır.
+- **Yeni: güncelleme hatırlatıcısı** — mağazada yeni sürüm olduğunda uygulama günde bir kez haber verir.
+
+- **Yeni: Zikirci bileğinde.** **Wear OS** (Pixel Watch, Samsung Galaxy Watch, Xiaomi Watch 2, …),
+  **Apple Watch**, **Huawei Watch GT** ve **Xiaomi Vela** saatlerde say. Saat yanında telefon olmadan
+  sayar; Wear OS ve Apple Watch telefonla iki yönlü eşitlenir (Huawei GT eşitlemesi Huawei'nin Wear
+  Engine onayını bekliyor).
+- **Telefonun 10 teması saatte** — varsayılan "telefonla aynı", istersen saatte seç.
+- **Ekrana uyan halka** — yuvarlak saatlerde daire, Apple Watch'ta köşeleri yuvarlak dikdörtgen;
+  çizgi ya da 33 taneli tesbih olarak.
+- **"Yeniden başlansın mı?"** — hedefe ulaşınca ya da sayaca basılı tutunca.
+- **Ayarların sonunda uygulama logosu, adı ve sürümü.**
+
+| Wear OS | Apple Watch | Huawei GT | Xiaomi Vela |
+| --- | --- | --- | --- |
+| <img src="docs/assets/watch/framed/wearos-counter-ruby.png" width="140" alt="Wear OS counter, Ruby theme"> | <img src="docs/assets/watch/framed/applewatch-counter.png" width="140" alt="Apple Watch counter"> | <img src="docs/assets/watch/framed/huawei-beads.png" width="140" alt="Huawei GT prayer-bead ring"> | <img src="docs/assets/watch/framed/xiaomi-beads.png" width="140" alt="Xiaomi Vela prayer-bead ring"> |
+| <img src="docs/assets/watch/framed/wearos-beads.png" width="140" alt="Wear OS prayer beads"> | <img src="docs/assets/watch/framed/applewatch-beads.png" width="140" alt="Apple Watch prayer beads"> | <img src="docs/assets/watch/framed/huawei-stats.png" width="140" alt="Huawei GT statistics"> | <img src="docs/assets/watch/framed/xiaomi-stats.png" width="140" alt="Xiaomi Vela statistics"> |
+| <img src="docs/assets/watch/framed/wearos-restart.png" width="140" alt="Wear OS start again"> | <img src="docs/assets/watch/framed/applewatch-restart.png" width="140" alt="Apple Watch start again"> | <img src="docs/assets/watch/framed/huawei-restart.png" width="140" alt="Huawei GT start again"> | <img src="docs/assets/watch/framed/xiaomi-restart.png" width="140" alt="Xiaomi Vela start again"> |
+| <img src="docs/assets/watch/framed/wearos-about.png" width="140" alt="Wear OS settings: logo and version"> | <img src="docs/assets/watch/framed/applewatch-about.png" width="140" alt="Apple Watch settings: logo and version"> | <img src="docs/assets/watch/framed/huawei-settings.png" width="140" alt="Huawei GT settings"> | <img src="docs/assets/watch/framed/xiaomi-settings.png" width="140" alt="Xiaomi Vela settings"> |
+
+Ayrıntılar: [`docs/watch.md`](docs/watch.md).
+
+**Mağaza sürüm notu:** Büyük güncelleme! Sesli kontrol: sesle sayma, doğal seslerle seslendirme, sesli komutlar ve "Hey Zikirci", el çırpma kısayolları. Yeni saat uygulamaları: Apple Watch, Wear OS (Pixel, Galaxy Watch…) ve Huawei Watch GT'de bileğinden say; telefonun 10 teması, tesbih halkası, hedefte "Yeniden başlansın mı?", telefonla iki yönlü eşitleme.
+
+---
+
 ## [1.3.2] — 2026-09-02 · versionCode 15
 
 - **Düzeltildi: iPhone'da "Mağazada Puanla" düğmesi çalışmıyordu** — App Store bağlantısı hâlâ

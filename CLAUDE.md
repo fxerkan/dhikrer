@@ -21,6 +21,8 @@ Rules:
   - `android/app/build.gradle.kts` → `versionName` + `versionCode`
   - `ios/App/App.xcodeproj/project.pbxproj` → `MARKETING_VERSION` (= `versionName`) + `CURRENT_PROJECT_VERSION` (= `versionCode`), in **both** Debug and Release configs
   - `package.json` → `version` (= `versionName`)
+  - `android/wear/build.gradle.kts` → `versionName` (= `versionName`) + `versionCode` (= 100000 + `versionCode`; Play needs a distinct code per form factor)
+  - the Apple Watch target (`DhikrerWatch`, once added in Xcode) → same `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` as the iOS app
 - Current: `1.3.2` / code `15`. History `1.0`–`1.5` (old 2-part scheme) maps to `1.0.0`–`1.0.5`.
 - Name release APKs `Zikirci-Dhikrer-<versionName>.apk`.
 - On every release, add the entry to `CHANGELOG.md` (EN) **and** `CHANGELOG.tr.md` (TR),
@@ -40,7 +42,8 @@ Rules:
   screen recording made on a *physical* iPhone. An empty/thin Notes field is why our
   first submission was rejected ("Information Needed"). Keep that file in sync each
   release. Only request permissions the app actually uses (Dhikrer = notifications
-  only, on reminder-enable); never add unused `NS*UsageDescription` keys to
+  on reminder-enable, plus microphone + speech recognition when the user turns on a
+  voice feature, see `docs/voice.md`); never add unused `NS*UsageDescription` keys to
   `ios/App/App/Info.plist` — an unused purpose string is a 5.1.1 rejection.
 - The settings footer version (`t.dev`) is **auto-stamped** by `tools/gen_app.mjs` from
   `versionName` on every regen — don't hand-edit `v…` in `langs.js`/`webapp` `t.dev`;
@@ -60,7 +63,7 @@ store/shared/copy.json   ← ALL localized copy (brand, dhikr names, hero headli
 store/shared/store-icon-{512,1024}.png   ← icon: 512 (Play), 1024 no-alpha (App Store)
 store/android/<lang>/    heroes + framed + feature-graphic-1024x500.png · LISTING.md · RELEASE.md
 store/ios/<lang>/        heroes + framed · LISTING.md · RELEASE.md
-store/watchos/           placeholder (future — mirror ios/ layout)
+store/watchos/           placeholder for watch store assets (the apps exist: docs/watch.md)
 ```
 
 Rule: shared/edit-once copy lives in `copy.json`; platform-specific output (frames,
@@ -86,10 +89,48 @@ android (default) or ios; each writes under `store/<platform>/<lang>/`:
 `tools/hero.py` / `tools/hero_caption.py` are the older TR-only / nano-banana-band flow,
 superseded by `hero_set.py`. Legacy Play screenshots sit in `store/android/_legacy-screenshots/`.
 
+## Voice control
+
+`android/app/src/main/assets/app/voice/*.js` (committed, NOT generated) adds counting by
+voice, recitation, spoken commands and clap/snap triggers on top of the generated UI.
+`gen_app.mjs` hooks them in (`window.__zkApp=this` in `componentDidMount` + `<script>`
+tags), so a regen keeps them. Native parts: `VoiceBridge.kt` (Android, `window.ZikirVoice`)
+and `ios/App/App/ZikirVoicePlugin.swift` (registered in `MainViewController`). Tests:
+`npm run test:voice`. Details and limits: `docs/voice.md`. ONE voice button (`ui.js`): tap = the
+default chosen in the menu (`cfg.ui.tap`, default "ask" → the 4-card menu), hold = always the
+menu, tap while anything runs = stop all. The app's Settings tab gets a "Sesli Kontrol" card
+injected by `ui.js` (it opens the full voice settings).
+Natural (neural) voices for recitation: `voice/tts-gallery.js` + `voice/g2p.js` + `voice/tts/`
+(catalogue, previews, lexicons), native `OfflineTts.kt` / `ios/App/OfflineTts`. Run
+`sh tools/tts/fetch-sherpa.sh` once before building either platform. Details: `docs/offline-tts.md`.
+
+## New-version reminder
+
+`assets/app/update.js` (committed, injected by `gen_app.mjs` with `window.ZK_VERSION`) asks the
+store once a day: App Store lookup on iOS, Google Play In-App Updates on Android
+(`ZikirNative.checkUpdate`, needs a Play install — debug/sideloaded builds never prompt). Notes
+come from `docs/version.json`, which `gen_app.mjs` writes from `store/release-notes.json` when its
+`version` matches the build; it goes live on dhikrer.fxerkan.com when main is merged, so regen
+after bumping the release notes. Test on a real Android phone without wiping the store app:
+`./gradlew -PdevSuffix :app:installDebug` (installs `com.fxerkan.dhikrer.dev`).
+
+## Watch apps
+
+Wear OS (`android/wear/`, Compose) and Apple Watch (`ios/App/DhikrerWatch/`, SwiftUI) count
+offline and sync both ways with the phone through `assets/app/sync.js` (committed, injected
+by `gen_app.mjs`) and native glue: `WearSync.kt` (`window.ZikirWear`, Data Layer) and
+`ios/App/App/ZikirWatchPlugin.swift` (WatchConnectivity). Each watch op has a unique id and
+the phone applies it once, so counts never double. The watch core rules exist twice
+(`android/wear/.../core/*.kt`, `ios/App/DhikrerWatch/Core.swift`): change both together.
+Wear OS must share the phone's applicationId and signing key. The Apple Watch Xcode target
+is added once on the Mac (steps in `docs/watch.md`). Huawei Watch GT: `huawei/watch/`
+(lite-wearable JS, third copy of the core rules in `common/core.js`) plus
+`android/app/src/huawei/java/HuaweiLink.kt`, built only when `android/huawei.properties`
+exists. Tests: `npm run test:watch`, `./gradlew :wear:test`.
+
 ## Roadmap (planned, not yet built)
 
-Voice-recognition dhikr tracking (auto-count via on-device speech recognition) ·
-Bluetooth headset integration · dhikr audio narration (spoken playback) ·
+Bluetooth headset integration ·
 statistics home-screen widget · dhikr sharing. Full list lives in `README.md`.
 
 Note: Full Arabic (RTL) UI is done — Arabic strings live in `tools/langs.js` `ar`,

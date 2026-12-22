@@ -1,0 +1,40 @@
+/* radius below half the screen so the ring is whole on 454 px and 466 px GT screens */
+.ring {
+        start-angle: 0deg; total-angle: 360deg; stroke-width: 18px; }
+.col { flex-direction: column; justify-content: center; align-items: center; }
+.name { width: 300px; height: 44px; font-size: 30px; text-align: center; text-overflow: ellipsis; }
+/* the counter button follows the round screen: a circle */
+.btn { width: 236px; height: 236px; border-radius: 118px; flex-direction: column; justify-content: center; align-items: center; margin-top: 8px; }
+.count { width: 220px; height: 104px; font-size: 90px; color: #ffffff; text-align: center; }
+.target { width: 200px; height: 40px; font-size: 30px; color: #ffffff; text-align: center; opacity: 0.8; }
+.undo { width: 140px; height: 52px; border-radius: 26px; font-size: 26px; margin-top: 12px; }
+.dots { width: 80px; height: 14px; flex-direction: row; justify-content: space-between; }
+.pd { width: 12px; height: 12px; border-radius: 6px; }
+.bead { width: 20px; height: 20px; border-radius: 10px; }
+.ask { flex-direction: column; justify-content: center; align-items: center; }
+.askh { width: 320px; height: 48px; font-size: 34px; text-align: center; }
+.askq { width: 340px; height: 48px; font-size: 30px; text-align: center; }
+.askrow { width: 320px; height: 76px; flex-direction: row; justify-content: space-between; margin-top: 16px; }
+.askb { width: 150px; height: 70px; border-radius: 35px; font-size: 30px; }
+.title { width: 300px; height: 46px; font-size: 30px; text-align: center; margin-top: 8px; }
+.list { width: 380px; }
+/* dhikr list: big, easy to read rows */
+.row { width: 380px; height: 88px; border-radius: 44px; margin-bottom: 8px; flex-direction: row; justify-content: space-between; align-items: center; }
+.rowname { width: 250px; height: 52px; font-size: 38px; margin-left: 26px; text-overflow: ellipsis; }
+.rownum { width: 100px; height: 40px; font-size: 28px; margin-right: 24px; text-align: right; }
+.actions { width: 380px; height: 70px; flex-direction: row; justify-content: space-between; margin-top: 6px; }
+.act { width: 186px; height: 66px; border-radius: 33px; font-size: 28px; }
+/* settings and stats rows: one size for all */
+.set { width: 380px; height: 92px; border-radius: 46px; margin-bottom: 8px; flex-direction: row; align-items: center; }
+.ic { width: 60px; height: 60px; border-radius: 30px; margin-left: 16px; justify-content: center; align-items: center; }
+.icimg { width: 40px; height: 40px; }
+.setcol { width: 270px; height: 76px; flex-direction: column; justify-content: center; margin-left: 14px; }
+.setcol2 { width: 330px; height: 76px; flex-direction: column; justify-content: center; margin-left: 26px; }
+.k { width: 290px; height: 40px; font-size: 30px; text-overflow: ellipsis; }
+.sub { width: 290px; height: 32px; font-size: 24px; text-overflow: ellipsis; }
+.grid { width: 380px; height: 120px; margin-bottom: 8px; flex-direction: row; justify-content: space-between; }
+.cell { width: 186px; height: 120px; border-radius: 30px; flex-direction: column; justify-content: center; align-items: center; }
+.big { width: 180px; height: 64px; font-size: 50px; text-align: center; }
+.small { width: 180px; height: 34px; font-size: 24px; text-align: center; }
+.logo { width: 40px; height: 40px; margin-left: 70px; }
+.abt { width: 230px; height: 40px; font-size: 24px; margin-left: 12px; }

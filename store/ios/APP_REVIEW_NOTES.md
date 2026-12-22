@@ -36,8 +36,16 @@ haptic milestone → switch dhikr via dhkirs page → reset again counter → se
 The app has NO account registration, login, or account-deletion flow; NO paid content, purchases, or subscriptions;
 NO user-generated content, sharing, or social features. 
 
-The only permission prompt is the standard iOS notification prompt, and it appears ONLY if the user
-enables a daily reminder in Settings — it is shown in the recording.
+Permission prompts appear only when the user turns on the feature that needs them:
+- Notifications: only if the user enables a daily reminder in Settings.
+- Microphone and Speech Recognition: only when the user starts an optional voice feature
+  (the waveform/microphone buttons on the counter screen): counting by voice, a spoken command
+  ("start a new dhikr up to 100", "switch to amber theme"), or clap/snap shortcuts.
+  Speech is recognized on-device when the device supports it; recordings the user makes to
+  teach the app their voice stay on the device. Nothing is uploaded by Dhikrer.
+  The optional "Hey Zikirci" wake word listens only while the app is open and only after
+  the user turns it on in the voice settings.
+Both are shown in the recording.
 
 2) DEVICES & OS TESTED
 - iPhone 14, iOS 18.6.2 (physical device)
@@ -68,9 +76,17 @@ Main features:
 - Statistics tab: daily and total counts.
 - Settings tab: switch UI language (Turkish / English / Arabic), pick one of 10
   themes, and optionally set daily reminders (this is the only feature that asks for the iOS notification permission).
+- Voice button (bottom right of the counter): tap for the default voice action, hold for
+  the menu: count by voice, recitation with natural voices (bundled, offline), spoken
+  commands, clap/snap shortcuts.
+- Apple Watch app (installed with the iPhone app): counts on the wrist with or without the
+  iPhone nearby, shows the same 10 themes, and syncs counts both ways with the iPhone over
+  WatchConnectivity. No setup needed: open Dhikrer on the watch and tap the counter.
 
 5) EXTERNAL SERVICES / TOOLS / PLATFORMS
-None. The app is 100% offline and self-contained. 
+The app works offline. Its only network use is a once-a-day update check: it asks the
+public App Store lookup API whether a newer Dhikrer version exists and reads the release
+notes from https://dhikrer.fxerkan.com/version.json. No personal data is sent.
 There is NO backend server, NO account system, NO analytics, NO advertising SDK, NO tracking, NO AI service, and NO payment processor. 
 All data (counts, custom dhikr, settings) is stored only on the device (local storage). 
 

@@ -12,6 +12,8 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.view.KeyEvent
 import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -31,6 +33,8 @@ import java.lang.ref.WeakReference
 class MainActivity : AppCompatActivity() {
 
     private lateinit var web: WebView
+    private lateinit var voice: VoiceBridge
+    private var offlineTts: OfflineTts? = null
     private var loaded = false
     private var resumed = false           // between onResume/onPause
     private var leftForegroundAt = 0L     // elapsedRealtime() of last onPause
@@ -60,6 +64,11 @@ class MainActivity : AppCompatActivity() {
         fun applyTaps(n: Int) {
             val a = ref?.get() ?: return
             a.runOnUiThread { if (a.loaded) a.web.evaluateJavascript("window.__zikirTap($n)", null) }
+        }
+        /** Ask the web app to take the ops a watch sent (see WearSync, assets/app/sync.js). */
+        fun pullWatchOps() {
+            val a = ref?.get() ?: return
+            a.runOnUiThread { if (a.loaded) a.web.evaluateJavascript("window.ZKV&&ZKV.sync&&ZKV.sync.pullPending()", null) }
         }
     }
 
@@ -124,6 +133,24 @@ class MainActivity : AppCompatActivity() {
             }
         }
         web.addJavascriptInterface(Bridge(), "ZikirNative")
+        // Voice control: speech recognition, text-to-speech and the microphone for
+        // in-page sample matching / clap detection (see VoiceBridge, assets/app/voice).
+        voice = VoiceBridge(this, web)
+        web.addJavascriptInterface(voice, "ZikirVoice")
+        // Watch sync (Wear OS): snapshot out, watch counts in (see WearSync).
+        web.addJavascriptInterface(WearBridge(applicationContext), "ZikirWear")
+        // Huawei watches: only in builds made with huawei.properties (see huawei/watch/README.md).
+        try {
+            Class.forName("com.fxerkan.zikirci.HuaweiLink").getMethod("start", android.content.Context::class.java)
+                .invoke(null, applicationContext)
+        } catch (e: Exception) { /* not a Huawei build */ }
+        // downloadable neural voices for recitation (OfflineTts, assets/app/voice/tts-gallery.js)
+        offlineTts = OfflineTts(this, web).also { web.addJavascriptInterface(it, "ZikirTts") }
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                runOnUiThread { voice.onWebPermission(request) }
+            }
+        }
         setContentView(web)
 
         ViewCompat.setOnApplyWindowInsetsListener(web) { _, wi ->
@@ -177,17 +204,28 @@ class MainActivity : AppCompatActivity() {
         // Screen is on and we're foreground → onKeyDown handles counting. Tear down
         // any screen-off service (and its lock-screen media control / notification).
         VolumeKeyService.stop(this)
+        if (::voice.isInitialized) voice.resume()
     }
 
     override fun onPause() {
         resumed = false
+        if (::voice.isInitialized) voice.pause()
         leftForegroundAt = android.os.SystemClock.elapsedRealtime()
         super.onPause()
     }
 
     override fun onDestroy() {
         try { unregisterReceiver(screenOff) } catch (e: Exception) {}
+        if (::voice.isInitialized) voice.release()
+        offlineTts?.release()
         super.onDestroy()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == VoiceBridge.REQ_MIC && ::voice.isInitialized) {
+            voice.onPermissionResult(grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED)
+        }
     }
 
     // Volume keys while app is focused (screen on) -> count.
@@ -255,6 +293,24 @@ class MainActivity : AppCompatActivity() {
 
         /** Returns the last full-state backup, or "" if none. The web app restores
          *  from this only when its own localStorage is empty (see gen_app.mjs). */
+        /** New-version reminder (update.js): asks Google Play whether a newer version is
+         *  live and answers with ZKUpdate.play(available, versionCode). Builds not installed
+         *  from Play get a failure or "not available", so they never show the reminder. */
+        @JavascriptInterface
+        fun checkUpdate() {
+            runOnUiThread {
+                val answer = { ok: Boolean, code: Int -> web.evaluateJavascript("window.ZKUpdate&&ZKUpdate.play($ok,$code)", null) }
+                try {
+                    com.google.android.play.core.appupdate.AppUpdateManagerFactory.create(this@MainActivity).appUpdateInfo
+                        .addOnSuccessListener { i ->
+                            val ok = i.updateAvailability() == com.google.android.play.core.install.model.UpdateAvailability.UPDATE_AVAILABLE
+                            answer(ok, i.availableVersionCode())
+                        }
+                        .addOnFailureListener { answer(false, 0) }
+                } catch (e: Exception) { answer(false, 0) }
+            }
+        }
+
         @JavascriptInterface
         fun restore(): String =
             try { File(filesDir, BACKUP_FILE).let { if (it.exists()) it.readText() else "" } }

@@ -1,1 +1,3 @@
 "CFBundleDisplayName" = "Zikirci";
+"NSMicrophoneUsageDescription" = "Zikirci mikrofonu yalnızca siz sesle saymayı, sesli komutları ya da alkış ve şıklatma kısayollarını açtığınızda kullanır.";
+"NSSpeechRecognitionUsageDescription" = "Zikirci söylediğiniz zikri ve sesli komutlarınızı tanıyarak sizin yerinize sayar ve işlem yapar.";

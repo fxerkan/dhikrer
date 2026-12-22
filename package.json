@@ -1,13 +1,15 @@
 {
   "name": "dhikrer-ios",
-  "version": "1.3.2",
+  "version": "2.0.0",
   "description": "[English](README.md) · **Türkçe** · [العربية](README.ar.md)",
   "main": "index.js",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "npm run test:voice && npm run test:watch",
+    "test:watch": "node --test tools/watch-tests/sync.test.cjs tools/watch-tests/huawei-core.test.cjs tools/watch-tests/themes.test.cjs",
+    "test:voice": "node --test tools/voice-tests/commands.test.cjs tools/voice-tests/g2p.test.cjs tools/voice-tests/dsp.test.cjs tools/voice-tests/app.smoke.test.cjs",
     "ios:web": "rm -rf www && mkdir -p www && cp -R android/app/src/main/assets/app/. www/ && rm -f www/shot.html && rm -rf www/_shots && cat www/app.html tools/ios-shim.html > www/index.html"
   },
   "repository": {

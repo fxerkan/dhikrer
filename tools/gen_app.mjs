@@ -43,6 +43,16 @@ scriptBlock = scriptBlock.replace(marker, `,\n${langInjection}\n};\nfunction mul
 // --- stamp the real app version into the footer (t.dev), single source = build.gradle.kts ---
 const gradle = fs.readFileSync(path.join(root, 'android/app/build.gradle.kts'), 'utf8');
 const ver = (gradle.match(/versionName\s*=\s*"([^"]+)"/) || [])[1] || '1.0';
+const code = +((gradle.match(/versionCode\s*=\s*(\d+)/) || [])[1] || 0);
+
+// --- update check: the site's version.json carries the CURRENT release's notes, written from
+// store/release-notes.json only when it matches this build (stale notes never ship) ---
+try {
+  const rn = JSON.parse(fs.readFileSync(path.join(root, 'store/release-notes.json'), 'utf8'));
+  if (rn.version === ver) {
+    fs.writeFileSync(path.join(root, 'docs/version.json'), JSON.stringify({ version: ver, code, notes: rn.notes }, null, 2) + '\n');
+  }
+} catch (e) { /* no release notes yet */ }
 const before = scriptBlock;
 scriptBlock = scriptBlock.replace(/( · v)[\d.]+( · )/g, `$1${ver}$2`);
 if (scriptBlock === before) throw new Error('could not locate footer version (t.dev) to stamp');
@@ -115,6 +125,15 @@ const restore = `<script>
 }catch(e){} })();
 </script>`;
 
+// voice control (assets/app/voice/*): the scripts reach the running component
+// through window.__zkApp, so every spoken or narrated action goes through the
+// app's own methods (tap, set, updActive) exactly like a finger tap.
+if (!scriptBlock.includes('componentDidMount(){')) throw new Error('could not locate componentDidMount for voice hook');
+scriptBlock = scriptBlock.replace('componentDidMount(){', 'componentDidMount(){window.__zkApp=this;');
+const voice = ['text', 'g2p', 'commands', 'dsp', 'bridge', 'i18n-more', 'engine', 'ui', 'tts-gallery']
+  .map(n => `<script src="voice/${n}.js"></script>`).join('\n')
+  + '\n<script src="sync.js"></script>'; // watch sync (docs/watch.md)
+
 // native bridge: mirror counter state to native, and let native drive taps
 const bridge = `<script>
 (function(){
@@ -183,6 +202,9 @@ ${appTpl}
 ${restore}
 ${scriptBlock}
 ${bridge}
+${voice}
+<script>window.ZK_VERSION={name:${JSON.stringify(ver)},code:${code}};</script>
+<script src="update.js"></script>
 </body>
 </html>
 `;
