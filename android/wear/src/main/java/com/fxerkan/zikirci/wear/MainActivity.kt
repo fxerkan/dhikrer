@@ -423,6 +423,21 @@ class MainActivity : ComponentActivity() {
             }
             item { Toggle(T.s(lang, "keepOn"), s.keepOn) { v -> store.updateSettings { it.copy(keepOn = v) } } }
             item { Chip(onClick = { store.flush(); store.pull() }, label = { Text(T.s(lang, "syncNow")) }, modifier = Modifier.fillMaxWidth(), colors = ChipDefaults.secondaryChipColors()) }
+            item { About(lang) }
+        }
+    }
+
+    /** Logo, localized app name and version at the bottom of Settings. */
+    @Composable
+    private fun About(lang: String) {
+        val th = LocalTh.current
+        val version = remember { packageManager.getPackageInfo(packageName, 0).versionName ?: "" }
+        Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground), contentDescription = null,
+                modifier = Modifier.size(44.dp).background(Color(0xFF161826), CircleShape))
+            Text(if (lang == "tr") "Zikirci" else "Dhikrer", fontSize = 14.sp, color = Color(th.text))
+            Text("v$version", fontSize = 11.sp, color = Color(th.text).copy(alpha = 0.6f))
         }
     }
 

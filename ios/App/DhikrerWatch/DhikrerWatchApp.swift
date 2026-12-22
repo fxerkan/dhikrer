@@ -295,6 +295,13 @@ struct SettingsPage: View {
             }
             Toggle(T.s(lang, "keepOnWatch"), isOn: $store.settings.keepOn)
             Button(T.s(lang, "syncNow")) { store.sealAndSend() }
+            VStack(spacing: 2) {
+                Image("Logo").resizable().frame(width: 40, height: 40).clipShape(Circle())
+                Text(lang == "tr" ? "Zikirci" : "Dhikrer").font(.headline)
+                Text("v" + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""))
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity).listRowBackground(Color.clear)
         }
         .navigationTitle(T.s(lang, "settings"))
     }
