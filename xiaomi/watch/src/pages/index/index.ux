@@ -59,6 +59,10 @@
             </div>
         </div>
         <input type="button" class="sync" style="background-color: {{ surface }}; color: {{ accent }};" value="{{ t.syncNow }}" onclick="syncNow" />
+        <div class="about">
+            <image class="logo" src="/common/about.png"></image>
+            <text class="abt" style="color: {{ muted }};">{{ about }}</text>
+        </div>
     </div>
 
     <div if="{{ ask }}" class="ask" style="width: {{ w }}px; height: {{ h }}px; background-color: {{ bg }};">
@@ -102,16 +106,16 @@
 .big { width: 150px; height: 80px; font-size: 64px; text-align: center; }
 .small { width: 320px; height: 36px; font-size: 24px; text-align: center; }
 .statname { width: 320px; height: 44px; font-size: 30px; text-align: center; text-overflow: ellipsis; }
-.chip { width: 350px; height: 74px; border-radius: 37px; flex-direction: row; align-items: center; margin-top: 8px; }
+.chip { width: 350px; height: 66px; border-radius: 33px; flex-direction: row; align-items: center; margin-top: 6px; }
 .swatch { width: 54px; height: 54px; border-radius: 27px; margin-left: 18px; justify-content: center; align-items: center; }
 .dot { width: 28px; height: 28px; border-radius: 14px; }
-.chipcol { width: 250px; height: 70px; flex-direction: column; justify-content: center; margin-left: 14px; }
-.k { width: 260px; height: 38px; font-size: 28px; }
-.sub { width: 260px; height: 32px; font-size: 22px; text-overflow: ellipsis; }
+.chipcol { width: 250px; height: 62px; flex-direction: column; justify-content: center; margin-left: 14px; }
+.k { width: 260px; height: 34px; font-size: 28px; }
+.sub { width: 260px; height: 28px; font-size: 22px; text-overflow: ellipsis; }
 .k2 { width: 250px; height: 40px; font-size: 26px; margin-left: 26px; }
 .track { width: 60px; height: 34px; border-radius: 17px; margin-left: 10px; }
 .thumb { top: 4px; width: 26px; height: 26px; border-radius: 13px; background-color: #ffffff; }
-.sync { width: 240px; height: 52px; border-radius: 26px; font-size: 24px; margin-top: 8px; }
+.sync { width: 240px; height: 50px; border-radius: 25px; font-size: 24px; margin-top: 6px; }
 .dots { width: 80px; height: 14px; flex-direction: row; justify-content: space-between; }
 .pd { width: 12px; height: 12px; border-radius: 6px; }
 .bead { width: 20px; height: 20px; border-radius: 10px; }
@@ -120,9 +124,13 @@
 .askq { width: 340px; height: 48px; font-size: 30px; text-align: center; }
 .askrow { width: 320px; height: 76px; flex-direction: row; justify-content: space-between; margin-top: 16px; }
 .askb { width: 150px; height: 70px; border-radius: 35px; font-size: 30px; }
+.about { width: 260px; height: 44px; flex-direction: row; justify-content: center; align-items: center; margin-top: 4px; }
+.logo { width: 40px; height: 40px; }
+.abt { width: 200px; height: 40px; font-size: 24px; margin-left: 10px; }
 </style>
 
 <script>
+import app from '@system.app';
 import brightness from '@system.brightness';
 import device from '@system.device';
 import t from '../../common/i18n.js';
@@ -139,11 +147,12 @@ export default {
   private: {
     view: 0, name: '', count: 0, targetText: '', percent: 0, ask: false, askText: '', beads: [], beadsFor: '',
     w: 466, h: 466, cx: 233, cy: 233, rr: 220, dotsX: 193, dotsY: 438,
-    rows: [], targetLabel: '', confirm: false, today: 0, week: 0, themeLabel: '', s: {},
+    about: '', ver: '', rows: [], targetLabel: '', confirm: false, today: 0, week: 0, themeLabel: '', s: {},
     bg: '#161826', surface: '#232532', accent: '#9184d9', fg: '#e9e9ed', muted: '#9a9bab', t: t('tr')
   },
   onInit: function () {
     var self = this;
+    try { var info = app.getInfo(); this.ver = info && info.versionName ? info.versionName : ''; } catch (e) { this.ver = ''; }
     // size everything from the real screen (GT models are 454 or 466 px), so the ring is centred and whole
     device.getInfo({ success: function (d) { self.layout(d.windowWidth || 466, d.windowHeight || 466); }, fail: function () { self.layout(466, 466); } });
     refresh = function () { self.draw(); };
@@ -156,6 +165,7 @@ export default {
   draw: function () {
     var v = store.view(), a = store.active(), tr = t(v.lang), th = store.theme();
     this.t = tr;
+    this.about = (v.lang === 'tr' ? 'Zikirci' : 'Dhikrer') + (this.ver ? ' v' + this.ver : '');
     this.bg = th.bg; this.surface = th.surface; this.accent = th.accent; this.fg = th.text; this.muted = th.muted;
     this.s = { theme: store.settings.theme, keepOn: !!store.settings.keepOn, ring: store.settings.ring === 'beads' ? 'beads' : 'line' };
     var name = themes.name(th.id, v.lang);
