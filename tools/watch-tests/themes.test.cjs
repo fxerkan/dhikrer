@@ -47,8 +47,9 @@ test('Wear OS and Apple Watch palettes = phone palette', () => {
   }
 });
 
-test('Huawei JS installs on GT 6: no regex literals, no vibrator, ASCII only', () => {
+test('Huawei JS installs on GT 6: no regex literals, ASCII only, vibrator declared', () => {
   const dir = path.join(root, 'huawei/watch/entry/src/main/js/MainAbility');
+  const cfg = fs.readFileSync(path.join(root, 'huawei/watch/entry/src/main/config.json'), 'utf8');
   const files = [];
   (function walk(d) {
     for (const f of fs.readdirSync(d, { withFileTypes: true })) {
@@ -60,7 +61,7 @@ test('Huawei JS installs on GT 6: no regex literals, no vibrator, ASCII only', (
   for (const p of files) {
     const s = fs.readFileSync(p, 'utf8');
     const rel = path.relative(root, p);
-    assert.ok(!/@system\.vibrator/.test(s), `${rel}: vibrator`);
+    if (/@system\.vibrator/.test(s)) assert.ok(/ohos\.permission\.VIBRATE/.test(cfg), `${rel}: vibrator needs ohos.permission.VIBRATE in config.json`);
     assert.ok(!/^\s*render\s*:/m.test(s), `${rel}: a page method named render replaces the page's template function`);
     assert.ok(!/\$app/.test(s), `${rel}: lite pages have no this.$app; import the module`);
     assert.ok(!/[^\x00-\x7f]/.test(s), `${rel}: non-ASCII character (escape it as \\uXXXX)`);

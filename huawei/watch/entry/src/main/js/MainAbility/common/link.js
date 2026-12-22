@@ -41,14 +41,21 @@ export default {
   /** Ask the phone for a fresh snapshot (and hand over anything unsent). */
   hello: function (store) { this.raw({ type: 'ops', ops: store.queue.sealed }); },
   send: function (store) { this.raw({ type: 'ops', ops: store.queue.sealed }); },
-  raw: function (obj) {
-    if (!client) return;
+  /** "Sync with phone": send now and report 'ok', 'fail' or 'noLink' (no Wear Engine on this watch). */
+  ping: function (store, cb) {
+    if (!client) { cb('noLink'); return; }
+    var done = false, end = function (r) { if (!done) { done = true; cb(r); } };
+    setTimeout(function () { end('fail'); }, 8000);
+    this.raw({ type: 'ops', ops: store.queue.sealed }, function () { end('ok'); }, function () { end('fail'); });
+  },
+  raw: function (obj, ok, bad) {
+    if (!client) { if (bad) bad(); return; }
     try {
       var b = new Builder();
       b.setDescription(JSON.stringify(obj));
       var msg = new Message();
       msg.builder = b;
-      client.send(msg, { onSuccess: function () {}, onFailure: function () {}, onSendResult: function () {}, onSendProgress: function () {} });
-    } catch (e) {}
+      client.send(msg, { onSuccess: function () { if (ok) ok(); }, onFailure: function () { if (bad) bad(); }, onSendResult: function () {}, onSendProgress: function () {} });
+    } catch (e) { if (bad) bad(); }
   }
 };
