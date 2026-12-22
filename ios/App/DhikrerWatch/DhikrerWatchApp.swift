@@ -81,7 +81,8 @@ struct CounterPage: View {
         let z = store.active, lang = store.view.lang
         let th = store.theme, accent = th.accentColor
         let progress = (z.map { $0.target > 0 ? min(1, Double($0.count) / Double($0.target)) : 0 }) ?? 0
-        Button { store.add(1) } label: {
+        // tap counts, hold asks "start again?" (separate gestures so a hold never also counts)
+        Group {
             ZStack {
                 // the progress line follows the Apple Watch screen: a rounded rectangle at its edge
                 if store.settings.ring == "beads" { BeadsOutline(progress: progress, count: z?.count ?? 0, hasTarget: (z?.target ?? 0) > 0, color: accent) }
@@ -106,8 +107,10 @@ struct CounterPage: View {
             .padding(2)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .simultaneousGesture(LongPressGesture(minimumDuration: 0.8).onEnded { _ in store.askRestart = false })
+        .onTapGesture { store.add(1) }
+        .onLongPressGesture(minimumDuration: 0.8) { store.askRestart = false }
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { store.add(1) }
         .ignoresSafeArea() // the outline sits on the screen edge, under the clock
         .modifier(DoubleTapCounts(on: store.settings.doubleTap))
         .focusable(store.settings.crown)
