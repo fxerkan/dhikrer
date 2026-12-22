@@ -40,6 +40,19 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
     private var recognizer: SpeechRecognizer? = null
     private var onDeviceFailed = false
     private var lastOpts = JSONObject()
+    /** The background wake-word listener restarts the recogniser over and over; its start
+     *  beep (system / notification sound) is muted while it runs. */
+    private var muted = false
+    private fun quiet(on: Boolean) {
+        if (on == muted) return
+        val am = act.getSystemService(android.media.AudioManager::class.java) ?: return
+        val dir = if (on) android.media.AudioManager.ADJUST_MUTE else android.media.AudioManager.ADJUST_UNMUTE
+        try {
+            for (st in intArrayOf(android.media.AudioManager.STREAM_SYSTEM, android.media.AudioManager.STREAM_NOTIFICATION))
+                am.adjustStreamVolume(st, dir, 0)
+            muted = on
+        } catch (_: Exception) {}
+    }
     private var lastText = ""
 
     private var tts: TextToSpeech? = null
@@ -113,6 +126,7 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
     @JavascriptInterface
     fun sttStop() = ui {
         recognizer?.stopListening()
+        quiet(false)
     }
 
     @JavascriptInterface
@@ -216,6 +230,7 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
     // ---------------------------------------------------------------- recognition
     private fun startRecognizer(o: JSONObject) {
         recognizer?.destroy()
+        quiet(o.optBoolean("quiet"))
         val useOnDevice = !onDeviceFailed && o.optBoolean("offline", true) && Build.VERSION.SDK_INT >= 33 &&
             SpeechRecognizer.isOnDeviceRecognitionAvailable(act)
         recognizer = if (useOnDevice && Build.VERSION.SDK_INT >= 33) SpeechRecognizer.createOnDeviceSpeechRecognizer(act)
@@ -351,6 +366,7 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
         ui {
             web.evaluateJavascript("window.ZKV&&ZKV.engine&&(ZKV.engine.stopAll(),ZKV.engine.stopWake())", null)
             recognizer?.cancel()
+            quiet(false)
             tts?.stop()
             act.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
@@ -362,6 +378,7 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
     }
 
     fun release() {
+        quiet(false)
         useHeadsetMic(false)
         try { media?.release() } catch (_: Exception) {}
         try { recognizer?.destroy() } catch (_: Exception) {}
