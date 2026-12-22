@@ -31,10 +31,12 @@ Rules:
   it to fill the App Store "What's New"; it only applies notes whose `version` matches the
   build, so stale notes are never shipped.
 - **Publishing (CI/CD).** `.github/workflows/release.yml` (see [`.github/RELEASE_CICD.md`]):
-  push a `v*` tag → Android → Play internal, iOS binary → App Store Connect, then the
-  `ios_prepare` job (ASC API, `tools/asc_prepare_version.py`) waits for build processing and
-  **creates the App Store version + attaches the build + writes What's New** — leaving it one
-  manual click from **Submit for Review** (it never auto-submits). To re-publish only iOS at
+  push a `v*` tag → phone AAB → Play `production`, Wear OS AAB → `wear:production` (both with
+  What's New from `store/release-notes.json`), Huawei APK → AppGallery (`tools/agc_publish.py`,
+  uploads + submits; secrets `HUAWEI_AGC_SERVICE_ACCOUNT_JSON`, `HUAWEI_PROPERTIES_BASE64`),
+  iOS binary → App Store Connect, then `ios_prepare` (`tools/asc_prepare_version.py`,
+  `SUBMIT=1`) waits for processing, creates the version, attaches the build, writes What's
+  New + App Review notes and **submits for review**. So bump versions + notes first: a tag ships. To re-publish only iOS at
   the same versionCode after Android already shipped, run the workflow manually with
   `ios_only=true` + `publish=true` (a full re-run would fail Play's duplicate-versionCode check).
 - **App Store submissions (Apple Guideline 2.1):** the **App Review Information → Notes**
