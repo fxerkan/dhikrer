@@ -60,7 +60,7 @@ export default {
     this.w = w; this.h = h; this.cx = Math.floor(w / 2); this.cy = Math.floor(h / 2);
     this.rr = Math.floor(Math.min(w, h) / 2) - 12; // stroke 18 px, all of it on screen
     this.dotsX = this.cx - 40; this.dotsY = h - 30;
-    this.listH = h - 210; this.setH = h - 104;
+    this.listH = h - 220; this.setH = h - 134;
     this.draw();
   },
   // prayer-bead ring: 33 beads, lit up to the progress (or count mod 33 without a target).
