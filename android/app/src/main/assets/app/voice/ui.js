@@ -211,6 +211,7 @@
       const d = h('details', { class: 'zkv-sec ' + id }, h('summary', {}, h('span', { class: 'zkv-sh' }, icon ? h('i', { class: 'ph ' + icon }) : null, title), h('i', { class: 'ph ph-caret-down zkv-car' })), h('div', { class: 'zkv-body' }, ...body));
       if (this.openSec === id) d.open = true;
       d.addEventListener('toggle', () => {
+        if (!d.isConnected) return; // a re-render replaced this node
         if (!d.open) { if (this.openSec === id) this.openSec = null; return; }
         this.openSec = id;
         this.sheet && this.sheet.querySelectorAll('details.zkv-sec').forEach(x => { if (x !== d) x.open = false; });
