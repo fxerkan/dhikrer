@@ -358,7 +358,15 @@
     // (that loop already understands "Zikirci, ..." and plain commands).
     startWakeStt() {
       if (this._wakeStt || !ZKV.native.sttStart || this.state.counting) return;
-      this._wakeStt = true; let fails = 0;
+      this._wakeStt = true; let fails = 0, heard = Date.now();
+      // ponytail: every restart of the system recogniser beeps; after 2 min of silence the
+      // listener rests and comes back on the next touch, so an idle open app stays quiet.
+      const IDLE_MS = 120000;
+      const rest = () => {
+        this.stopWake(); this._wakeRest = true;
+        const back = () => { document.removeEventListener('pointerdown', back, true); this._wakeRest = false; if (this.cfg.commands.wake) this.startWake(); };
+        document.addEventListener('pointerdown', back, true);
+      };
       // wake word in every app language: Latin spellings as words; Arabic / Hindi / Chinese
       // spellings as substrings (prefixes glue on, Chinese has no spaces)
       const ALT = ['الذاكر', 'ذاكر', 'ديكرر', 'धिकरर', '迪克尔'].map(w => ZKV.norm(w)).filter(Boolean);
@@ -377,15 +385,17 @@
             ZKV.ui && ZKV.ui.assist(rest && (ev.type === 'final' || ev.type === 'segment') ? ev.text.replace(/^.*?(zikirci|dhikrer|الذاكر|ذاكر|ديكرر|धिकरर|迪克尔)[,.!،]?\s*/i, '') : null);
             return;
           }
+          if (n) heard = Date.now();
           if (ev.type === 'segment') return;            // long session goes on (Android 13+)
           if (ev.type === 'error') fails++; else if (ev.text) fails = 0;
           if (ev.type === 'end' || ev.type === 'error' || ev.type === 'final') {
             clearTimeout(this._wakeT);
             if (fails > 5) { this._wakeStt = false; return; }   // no permission / no recogniser: give up quietly
+            if (Date.now() - heard > IDLE_MS) { rest(); return; }
             this._wakeT = setTimeout(loop, ev.type === 'error' ? 1500 : 250);
           }
         };
-        ZKV.native.sttStart(this.sttOpts({ lang: this.sttLang('cmd'), continuous: true, segmented: true })).catch(() => { fails++; this._wakeT = setTimeout(loop, 2000); });
+        ZKV.native.sttStart(this.sttOpts({ lang: this.sttLang('cmd'), continuous: true, segmented: true, quiet: true })).catch(() => { fails++; this._wakeT = setTimeout(loop, 2000); });
       };
       loop();
     },
