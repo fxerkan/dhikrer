@@ -38,6 +38,7 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
     }
 
     private var recognizer: SpeechRecognizer? = null
+    private var recognizerOnDevice = false
     private var onDeviceFailed = false
     private var lastOpts = JSONObject()
     /** The background wake-word listener restarts the recogniser over and over; its start
@@ -229,12 +230,18 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
 
     // ---------------------------------------------------------------- recognition
     private fun startRecognizer(o: JSONObject) {
-        recognizer?.destroy()
         quiet(o.optBoolean("quiet"))
         val useOnDevice = !onDeviceFailed && o.optBoolean("offline", true) && Build.VERSION.SDK_INT >= 33 &&
             SpeechRecognizer.isOnDeviceRecognitionAvailable(act)
-        recognizer = if (useOnDevice && Build.VERSION.SDK_INT >= 33) SpeechRecognizer.createOnDeviceSpeechRecognizer(act)
-        else SpeechRecognizer.createSpeechRecognizer(act)
+        // Reuse the recogniser of the same kind: destroying it and creating a new one right away
+        // made Pixel's on-device service answer ERROR_SERVER_DISCONNECTED (11) / RECOGNIZER_BUSY (8)
+        // on every restart, so the wake word stopped listening after its first session.
+        if (recognizer == null || recognizerOnDevice != useOnDevice) {
+            recognizer?.destroy()
+            recognizer = if (useOnDevice && Build.VERSION.SDK_INT >= 33) SpeechRecognizer.createOnDeviceSpeechRecognizer(act)
+            else SpeechRecognizer.createSpeechRecognizer(act)
+            recognizerOnDevice = useOnDevice
+        } else recognizer?.cancel()
         lastText = ""
         val lang = o.optString("lang", "tr-TR")
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
@@ -295,6 +302,7 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
                     (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE)
                 if (useOnDevice && langMissing) {
                     onDeviceFailed = true
+                    recognizer?.destroy(); recognizer = null
                     startRecognizer(lastOpts)
                     return
                 }
@@ -382,7 +390,7 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
         useHeadsetMic(false)
         try { media?.release() } catch (_: Exception) {}
         try { recognizer?.destroy() } catch (_: Exception) {}
-        recognizer = null
+        recognizer = null; recognizerOnDevice = false
         try { tts?.shutdown() } catch (_: Exception) {}
         tts = null; ttsReady = false
     }
