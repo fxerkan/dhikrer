@@ -62,6 +62,10 @@
             </div>
         </div>
         <input type="button" class="sync" style="background-color: {{ surface }}; color: {{ accent }};" value="{{ t.syncNow }}" onclick="syncNow" />
+        <div class="about">
+            <image class="logo" src="/common/about.png"></image>
+            <text class="abt" style="color: {{ muted }};">{{ about }}</text>
+        </div>
     </div>
 
     <div if="{{ ask }}" class="ask" style="width: {{ w }}px; height: {{ h }}px; background-color: {{ bg }};">

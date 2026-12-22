@@ -1,3 +1,4 @@
+import app from '@system.app';
 import brightness from '@system.brightness';
 import device from '@system.device';
 import t from '../../common/i18n.js';
@@ -14,11 +15,12 @@ export default {
   data: {
     view: 0, name: '', count: 0, targetText: '', percent: 0, ask: false, askText: '', beads: [], beadsFor: '',
     w: 466, h: 466, cx: 233, cy: 233, rr: 220, dotsX: 193, dotsY: 438,
-    rows: [], targetLabel: '', confirm: false, today: 0, week: 0, themeLabel: '', s: {},
+    about: '', ver: '', rows: [], targetLabel: '', confirm: false, today: 0, week: 0, themeLabel: '', s: {},
     bg: '#161826', surface: '#232532', accent: '#9184d9', fg: '#e9e9ed', muted: '#9a9bab', t: t('tr')
   },
   onInit: function () {
     var self = this;
+    try { var info = app.getInfo(); this.ver = info && info.versionName ? info.versionName : ''; } catch (e) { this.ver = ''; }
     // size everything from the real screen (GT models are 454 or 466 px), so the ring is centred and whole
     device.getInfo({ success: function (d) { self.layout(d.windowWidth || 466, d.windowHeight || 466); }, fail: function () { self.layout(466, 466); } });
     refresh = function () { self.draw(); };
@@ -31,6 +33,7 @@ export default {
   draw: function () {
     var v = store.view(), a = store.active(), tr = t(v.lang), th = store.theme();
     this.t = tr;
+    this.about = (v.lang === 'tr' ? 'Zikirci' : 'Dhikrer') + (this.ver ? ' v' + this.ver : '');
     this.bg = th.bg; this.surface = th.surface; this.accent = th.accent; this.fg = th.text; this.muted = th.muted;
     this.s = { theme: store.settings.theme, keepOn: !!store.settings.keepOn, ring: store.settings.ring === 'beads' ? 'beads' : 'line' };
     var name = themes.name(th.id, v.lang);
