@@ -29,8 +29,8 @@ entry/src/main/
 `tools/watch-tests/themes.test.cjs` checks the first four.
 
 * JS must be ASCII: write `\u00fc`, not `ü` (the installer rejects the package otherwise).
-* No regex literals (JerryScript on the watch), `@system.vibrator` with `ohos.permission.VIBRATE` declared in config.json
-  (vibration on each count, at milestones and at the target; the settings turn it off).
+* No regex literals (JerryScript on the watch), `@system.vibrator` is called but `ohos.permission.VIBRATE` is NOT declared:
+  the GT 6 installer rejects any reqPermissions (error 46 "Invalid value entered for module.abilities.permissions").
 * One page only. Lite pages have no `this.$app`, each page loaded its own copy of the store and a
   page change raced the async `@system.storage` write (selected dhikr and fresh taps were lost).
   Views switch with `if="{{ view === n }}"` instead of the router.
