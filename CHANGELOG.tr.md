@@ -9,6 +9,29 @@ Her sürümde ayrıca bir **Mağaza sürüm notu** vardır — düz metin, ≤50
 
 ---
 
+## [Yayınlanmadı] — saat uygulamaları
+
+- **Yeni: Zikirci bileğinde.** **Wear OS** (Pixel Watch, Samsung Galaxy Watch, Xiaomi Watch 2, …),
+  **Apple Watch**, **Huawei Watch GT** ve **Xiaomi Vela** saatlerde say. Saat yanında telefon olmadan
+  sayar; Wear OS ve Apple Watch telefonla iki yönlü eşitlenir (Huawei GT eşitlemesi Huawei'nin Wear
+  Engine onayını bekliyor).
+- **Telefonun 10 teması saatte** — varsayılan "telefonla aynı", istersen saatte seç.
+- **Ekrana uyan halka** — yuvarlak saatlerde daire, Apple Watch'ta köşeleri yuvarlak dikdörtgen;
+  çizgi ya da 33 taneli tesbih olarak.
+- **"Yeniden başlansın mı?"** — hedefe ulaşınca ya da sayaca basılı tutunca.
+- **Ayarların sonunda uygulama logosu, adı ve sürümü.**
+
+| Wear OS | Apple Watch | Huawei GT | Xiaomi Vela |
+| --- | --- | --- | --- |
+| <img src="docs/assets/watch/wearos-counter-ruby.png" width="150" alt="Wear OS counter, Ruby theme"> | <img src="docs/assets/watch/applewatch-counter.png" width="150" alt="Apple Watch counter"> | <img src="docs/assets/watch/huawei-beads.png" width="150" alt="Huawei GT prayer-bead ring"> | <img src="docs/assets/watch/xiaomi-beads.png" width="150" alt="Xiaomi Vela prayer-bead ring"> |
+| <img src="docs/assets/watch/wearos-beads.png" width="150" alt="Wear OS prayer beads"> | <img src="docs/assets/watch/applewatch-beads.png" width="150" alt="Apple Watch prayer beads"> | <img src="docs/assets/watch/huawei-list.png" width="150" alt="Huawei GT dhikr list"> | <img src="docs/assets/watch/xiaomi-list.png" width="150" alt="Xiaomi Vela dhikr list"> |
+| <img src="docs/assets/watch/wearos-restart.png" width="150" alt="Wear OS start again"> | <img src="docs/assets/watch/applewatch-restart.png" width="150" alt="Apple Watch start again"> | <img src="docs/assets/watch/huawei-restart.png" width="150" alt="Huawei GT start again"> | <img src="docs/assets/watch/xiaomi-restart.png" width="150" alt="Xiaomi Vela start again"> |
+| <img src="docs/assets/watch/wearos-about.png" width="150" alt="Wear OS settings: logo and version"> | <img src="docs/assets/watch/applewatch-about.png" width="150" alt="Apple Watch settings: logo and version"> | <img src="docs/assets/watch/huawei-settings.png" width="150" alt="Huawei GT settings"> | <img src="docs/assets/watch/xiaomi-about.png" width="150" alt="Xiaomi Vela settings"> |
+
+Ayrıntılar: [`docs/watch.md`](docs/watch.md).
+
+---
+
 ## [1.3.2] — 2026-09-02 · versionCode 15
 
 - **Düzeltildi: iPhone'da "Mağazada Puanla" düğmesi çalışmıyordu** — App Store bağlantısı hâlâ

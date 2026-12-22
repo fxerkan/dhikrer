@@ -9,6 +9,29 @@ paste into the Google Play "What's new" field and the App Store "What's New" sec
 
 ---
 
+## [Unreleased] — watch apps
+
+- **New: Zikirci on your wrist.** Count on **Wear OS** (Pixel Watch, Samsung Galaxy Watch, Xiaomi
+  Watch 2, …), **Apple Watch**, **Huawei Watch GT** and **Xiaomi Vela** watches. The watch counts with
+  no phone nearby; Wear OS and Apple Watch sync both ways with the phone (Huawei GT sync is waiting for
+  Huawei's Wear Engine approval).
+- **The phone's 10 themes on the watch** — "same as phone" by default, or pick one on the watch.
+- **Ring that follows the screen** — a circle on round watches, a rounded rectangle on Apple Watch;
+  shown as a line or as 33 prayer beads.
+- **"Start again?"** when the target is reached, or by holding the counter.
+- **Settings end with the app logo, name and version.**
+
+| Wear OS | Apple Watch | Huawei GT | Xiaomi Vela |
+| --- | --- | --- | --- |
+| <img src="docs/assets/watch/wearos-counter-ruby.png" width="150" alt="Wear OS counter, Ruby theme"> | <img src="docs/assets/watch/applewatch-counter.png" width="150" alt="Apple Watch counter"> | <img src="docs/assets/watch/huawei-beads.png" width="150" alt="Huawei GT prayer-bead ring"> | <img src="docs/assets/watch/xiaomi-beads.png" width="150" alt="Xiaomi Vela prayer-bead ring"> |
+| <img src="docs/assets/watch/wearos-beads.png" width="150" alt="Wear OS prayer beads"> | <img src="docs/assets/watch/applewatch-beads.png" width="150" alt="Apple Watch prayer beads"> | <img src="docs/assets/watch/huawei-list.png" width="150" alt="Huawei GT dhikr list"> | <img src="docs/assets/watch/xiaomi-list.png" width="150" alt="Xiaomi Vela dhikr list"> |
+| <img src="docs/assets/watch/wearos-restart.png" width="150" alt="Wear OS start again"> | <img src="docs/assets/watch/applewatch-restart.png" width="150" alt="Apple Watch start again"> | <img src="docs/assets/watch/huawei-restart.png" width="150" alt="Huawei GT start again"> | <img src="docs/assets/watch/xiaomi-restart.png" width="150" alt="Xiaomi Vela start again"> |
+| <img src="docs/assets/watch/wearos-about.png" width="150" alt="Wear OS settings: logo and version"> | <img src="docs/assets/watch/applewatch-about.png" width="150" alt="Apple Watch settings: logo and version"> | <img src="docs/assets/watch/huawei-settings.png" width="150" alt="Huawei GT settings"> | <img src="docs/assets/watch/xiaomi-about.png" width="150" alt="Xiaomi Vela settings"> |
+
+Details: [`docs/watch.md`](docs/watch.md).
+
+---
+
 ## [1.3.2] — 2026-09-02 · versionCode 15
 
 - **Fixed: "Rate on Store" button did nothing on iPhone** — the App Store link was still a
