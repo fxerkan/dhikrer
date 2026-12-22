@@ -25,7 +25,7 @@ data class WatchSettings(
     val milestoneHaptic: Boolean = true,
     val crown: Boolean = true,        // rotating crown / bezel counts (backwards = undo)
     val buttons: Boolean = true,      // extra hardware buttons count
-    val showControls: Boolean = false, // small undo + voice buttons on the counter page
+    val ring: String = "line",        // counter ring: "line" or "beads" (prayer beads)
     val keepOn: Boolean = false,      // keep the screen on while counting
     val theme: String = "",           // "" = same as the phone, else a Themes id
 )
@@ -209,13 +209,13 @@ object Json {
 
     fun settingsTo(s: WatchSettings): String = JSONObject()
         .put("tapHaptic", s.tapHaptic).put("milestoneHaptic", s.milestoneHaptic).put("crown", s.crown)
-        .put("buttons", s.buttons).put("showControls", s.showControls).put("keepOn", s.keepOn).put("theme", s.theme).toString()
+        .put("buttons", s.buttons).put("ring", s.ring).put("keepOn", s.keepOn).put("theme", s.theme).toString()
 
     fun settingsFrom(s: String?): WatchSettings {
         if (s == null) return WatchSettings()
         val j = JSONObject(s); val d = WatchSettings()
         return WatchSettings(j.optBoolean("tapHaptic", d.tapHaptic), j.optBoolean("milestoneHaptic", d.milestoneHaptic),
-            j.optBoolean("crown", d.crown), j.optBoolean("buttons", d.buttons), j.optBoolean("showControls", d.showControls),
+            j.optBoolean("crown", d.crown), j.optBoolean("buttons", d.buttons), j.optString("ring", d.ring),
             j.optBoolean("keepOn", d.keepOn), j.optString("theme", d.theme))
     }
 }

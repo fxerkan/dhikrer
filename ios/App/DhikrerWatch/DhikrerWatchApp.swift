@@ -27,6 +27,11 @@ struct ContentView: View {
         }
         .tabViewStyle(.page)
         .sheet(isPresented: $editTarget) { TargetEditor().environmentObject(store) }
+        .alert(store.askRestart == true ? T.s(store.view.lang, "restartDone") : T.s(store.view.lang, "restart"),
+               isPresented: Binding(get: { store.askRestart != nil }, set: { if !$0 { store.askRestart = nil } })) {
+            Button(T.s(store.view.lang, "yes")) { store.reset(); store.askRestart = nil }
+            Button(T.s(store.view.lang, "no"), role: .cancel) { store.askRestart = nil }
+        } message: { if store.askRestart == true { Text(T.s(store.view.lang, "restart")) } }
         .overlay(alignment: .bottom) {
             if let t = store.toast {
                 Text(t).font(.footnote).padding(.horizontal, 10).padding(.vertical, 4)
@@ -78,22 +83,32 @@ struct CounterPage: View {
         let progress = (z.map { $0.target > 0 ? min(1, Double($0.count) / Double($0.target)) : 0 }) ?? 0
         Button { store.add(1) } label: {
             ZStack {
-                Circle().stroke(accent.opacity(0.18), lineWidth: 6)
-                Circle().trim(from: 0, to: progress).stroke(accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                    .rotationEffect(.degrees(-90)).animation(.easeOut(duration: 0.2), value: progress)
-                VStack(spacing: 0) {
+                // the progress line follows the Apple Watch screen: a rounded rectangle at its edge
+                if store.settings.ring == "beads" { BeadsOutline(progress: progress, count: z?.count ?? 0, hasTarget: (z?.target ?? 0) > 0, color: accent) }
+                else {
+                    ScreenOutline().stroke(accent.opacity(0.18), lineWidth: 8)
+                    ScreenOutline().trim(from: 0, to: progress).stroke(accent, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                        .animation(.easeOut(duration: 0.2), value: progress)
+                }
+                VStack(spacing: 4) {
                     Text(z?.name ?? "").font(.footnote).foregroundStyle(.secondary).lineLimit(1).padding(.horizontal, 22)
-                    // the phone's counter button: theme accent, theme shape (circle / soft / square)
-                    Text("\(z?.count ?? 0)").font(.system(size: 40, weight: .medium, design: .rounded)).monospacedDigit()
-                        .minimumScaleFactor(0.4).lineLimit(1).foregroundStyle(.white).padding(10)
-                        .frame(width: 96, height: 96).background(accent, in: th.buttonShape).padding(.vertical, 3)
-                    Text(z.map { $0.target > 0 ? "/ \($0.target)" : T.s(lang, "free") } ?? "").font(.footnote).foregroundStyle(.secondary)
+                    // counter button: same rounded-rectangle family as the screen; target under the count
+                    VStack(spacing: 0) {
+                        Text("\(z?.count ?? 0)").font(.system(size: 42, weight: .medium, design: .rounded)).monospacedDigit()
+                            .minimumScaleFactor(0.4).lineLimit(1)
+                        Text(z.map { $0.target > 0 ? "/ \($0.target)" : T.s(lang, "free") } ?? "").font(.footnote).opacity(0.85)
+                    }
+                    .foregroundStyle(.white).padding(8)
+                    .frame(width: 118, height: 100)
+                    .background(accent, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                 }
             }
-            .padding(4)
+            .padding(2)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .simultaneousGesture(LongPressGesture(minimumDuration: 0.8).onEnded { _ in store.askRestart = false })
+        .ignoresSafeArea() // the outline sits on the screen edge, under the clock
         .modifier(DoubleTapCounts(on: store.settings.doubleTap))
         .focusable(store.settings.crown)
         .digitalCrownRotation($crown, from: -1_000_000, through: 1_000_000, by: 1, sensitivity: .low,
@@ -102,16 +117,6 @@ struct CounterPage: View {
             guard store.settings.crown else { lastCrown = c; return }
             let step = Int(c.rounded()) - Int(lastCrown.rounded())
             if step != 0 { store.add(step); lastCrown = c } // turning back = undo
-        }
-        .overlay(alignment: .bottom) {
-            if store.settings.showControls {
-                HStack(spacing: 8) {
-                    Button("−1") { store.add(-1) }.frame(width: 44)
-                    TextFieldLink(prompt: Text(T.s(lang, "say"))) { Image(systemName: "mic.fill") } onSubmit: { onVoice($0) }
-                        .frame(width: 44)
-                }
-                .buttonStyle(.bordered).controlSize(.mini).offset(y: 8)
-            }
         }
         .onAppear { keepOn.set(store.settings.keepOn) }
         .onDisappear { keepOn.set(false) }
@@ -266,7 +271,7 @@ struct SettingsPage: View {
                 HStack {
                     ZStack {
                         Circle().fill(th.bgColor).overlay(Circle().stroke(th.muted.opacity(0.4)))
-                        th.buttonShape.fill(th.accentColor).frame(width: 12, height: 12)
+                        RoundedRectangle(cornerRadius: 4, style: .continuous).fill(th.accentColor).frame(width: 12, height: 12)
                     }.frame(width: 24, height: 24)
                     VStack(alignment: .leading) {
                         Text(T.s(lang, "theme"))
@@ -279,7 +284,12 @@ struct SettingsPage: View {
             Toggle(T.s(lang, "milestoneHaptic"), isOn: $store.settings.milestoneHaptic)
             Toggle(T.s(lang, "crown"), isOn: $store.settings.crown)
             Toggle(T.s(lang, "doubleTap"), isOn: $store.settings.doubleTap)
-            Toggle(T.s(lang, "showControls"), isOn: $store.settings.showControls)
+            Button { store.settings.ring = store.settings.ring == "beads" ? "line" : "beads" } label: {
+                VStack(alignment: .leading) {
+                    Text(T.s(lang, "ring"))
+                    Text(T.s(lang, store.settings.ring == "beads" ? "ringBeads" : "ringLine")).font(.footnote).foregroundStyle(th.accentColor)
+                }
+            }
             Toggle(T.s(lang, "keepOnWatch"), isOn: $store.settings.keepOn)
             Button(T.s(lang, "syncNow")) { store.sealAndSend() }
         }
@@ -302,5 +312,38 @@ extension Color {
         }
         let (r, g, b) = rgb ?? (212, 162, 76)
         self.init(red: r / 255, green: g / 255, blue: b / 255)
+    }
+}
+
+/// The Apple Watch screen outline (rounded rectangle) as one path that starts at the top centre,
+/// so a trimmed stroke reads as a progress line going clockwise like the round watches' ring.
+struct ScreenOutline: Shape {
+    var corner: CGFloat = 40
+    func path(in r: CGRect) -> Path {
+        let c = min(corner, min(r.width, r.height) / 2)
+        var p = Path()
+        p.move(to: CGPoint(x: r.midX, y: r.minY))
+        p.addArc(tangent1End: CGPoint(x: r.maxX, y: r.minY), tangent2End: CGPoint(x: r.maxX, y: r.maxY), radius: c)
+        p.addArc(tangent1End: CGPoint(x: r.maxX, y: r.maxY), tangent2End: CGPoint(x: r.minX, y: r.maxY), radius: c)
+        p.addArc(tangent1End: CGPoint(x: r.minX, y: r.maxY), tangent2End: CGPoint(x: r.minX, y: r.minY), radius: c)
+        p.addArc(tangent1End: CGPoint(x: r.minX, y: r.minY), tangent2End: CGPoint(x: r.midX, y: r.minY), radius: c)
+        p.addLine(to: CGPoint(x: r.midX, y: r.minY))
+        return p
+    }
+}
+
+/// Prayer-bead ring along the screen outline: 33 beads, lit up to the progress.
+struct BeadsOutline: View {
+    let progress: Double, count: Int, hasTarget: Bool, color: Color
+    var body: some View {
+        GeometryReader { g in
+            let n = 33, path = ScreenOutline().path(in: g.frame(in: .local).insetBy(dx: 6, dy: 6))
+            let lit = hasTarget ? Int((progress * Double(n)).rounded()) : (count % n == 0 && count > 0 ? n : count % n)
+            ForEach(0..<n, id: \.self) { i in
+                let p = path.trimmedPath(from: 0, to: max(0.0001, Double(i) / Double(n))).currentPoint ?? .zero
+                RoundedRectangle(cornerRadius: 3, style: .continuous).fill(i < lit ? color : color.opacity(0.18))
+                    .frame(width: 9, height: 9).position(p)
+            }
+        }
     }
 }

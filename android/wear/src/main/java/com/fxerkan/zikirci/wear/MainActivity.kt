@@ -72,7 +72,6 @@ import com.fxerkan.zikirci.wear.core.Cmd
 import com.fxerkan.zikirci.wear.core.Feedback
 import com.fxerkan.zikirci.wear.core.Snapshot
 import com.fxerkan.zikirci.wear.core.VoiceCommands
-import com.fxerkan.zikirci.wear.core.Shape
 import com.fxerkan.zikirci.wear.core.Themes
 import com.fxerkan.zikirci.wear.core.WatchTheme
 import kotlinx.coroutines.delay
@@ -83,7 +82,7 @@ import java.util.Date
 /**
  * Wear OS watch app. Page 0 is only the counter (tap anywhere = +1); the dhikr
  * list, statistics and settings are on the pages to the right (swipe).
- * Rotating crown/bezel and extra buttons can count too; hold for a small menu
+ * Rotating crown/bezel and extra buttons can count too; hold to start the dhikr again
  * (undo, reset, voice command).
  */
 private val LocalTh = androidx.compose.runtime.staticCompositionLocalOf { Themes.all[0] }
@@ -93,6 +92,8 @@ class MainActivity : ComponentActivity() {
     private val toast = mutableStateOf<String?>(null)
     private val goToPage = mutableStateOf<Int?>(null)
     private val editTarget = mutableStateOf(false)
+    /** Restart question: true = target just reached, false = asked by a long press. */
+    private val askRestart = mutableStateOf<Boolean?>(null)
     private var crownAcc = 0f
 
     private val speech = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -144,7 +145,7 @@ class MainActivity : ComponentActivity() {
                 if (f.at >= 999) longArrayOf(0, 130, 70, 130) else longArrayOf(0, 70), -1))
             Feedback.TargetReached -> {
                 if (st.milestoneHaptic || st.tapHaptic) v.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 200, 90, 200, 90, 300), -1))
-                say(T.s(store.state.value.view.lang, "done"))
+                askRestart.value = true
             }
             Feedback.AlreadyAtTarget -> { if (st.tapHaptic) v.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 200, 90, 200), -1)); say(T.s(store.state.value.view.lang, "done") + " ✓") }
             Feedback.None -> {}
@@ -235,6 +236,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 if (editTarget.value) TargetEditor(ui, accent) { editTarget.value = false }
+                askRestart.value?.let { RestartDialog(ui.view.lang, it, accent) }
                 msg?.let { Toast(it) }
             }
         }
@@ -253,7 +255,6 @@ class MainActivity : ComponentActivity() {
         val z = ui.view.active
         val lang = ui.view.lang
         val focus = remember { FocusRequester() }
-        var menu by remember { mutableStateOf(false) }
         LaunchedEffect(active) { if (active) try { focus.requestFocus() } catch (e: Exception) {} }
         Box(
             Modifier
@@ -269,54 +270,67 @@ class MainActivity : ComponentActivity() {
                 }
                 .focusRequester(focus)
                 .focusable()
-                .pointerInput(Unit) { detectTapGestures(onTap = { store.add(1) }, onLongPress = { menu = true }) },
+                .pointerInput(Unit) { detectTapGestures(onTap = { store.add(1) }, onLongPress = { askRestart.value = false }) },
             contentAlignment = Alignment.Center,
         ) {
             val progress = if (z != null && z.target > 0) (z.count.toFloat() / z.target).coerceIn(0f, 1f) else 0f
-            CircularProgressIndicator(
+            if (ui.settings.ring == "beads") Beads(progress, z, accent)
+            else CircularProgressIndicator(
                 progress = progress,
-                modifier = Modifier.fillMaxSize().padding(4.dp),
+                modifier = Modifier.fillMaxSize().padding(3.dp),
                 startAngle = 0f, endAngle = 360f,
-                indicatorColor = accent, trackColor = accent.copy(alpha = 0.18f), strokeWidth = 6.dp,
+                indicatorColor = accent, trackColor = accent.copy(alpha = 0.18f), strokeWidth = 10.dp,
             )
             val th = LocalTh.current
             val muted = Color(th.text).copy(alpha = 0.65f)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(z?.name ?: "", color = muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = 30.dp))
-                // the phone's counter button: theme accent, theme shape (circle / soft / square)
-                Box(Modifier.padding(vertical = 4.dp).size(if (ui.settings.showControls) 92.dp else 108.dp)
-                    .background(accent, shapeOf(th.shape)), contentAlignment = Alignment.Center) {
-                    Text("${z?.count ?: 0}", color = Color.White, fontSize = if ((z?.count ?: 0) > 9999) 30.sp else 40.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                }
-                Text(if (z != null && z.target > 0) "/ ${z.target}" else T.s(lang, "free"), color = muted, fontSize = 13.sp)
-                if (ui.settings.showControls) {
-                    Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CompactChip(onClick = { store.add(-1) }, label = { Text("−1") })
-                        CompactChip(onClick = { listen() }, label = { Text("🎤") })
+                // counter button follows the watch's screen: a circle on round watches, rounded square otherwise;
+                // the target sits inside it under the count
+                val round = androidx.compose.ui.platform.LocalConfiguration.current.isScreenRound
+                Box(Modifier.padding(vertical = 4.dp).size(118.dp)
+                    .background(accent, if (round) CircleShape else RoundedCornerShape(26)), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("${z?.count ?: 0}", color = Color.White, fontSize = if ((z?.count ?: 0) > 9999) 30.sp else 40.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                        Text(if (z != null && z.target > 0) "/ ${z.target}" else T.s(lang, "free"), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, maxLines = 1)
                     }
                 }
             }
-            if (menu) Menu(lang, accent) { menu = false }
+        }
+    }
+
+    /** Prayer-bead ring: 33 beads round the screen, lit up to the progress (count mod 33 without a target). */
+    @Composable
+    private fun Beads(progress: Float, z: com.fxerkan.zikirci.wear.core.Zikir?, accent: Color) {
+        val n = 33
+        val lit = if (z == null) 0 else if (z.target > 0) kotlin.math.round(progress * n).toInt()
+            else (z.count % n).let { if (it == 0 && z.count > 0) n else it }
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            val r = size.minDimension / 2 - 9.dp.toPx(); val c = center; val dot = 5.dp.toPx()
+            for (i in 0 until n) {
+                val a = Math.toRadians(i * 360.0 / n - 90).toFloat()
+                drawCircle(if (i < lit) accent else accent.copy(alpha = 0.18f), dot,
+                    androidx.compose.ui.geometry.Offset(c.x + r * kotlin.math.cos(a), c.y + r * kotlin.math.sin(a)))
+            }
         }
     }
 
     @Composable
-    private fun Menu(lang: String, accent: Color, close: () -> Unit) {
-        var sure by remember { mutableStateOf(false) }
+    private fun RestartDialog(lang: String, done: Boolean, accent: Color) {
+        val th = LocalTh.current
         Column(
-            Modifier.fillMaxSize().background(Color(LocalTh.current.bg).copy(alpha = 0.95f)).padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+            Modifier.fillMaxSize().background(Color(th.bg).copy(alpha = 0.97f)).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Chip(onClick = { store.add(-1); close() }, label = { Text(T.s(lang, "undo")) }, modifier = Modifier.fillMaxWidth(), colors = ChipDefaults.secondaryChipColors())
-            Chip(onClick = { if (sure) { store.reset(); close() } else sure = true },
-                label = { Text(if (sure) T.s(lang, "resetSure") else T.s(lang, "reset"), maxLines = 2) }, modifier = Modifier.fillMaxWidth(),
-                colors = if (sure) ChipDefaults.chipColors(backgroundColor = Color(0xFF8A2B2B), contentColor = Color.White) else ChipDefaults.secondaryChipColors())
-            Chip(onClick = { close(); listen() }, label = { Text(T.s(lang, "voice")) }, modifier = Modifier.fillMaxWidth(),
-                colors = ChipDefaults.chipColors(backgroundColor = accent, contentColor = Color.White))
-            CompactChip(onClick = close, label = { Text(T.s(lang, "close")) })
+            if (done) Text(T.s(lang, "restartDone"), color = accent, fontSize = 16.sp, textAlign = TextAlign.Center)
+            Text(T.s(lang, "restart"), fontSize = 15.sp, textAlign = TextAlign.Center)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip(onClick = { askRestart.value = null }, label = { Text(T.s(lang, "no")) }, colors = ChipDefaults.secondaryChipColors())
+                Chip(onClick = { store.reset(); askRestart.value = null }, label = { Text(T.s(lang, "yes")) },
+                    colors = ChipDefaults.chipColors(backgroundColor = accent, contentColor = Color.White))
+            }
         }
     }
 
@@ -394,14 +408,19 @@ class MainActivity : ComponentActivity() {
                 Chip(onClick = { store.updateSettings { it.copy(theme = Themes.next(it.theme)) } },
                     label = { Text(T.s(lang, "theme")) },
                     secondaryLabel = { Text(if (s.theme.isEmpty()) T.s(lang, "followPhone") + " · " + Themes.name(th.id, lang) else Themes.name(th.id, lang)) },
-                    icon = { Box(Modifier.size(22.dp).background(Color(th.bg), CircleShape).padding(5.dp).background(Color(th.accent), shapeOf(th.shape))) },
+                    icon = { Box(Modifier.size(22.dp).background(Color(th.bg), CircleShape).padding(5.dp).background(Color(th.accent), CircleShape)) },
                     modifier = Modifier.fillMaxWidth(), colors = ChipDefaults.secondaryChipColors())
             }
             item { Toggle(T.s(lang, "tapHaptic"), s.tapHaptic) { v -> store.updateSettings { it.copy(tapHaptic = v) } } }
             item { Toggle(T.s(lang, "milestoneHaptic"), s.milestoneHaptic) { v -> store.updateSettings { it.copy(milestoneHaptic = v) } } }
             item { Toggle(T.s(lang, "crown"), s.crown) { v -> store.updateSettings { it.copy(crown = v) } } }
             item { Toggle(T.s(lang, "buttons"), s.buttons) { v -> store.updateSettings { it.copy(buttons = v) } } }
-            item { Toggle(T.s(lang, "showControls"), s.showControls) { v -> store.updateSettings { it.copy(showControls = v) } } }
+            item {
+                Chip(onClick = { store.updateSettings { it.copy(ring = if (it.ring == "beads") "line" else "beads") } },
+                    label = { Text(T.s(lang, "ring")) },
+                    secondaryLabel = { Text(T.s(lang, if (s.ring == "beads") "ringBeads" else "ringLine")) },
+                    modifier = Modifier.fillMaxWidth(), colors = ChipDefaults.secondaryChipColors())
+            }
             item { Toggle(T.s(lang, "keepOn"), s.keepOn) { v -> store.updateSettings { it.copy(keepOn = v) } } }
             item { Chip(onClick = { store.flush(); store.pull() }, label = { Text(T.s(lang, "syncNow")) }, modifier = Modifier.fillMaxWidth(), colors = ChipDefaults.secondaryChipColors()) }
         }
@@ -448,12 +467,6 @@ class MainActivity : ComponentActivity() {
             Text(text, modifier = Modifier.padding(bottom = 26.dp).background(Color(LocalTh.current.surface).copy(alpha = 0.95f)).padding(horizontal = 10.dp, vertical = 4.dp),
                 fontSize = 13.sp, textAlign = TextAlign.Center)
         }
-    }
-
-    private fun shapeOf(sh: Shape): androidx.compose.ui.graphics.Shape = when (sh) {
-        Shape.CIRCLE -> CircleShape
-        Shape.SOFT -> RoundedCornerShape(30)
-        Shape.SQUARE -> RoundedCornerShape(12)
     }
 
     private fun parseColor(s: String): Color {

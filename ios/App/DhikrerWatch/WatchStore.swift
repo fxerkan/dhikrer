@@ -8,7 +8,7 @@ struct WatchSettings: Codable, Equatable {
     var milestoneHaptic = true
     var crown = true          // Digital Crown counts (turning back = undo)
     var doubleTap = true      // Apple Watch double tap gesture counts (Series 9 / Ultra 2, watchOS 11)
-    var showControls = false  // small undo + voice buttons on the counter page
+    var ring: String? = nil     // counter ring: nil/"line" or "beads" (prayer beads)
     var keepOn = false        // keep the counter on screen while the wrist is down
     var theme: String? = nil  // nil = same as the phone, else a Themes id
 }
@@ -26,6 +26,8 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     @Published private(set) var pending = 0
     @Published private(set) var lastSync: Date?
     @Published var toast: String?
+    /// Restart question: true = target just reached, false = asked by a long press.
+    @Published var askRestart: Bool?
 
     private var base: Snapshot
     private var queue: OpQueue
@@ -92,7 +94,7 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
         switch f {
         case .tap: if settings.tapHaptic { dev.play(.click) }
         case .milestone: if settings.milestoneHaptic { dev.play(.directionUp) }
-        case .targetReached: if settings.milestoneHaptic || settings.tapHaptic { dev.play(.success) }; say(T.s(view.lang, "done"))
+        case .targetReached: if settings.milestoneHaptic || settings.tapHaptic { dev.play(.success) }; askRestart = true
         case .alreadyAtTarget: if settings.tapHaptic { dev.play(.failure) }; say(T.s(view.lang, "done") + " ✓")
         case .none: break
         }
