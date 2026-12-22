@@ -1,0 +1,13 @@
+{
+  "name": "zikirci-xiaomi-watch",
+  "version": "1.3.2",
+  "private": true,
+  "description": "Zikirci for Xiaomi Vela watches. Pages are generated from huawei/watch by tools/gen_vela.mjs.",
+  "scripts": {
+    "gen": "node ../../tools/gen_vela.mjs",
+    "build": "node ../../tools/gen_vela.mjs && aiot build",
+    "start": "node ../../tools/gen_vela.mjs && aiot start"
+  },
+  "devDependencies": { "aiot-toolkit": "2.0.5" },
+  "overrides": { "stdout-update": "4.0.1" }
+}

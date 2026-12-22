@@ -67,3 +67,14 @@ test('Huawei JS installs on GT 6: no regex literals, no vibrator, ASCII only', (
     assert.ok(!/(^|[=(,:!&|?{};]\s*)\/[^/*\s][^/\n]*\/[gimsuy]*\s*[.;,)]/m.test(s), `${rel}: regex literal`);
   }
 });
+
+test('Xiaomi Vela app is generated from the Huawei app (run node tools/gen_vela.mjs)', () => {
+  for (const f of ['core.js', 'themes.js', 'i18n.js', 'store.js'])
+    assert.strictEqual(read(`xiaomi/watch/src/common/${f}`), read(`huawei/watch/entry/src/main/js/MainAbility/common/${f}`), f);
+  for (const p of fs.readdirSync(path.join(root, 'huawei/watch/entry/src/main/js/MainAbility/pages'))) {
+    const ux = read(`xiaomi/watch/src/pages/${p}/${p}.ux`);
+    const js = read(`huawei/watch/entry/src/main/js/MainAbility/pages/${p}/${p}.js`).trim()
+      .replace(/uri: 'pages\/(\w+)\/\1'/g, "uri: '/pages/$1'").replace(/^  data: \{/m, '  private: {');
+    assert.ok(ux.includes(js), `${p}.ux is stale`);
+  }
+});

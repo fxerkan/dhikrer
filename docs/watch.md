@@ -1,7 +1,7 @@
 # Watch apps
 
 Zikirci counts on the wrist: **Wear OS** (Pixel Watch, Samsung Galaxy Watch 4 and later, Xiaomi Watch 2 / 2 Pro, OnePlus, …),
-**Apple Watch** and **Huawei Watch GT** (see the end of this file). Every watch counts with no phone
+**Apple Watch**, **Huawei Watch GT** and **Xiaomi Vela** watches (see the end of this file). Every watch counts with no phone
 nearby and syncs both ways when the phone is back.
 
 ## What the watch does
@@ -147,3 +147,10 @@ JS/HML/CSS in `huawei/watch/` (DevEco Studio) and talks to the Android phone app
   third-party lite-wearable apps), creating new zikirs on the watch (no keyboard).
 * Steps to build, sign and run: `huawei/watch/README.md`. A Huawei developer account and
   the Wear Engine permission (approved by Huawei) are needed for the real watch.
+
+## Xiaomi Vela watches (Watch S series, Redmi Watch, Smart Band)
+
+Xiaomi Watch 2 / 2 Pro run Wear OS and use the Wear OS app. Xiaomi's own watches run Vela
+and take quick apps: `xiaomi/watch/` is generated from the Huawei app by `tools/gen_vela.mjs`
+(same page, rules and themes, one `.ux` file). It counts offline; phone sync over Xiaomi's
+interconnect is not built yet. Build, emulator and limits: `xiaomi/watch/README.md`.
