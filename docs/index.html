@@ -318,7 +318,10 @@ html[dir="rtl"] .shot .txt{direction:rtl}
 .watch img{width:100%;max-width:220px;height:auto}
 .watch .row{display:flex;gap:6px;justify-content:center}
 .watch .row img{max-width:110px}
-.wnote{max-width:760px;margin:34px auto 0;text-align:center;font-size:15px}
+.wnote{max-width:760px;margin:18px auto 0;text-align:center;font-size:15px}
+.wstores{margin-top:40px}
+.store.soon{opacity:.55;cursor:default;box-shadow:none}
+.store.soon:hover{transform:none}
 .swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;max-width:900px;margin:0 auto}
 @media(max-width:760px){.swatches{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:460px){.swatches{grid-template-columns:repeat(2,1fr)}}
@@ -636,6 +639,24 @@ a.brand{color:var(--txt)}a.brand:hover{color:var(--txt)}
         <div class="row"><img src="assets/watch/framed/xiaomi-stats.png" alt="" loading="lazy"><img src="assets/watch/framed/xiaomi-restart.png" alt="" loading="lazy"></div>
       </div>
     </div>
+    <div class="storerow wstores">
+      <a class="store" href="https://apps.apple.com/app/id6803203796" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.04c-.03-2.53 2.07-3.75 2.16-3.81-1.18-1.72-3.01-1.96-3.66-1.98-1.56-.16-3.04.92-3.83.92-.79 0-2.01-.9-3.31-.87-1.7.02-3.27.99-4.15 2.51-1.77 3.07-.45 7.62 1.27 10.11.84 1.22 1.84 2.59 3.15 2.54 1.26-.05 1.74-.82 3.27-.82 1.53 0 1.96.82 3.3.79 1.36-.02 2.22-1.24 3.05-2.47.96-1.41 1.36-2.78 1.38-2.85-.03-.01-2.65-1.02-2.68-4.04M14.6 4.84c.7-.85 1.17-2.03 1.04-3.21-1.01.04-2.23.67-2.95 1.52-.65.75-1.21 1.95-1.06 3.1 1.12.09 2.27-.57 2.97-1.41"/></svg>
+        <span class="s"><small data-i18n="ws_apple">Apple Watch</small><b>App Store</b></span>
+      </a>
+      <a class="store" href="https://play.google.com/store/apps/details?id=com.fxerkan.dhikrer" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path fill="#00d9ff" d="M3.6 2.3 13 12 3.6 21.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1Z"/><path fill="#ffcd00" d="m17 8.1 3.4 1.9c1 .6 1 2 0 2.6L17 14.5 13.9 12 17 8.1Z"/><path fill="#00f076" d="M3.6 2.3c.3-.2.7-.2 1.1 0L17 8.1 13.9 12 3.6 2.3Z"/><path fill="#ff3d44" d="M3.6 21.7 13.9 12 17 14.5 4.7 21.6c-.4.2-.8.2-1.1.1Z"/></svg>
+        <span class="s"><small data-i18n="ws_wear">Wear OS watches</small><b>Google Play</b></span>
+      </a>
+      <a class="store" href="https://appgallery.huawei.com/app/C120395043" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#e3263d"/><path d="M8 8.5a4 4 0 0 0 8 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="s"><small data-i18n="ws_huawei">Huawei Watch GT</small><b>AppGallery</b></span>
+      </a>
+      <span class="store soon" aria-disabled="true">
+        <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="#ff6900"/><path d="M7 16V8h6.5a3.5 3.5 0 0 1 3.5 3.5V16M10.5 16v-5M14 16v-4" fill="none" stroke="#fff" stroke-width="1.7"/></svg>
+        <span class="s"><small data-i18n="ws_xiaomi">Xiaomi Vela</small><b data-i18n="ws_soon">Coming soon</b></span>
+      </span>
+    </div>
     <p class="wnote" data-i18n="w_n">Wear OS and Apple Watch sync both ways with the phone.</p>
   </div>
 </section>
@@ -760,7 +781,7 @@ const I18N = {
   nav_watches:"Watches", w_k:"New · on your wrist", w_h:"Zikirci on your watch.",
   w_p:"Count from your wrist with no phone nearby. The phone's 10 themes, a ring that follows the screen (a line or 33 prayer beads) and “Start again?” when you reach the target.",
   w_d1:"Pixel Watch · Galaxy Watch · Xiaomi Watch 2", w_d2:"watchOS", w_d3:"GT 6 and other GT models", w_d4:"Xiaomi Watch S4 and other Vela watches",
-  w_n:"Wear OS and Apple Watch sync both ways with the phone."
+  w_n:"Wear OS and Apple Watch sync both ways with the phone.", ws_apple:"For Apple Watch", ws_wear:"For Wear OS watches", ws_huawei:"For Huawei Watch GT", ws_xiaomi:"Xiaomi Vela", ws_soon:"Coming soon"
  },
  tr:{
   _name:"Zikirci", brand_pre:"Zikir", brand_box:"ci",
@@ -808,7 +829,7 @@ const I18N = {
   nav_watches:"Saatler", w_k:"Yeni · bileğinde", w_h:"Zikirci artık saatinde.",
   w_p:"Telefon yanında olmasa da bileğinden say. Telefonun 10 teması, ekrana uyan halka (çizgi ya da 33 taneli tesbih) ve hedefe ulaşınca “Yeniden başlansın mı?”.",
   w_d1:"Pixel Watch · Galaxy Watch · Xiaomi Watch 2", w_d2:"watchOS", w_d3:"GT 6 ve diğer GT modelleri", w_d4:"Xiaomi Watch S4 ve diğer Vela saatler",
-  w_n:"Wear OS ve Apple Watch telefonla iki yönlü eşitlenir."
+  w_n:"Wear OS ve Apple Watch telefonla iki yönlü eşitlenir.", ws_apple:"Apple Watch için", ws_wear:"Wear OS saatler için", ws_huawei:"Huawei Watch GT için", ws_xiaomi:"Xiaomi Vela", ws_soon:"Yakında"
  },
  ar:{
   _name:"الذّاكِر", brand_pre:"الذّاكِر", brand_box:"",
@@ -856,7 +877,7 @@ const I18N = {
   nav_watches:"الساعات", w_k:"جديد · على معصمك", w_h:"الذّاكِر على ساعتك.",
   w_p:"عُدّ من معصمك دون الهاتف. سمات الهاتف العشر، وحلقة تتبع شكل الشاشة (خط أو مسبحة من 33 حبة)، و«البدء من جديد؟» عند بلوغ الهدف.",
   w_d1:"Pixel Watch · Galaxy Watch · Xiaomi Watch 2", w_d2:"watchOS", w_d3:"GT 6 وطرازات GT الأخرى", w_d4:"Xiaomi Watch S4 وساعات Vela الأخرى",
-  w_n:"تتزامن Wear OS وApple Watch مع الهاتف في الاتجاهين."
+  w_n:"تتزامن Wear OS وApple Watch مع الهاتف في الاتجاهين.", ws_apple:"لـ Apple Watch", ws_wear:"لساعات Wear OS", ws_huawei:"لـ Huawei Watch GT", ws_xiaomi:"Xiaomi Vela", ws_soon:"قريبًا"
  }
 };
 
