@@ -191,7 +191,8 @@
 
     open(sec) {
       this.mode = sec === 'hub' ? 'hub' : 'settings';
-      if (sec !== 'hub') this.openSec = (sec && sec !== 'settings') ? sec : (this.openSec || 'count');
+      // the whole settings page opens with every section closed; a named section (count, narr…) opens alone
+      if (sec !== 'hub') this.openSec = (sec && sec !== 'settings') ? sec : null;
       if (!this.sheet) { this.sheet = h('div', { class: 'zkv-sheet-bg', onclick: e => { if (e.target === this.sheet) this.close(); } }); document.body.appendChild(this.sheet); }
       this.sheet.classList.toggle('center', this.mode === 'hub');
       this.sheet.dir = this.rtl() ? 'rtl' : 'ltr';
