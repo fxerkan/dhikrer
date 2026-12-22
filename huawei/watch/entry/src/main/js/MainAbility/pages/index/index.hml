@@ -1,13 +1,80 @@
-<!-- Counter: the whole round screen is the tap area; the button in the middle is the phone's
-     counter button (theme accent + theme shape). Swipe left for the list. -->
-<stack class="page" style="background-color: {{ bg }};" onswipe="swipe" onclick="tap" onlongpress="undo">
-    <progress class="ring" type="arc" percent="{{ percent }}" style="color: {{ accent }}; background-color: {{ surface }};"></progress>
-    <div class="col">
+<!-- The whole app is this one page: counter, dhikr list, stats and settings are views of it.
+     One page = one store in memory (separate lite pages each loaded their own copy and lost
+     unsaved taps and selections) and no page-transition jump. Swipe left/right between views. -->
+<stack class="page" style="width: {{ w }}px; height: {{ h }}px; background-color: {{ bg }};">
+    <progress if="{{ view === 0 && s.ring !== 'beads' }}" class="ring" type="arc" percent="{{ percent }}"
+              style="width: {{ w }}px; height: {{ h }}px; center-x: {{ cx }}px; center-y: {{ cy }}px; radius: {{ rr }}px; color: {{ accent }}; background-color: {{ surface }};"></progress>
+    <stack if="{{ view === 0 && s.ring === 'beads' }}" style="width: {{ w }}px; height: {{ h }}px;" onclick="tap" onlongpress="askRestart" onswipe="swipe">
+        <div for="{{ beads }}" class="bead" style="left: {{ $item.x }}px; top: {{ $item.y }}px; background-color: {{ $item.on ? accent : surface }};"></div>
+    </stack>
+
+    <div if="{{ view === 0 }}" class="col" style="width: {{ w }}px; height: {{ h }}px;" onswipe="swipe" onclick="tap" onlongpress="askRestart">
         <text class="name" style="color: {{ muted }};">{{ name }}</text>
-        <div class="btn" style="background-color: {{ accent }}; border-radius: {{ radius }};">
+        <div class="btn" style="background-color: {{ accent }};">
             <text class="count">{{ count }}</text>
+            <text class="target">{{ targetText }}</text>
         </div>
-        <text class="target" style="color: {{ muted }};">{{ targetText }}</text>
-        <text class="pending" style="color: {{ muted }};">{{ pendingText }}</text>
+    </div>
+
+    <div if="{{ view === 1 }}" class="col" style="width: {{ w }}px; height: {{ h }}px;" onswipe="swipe">
+        <text class="title" style="color: {{ muted }};">{{ t.list }}</text>
+        <list class="list" style="background-color: {{ bg }};">
+            <list-item for="{{ rows }}" class="row" style="background-color: {{ $item.on ? accent : surface }};" onclick="pick({{ $item.id }})">
+                <text class="rowname" style="color: {{ $item.on ? '#ffffff' : fg }};">{{ $item.name }}</text>
+                <text class="rownum" style="color: {{ $item.on ? '#ffffff' : muted }};">{{ $item.label }}</text>
+            </list-item>
+        </list>
+        <div class="actions">
+            <input type="button" class="act" style="background-color: {{ surface }}; color: {{ fg }};" value="{{ targetLabel }}" onclick="cycleTarget" />
+            <input type="button" class="act" style="background-color: {{ confirm ? '#8a2b2b' : surface }}; color: {{ confirm ? '#ffffff' : '#e07a7a' }};" value="{{ confirm ? t.resetSure : t.reset }}" onclick="reset" />
+        </div>
+    </div>
+
+    <div if="{{ view === 2 }}" class="col" style="width: {{ w }}px; height: {{ h }}px;" onswipe="swipe">
+        <text class="title" style="color: {{ muted }};">{{ t.stats }}</text>
+        <div class="stats">
+            <div class="stat"><text class="big" style="color: {{ accent }};">{{ today }}</text><text class="small" style="color: {{ muted }};">{{ t.today }}</text></div>
+            <div class="stat"><text class="big" style="color: {{ accent }};">{{ week }}</text><text class="small" style="color: {{ muted }};">{{ t.week }}</text></div>
+        </div>
+        <text class="statname" style="color: {{ fg }};">{{ name }}: {{ count }}</text>
+    </div>
+
+    <div if="{{ view === 3 }}" class="col" style="width: {{ w }}px; height: {{ h }}px;" onswipe="swipe">
+        <text class="title" style="color: {{ muted }};">{{ t.settings }}</text>
+        <div class="chip" style="background-color: {{ surface }};" onclick="cycleTheme">
+            <div class="swatch" style="background-color: {{ bg }};"><div class="dot" style="background-color: {{ accent }};"></div></div>
+            <div class="chipcol">
+                <text class="k" style="color: {{ fg }};">{{ t.theme }}</text>
+                <text class="sub" style="color: {{ accent }};">{{ themeLabel }}</text>
+            </div>
+        </div>
+        <div class="chip" style="background-color: {{ surface }};" onclick="toggle('keepOn')">
+            <text class="k2" style="color: {{ fg }};">{{ t.keepOn }}</text>
+            <stack class="track" style="background-color: {{ s.keepOn ? accent : muted }};"><div class="thumb" style="left: {{ s.keepOn ? '30px' : '4px' }};"></div></stack>
+        </div>
+        <div class="chip" style="background-color: {{ surface }};" onclick="cycleRing">
+            <div class="swatch" style="background-color: {{ bg }};"><div class="dot" style="background-color: {{ accent }};"></div></div>
+            <div class="chipcol">
+                <text class="k" style="color: {{ fg }};">{{ t.ring }}</text>
+                <text class="sub" style="color: {{ accent }};">{{ s.ring === 'beads' ? t.ringBeads : t.ringLine }}</text>
+            </div>
+        </div>
+        <input type="button" class="sync" style="background-color: {{ surface }}; color: {{ accent }};" value="{{ t.syncNow }}" onclick="syncNow" />
+    </div>
+
+    <div if="{{ ask }}" class="ask" style="width: {{ w }}px; height: {{ h }}px; background-color: {{ bg }};">
+        <text class="askh" style="color: {{ accent }};">{{ askText }}</text>
+        <text class="askq" style="color: {{ fg }};">{{ t.restart }}</text>
+        <div class="askrow">
+            <input type="button" class="askb" style="background-color: {{ surface }}; color: {{ fg }};" value="{{ t.no }}" onclick="closeAsk" />
+            <input type="button" class="askb" style="background-color: {{ accent }}; color: #ffffff;" value="{{ t.yes }}" onclick="restart" />
+        </div>
+    </div>
+
+    <div class="dots" style="left: {{ dotsX }}px; top: {{ dotsY }}px;">
+        <div class="pd" style="background-color: {{ view === 0 ? accent : muted }};"></div>
+        <div class="pd" style="background-color: {{ view === 1 ? accent : muted }};"></div>
+        <div class="pd" style="background-color: {{ view === 2 ? accent : muted }};"></div>
+        <div class="pd" style="background-color: {{ view === 3 ? accent : muted }};"></div>
     </div>
 </stack>

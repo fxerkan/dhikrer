@@ -13,7 +13,7 @@ var SEAL_MS = 1500;
 var store = {
   base: core.defaults('tr'),
   queue: new core.Queue([]),
-  settings: { theme: '', swipeNav: true }, // theme '' = same as the phone
+  settings: { theme: '', keepOn: false, ring: 'line' }, // theme '' = same as the phone; ring 'line' or 'beads'
   listeners: [],
   sealTimer: null,
   loaded: false,

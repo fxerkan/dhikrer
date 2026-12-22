@@ -1,9 +1,0 @@
-.page { width: 466px; height: 466px; flex-direction: column; align-items: center; }
-.title { width: 300px; height: 56px; margin-top: 24px; font-size: 30px; text-align: center; }
-.list { width: 380px; height: 250px; }
-.row { width: 380px; height: 64px; flex-direction: row; justify-content: space-between; align-items: center; }
-.rowname { width: 250px; height: 50px; font-size: 30px; text-overflow: ellipsis; }
-.rownum { width: 120px; height: 50px; font-size: 24px; text-align: right; }
-.actions { width: 380px; height: 80px; flex-direction: row; justify-content: space-between; margin-top: 8px; }
-.btn { width: 180px; height: 64px; font-size: 24px; border-radius: 32px; }
-.danger { color: #e07a7a; }

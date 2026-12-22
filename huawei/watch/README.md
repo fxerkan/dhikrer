@@ -21,7 +21,7 @@ entry/src/main/
     common/link.js             Wear Engine P2P to the phone
     common/i18n.js             tr / en / ar / id / hi / zh
     wearengine/wearengine.js   (gitignored) Huawei's watch-side Wear Engine library
-    pages/index|dhikrs|stats|settings
+    pages/index                the whole app: counter, dhikr list, stats, settings are views of one page
 ```
 
 ## Rules the GT 6 enforces (learned the hard way)
@@ -31,7 +31,12 @@ entry/src/main/
 * JS must be ASCII: write `\u00fc`, not `ü` (the installer rejects the package otherwise).
 * No regex literals (JerryScript on the watch), no `@system.vibrator` / `ohos.permission.VIBRATE`
   (the GT 6 refuses to install apps that ask for it), so the watch counts silently.
-* Pages have no `this.$app`: they import `common/store.js` and call `store.ready(fn)`.
+* One page only. Lite pages have no `this.$app`, each page loaded its own copy of the store and a
+  page change raced the async `@system.storage` write (selected dhikr and fresh taps were lost).
+  Views switch with `if="{{ view === n }}"` instead of the router.
+* `onswipe` must sit on the element under the finger (the view's container); the same handler on
+  the root too fires twice. A full-screen layer added later (beads) needs its own tap handlers on Vela.
+* Size from the real screen (`@system.device` windowWidth): GT screens are 454 or 466 px.
 * A page method must not be called `render` (that name is the page's own template function).
 * No page named `list` (reserved tag name). Styles bind to plain data fields
   (`style="color: {{ accent }}"`); a nested `{{ th.accent }}` is dropped. Radii as `'66px'` strings.
@@ -47,7 +52,9 @@ entry/src/main/
 3. **Previewer / simulator**: open `huawei/watch` in DevEco Studio. Previewer (right sidebar)
    renders the pages live; the device menu's *Huawei Lite Wearable Simulator* (circle 454×454)
    runs the real HAP (Run ▶). Counting, pages, themes and settings work there without a phone.
-   The previewer's font has no Turkish ı/İ/ş (so "Sıfırla" shows as "Sfrla"); the watch's does.
+   The previewer/simulator font (`SourceHanSansSC-Regular.otf`) has no Turkish ı/İ/ğ/ş; the watch's
+   HarmonyOS Sans does. On this Mac it was replaced by `HarmonyOS_Sans_SC.ttf` under the same name
+   in `sdk/default/{hms,openharmony}/previewer/liteWearable/config/` (original kept as `.orig`).
 4. **Phone**: `cp android/huawei.properties.example android/huawei.properties` (app id,
    watch package and watch fingerprint are already filled in), then build the Android app. The
    Huawei Health app must be installed and paired with the watch.

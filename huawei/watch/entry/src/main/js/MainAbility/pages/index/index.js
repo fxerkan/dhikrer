@@ -1,35 +1,99 @@
-import router from '@system.router';
+import brightness from '@system.brightness';
+import device from '@system.device';
 import t from '../../common/i18n.js';
 import store from '../../common/store.js';
+import themes from '../../common/themes.js';
+import link from '../../common/link.js';
 
+var PRESETS = [0, 33, 99, 100, 1000];
+var VIEWS = 4; // 0 counter, 1 dhikr list, 2 stats, 3 settings
 var refresh = null;
+var BEADS = 33;
 
 export default {
-  data: { name: '', count: 0, targetText: '', percent: 0, pendingText: '', bg: '#161826', surface: '#232532', accent: '#9184d9', fg: '#e9e9ed', muted: '#9a9bab', radius: '66px', t: t('tr') },
+  data: {
+    view: 0, name: '', count: 0, targetText: '', percent: 0, ask: false, askText: '', beads: [],
+    w: 466, h: 466, cx: 233, cy: 233, rr: 220, dotsX: 193, dotsY: 438,
+    rows: [], targetLabel: '', confirm: false, today: 0, week: 0, themeLabel: '', s: {},
+    bg: '#161826', surface: '#232532', accent: '#9184d9', fg: '#e9e9ed', muted: '#9a9bab', t: t('tr')
+  },
   onInit: function () {
     var self = this;
+    // size everything from the real screen (GT models are 454 or 466 px), so the ring is centred and whole
+    device.getInfo({ success: function (d) { self.layout(d.windowWidth || 466, d.windowHeight || 466); }, fail: function () { self.layout(466, 466); } });
     refresh = function () { self.draw(); };
     store.on(refresh);
     this.draw();
-    store.ready(refresh);
+    store.ready(function () { self.draw(); if (store.settings.keepOn) brightness.setKeepScreenOn({ keepScreenOn: true }); });
   },
-  onDestroy: function () { store.off(refresh); },
+  onDestroy: function () { store.off(refresh); store.flush(); },
+  // lite pages: never name a method `render` (it is the page's own template function)
   draw: function () {
-    var v = store.view(), a = store.active(), tr = t(v.lang);
-    this.t = tr; this.paint(store.theme());
+    var v = store.view(), a = store.active(), tr = t(v.lang), th = store.theme();
+    this.t = tr;
+    this.bg = th.bg; this.surface = th.surface; this.accent = th.accent; this.fg = th.text; this.muted = th.muted;
+    this.s = { theme: store.settings.theme, keepOn: !!store.settings.keepOn, ring: store.settings.ring === 'beads' ? 'beads' : 'line' };
+    var name = themes.name(th.id, v.lang);
+    this.themeLabel = store.settings.theme ? name : tr.followPhone + ' \u00b7 ' + name;
+    this.rows = v.zikirs.map(function (z) {
+      return { id: String(z.id), name: z.name, on: !!a && String(a.id) === String(z.id), label: z.target > 0 ? z.count + '/' + z.target : String(z.count) };
+    });
     if (!a) return;
     this.name = a.name; this.count = a.count;
     this.targetText = a.target > 0 ? '/ ' + a.target : tr.none;
     this.percent = a.target > 0 ? Math.min(100, Math.floor(a.count * 100 / a.target)) : 0;
-    this.pendingText = store.queue.all().length > 0 ? tr.synced : '';
+    this.targetLabel = tr.target + ': ' + (a.target > 0 ? a.target : '\u221e');
+    this.today = a.today || 0; this.week = a.week || 0;
+    if (this.s.ring === 'beads') this.drawBeads(a);
   },
-  tap: function () { store.add(1); },
-  undo: function () { store.add(-1); },
+  layout: function (w, h) {
+    this.w = w; this.h = h; this.cx = Math.floor(w / 2); this.cy = Math.floor(h / 2);
+    this.rr = Math.floor(Math.min(w, h) / 2) - 12; // stroke 18 px, all of it on screen
+    this.dotsX = this.cx - 40; this.dotsY = h - 30;
+    this.draw();
+  },
+  // prayer-bead ring: 33 beads, lit up to the progress (or count mod 33 without a target)
+  drawBeads: function (a) {
+    var lit = a.target > 0 ? Math.round(Math.min(1, a.count / a.target) * BEADS) : (a.count % BEADS);
+    if (a.target <= 0 && a.count > 0 && lit === 0) lit = BEADS;
+    var r = Math.min(this.w, this.h) / 2 - 16, out = [];
+    for (var i = 0; i < BEADS; i++) {
+      var ang = (i / BEADS) * 2 * Math.PI - Math.PI / 2;
+      out.push({ x: Math.round(this.cx + r * Math.cos(ang) - 10), y: Math.round(this.cy + r * Math.sin(ang) - 10), on: i < lit });
+    }
+    this.beads = out;
+  },
+  tap: function () {
+    var a = store.active(); if (!a) return;
+    var reached = a.target > 0 && a.count < a.target && a.count + 1 >= a.target;
+    store.add(1);
+    if (reached) { this.askText = this.t.restartDone; this.ask = true; }
+  },
+  askRestart: function () { this.askText = ''; this.ask = true; },
+  closeAsk: function () { this.ask = false; },
+  restart: function () { this.ask = false; store.reset(); },
+  cycleRing: function () { store.setSetting('ring', store.settings.ring === 'beads' ? 'line' : 'beads'); },
   swipe: function (e) {
-    if (!store.settings.swipeNav) return;
-    if (e.direction === 'left') { store.flush(); router.replace({ uri: 'pages/dhikrs/dhikrs' }); }
-    else if (e.direction === 'up') store.next(1);
-    else if (e.direction === 'down') store.next(-1);
+    if (e.direction === 'left' && this.view < VIEWS - 1) { store.flush(); this.view = this.view + 1; }
+    else if (e.direction === 'right' && this.view > 0) { this.view = this.view - 1; }
+    else if (this.view === 0 && e.direction === 'up') store.next(1);
+    else if (this.view === 0 && e.direction === 'down') store.next(-1);
   },
-  paint: function (th) { this.bg = th.bg; this.surface = th.surface; this.accent = th.accent; this.fg = th.text; this.muted = th.muted; this.radius = th.radius + 'px'; }
+  pick: function (id) { store.select(String(id)); this.view = 0; },
+  cycleTarget: function () {
+    var a = store.active(); if (!a) return;
+    var i = PRESETS.indexOf(a.target);
+    store.setTarget(PRESETS[(i + 1) % PRESETS.length]);
+  },
+  reset: function () {
+    if (!this.confirm) { this.confirm = true; var self = this; setTimeout(function () { self.confirm = false; }, 3000); return; }
+    this.confirm = false; store.reset();
+  },
+  cycleTheme: function () { store.setSetting('theme', themes.next(store.settings.theme || '')); },
+  toggle: function (k) {
+    var v = !store.settings[k];
+    store.setSetting(k, v);
+    if (k === 'keepOn') brightness.setKeepScreenOn({ keepScreenOn: v });
+  },
+  syncNow: function () { store.flush(); link.hello(store); }
 };

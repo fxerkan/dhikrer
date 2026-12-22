@@ -134,9 +134,9 @@ JS/HML/CSS in `huawei/watch/` (DevEco Studio) and talks to the Android phone app
 * Watch: `common/core.js` is a third copy of the watch rules (op queue, tap coalescing,
   clamping, milestones); keep it in step with `Engine.kt` and `Core.swift`. `store.js` keeps
   the snapshot and unsent ops in `@system.storage`, so counting works offline.
-  Pages: counter (tap = +1, long press = undo, swipe up/down = next/previous zikir, swipe
-  left = list), list (pick, target presets, reset with a second tap), stats, settings (theme,
-  swipe navigation). Tested in DevEco's Previewer and Huawei Lite Wearable Simulator (454×454).
+  One page with four views: counter (tap = +1, hold = start again, swipe up/down = next/previous
+  zikir), dhikr list (pick, target presets, reset), stats, settings (theme, ring style, keep screen
+  on, sync). Tested in DevEco's Previewer and Huawei Lite Wearable Simulator (454×454).
 * Phone: `android/app/src/huawei/java/.../HuaweiLink.kt` passes messages to `WearSync`, so
   a Huawei watch uses the same protocol as Wear OS. It is compiled only when
   `android/huawei.properties` exists, so Play builds don't change.

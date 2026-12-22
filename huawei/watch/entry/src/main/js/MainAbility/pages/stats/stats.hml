@@ -1,7 +1,0 @@
-<div class="page" style="background-color: {{ bg }};" onswipe="swipe">
-    <text class="title" style="color: {{ muted }};">{{t.stats}}</text>
-    <text class="name" style="color: {{ accent }};">{{name}}</text>
-    <div class="row"><text class="k" style="color: {{ muted }};">{{t.today}}</text><text class="v" style="color: {{ fg }};">{{today}}</text></div>
-    <div class="row"><text class="k" style="color: {{ muted }};">{{t.week}}</text><text class="v" style="color: {{ fg }};">{{week}}</text></div>
-    <div class="row"><text class="k" style="color: {{ muted }};">{{t.total}}</text><text class="v" style="color: {{ fg }};">{{total}}</text></div>
-</div>
