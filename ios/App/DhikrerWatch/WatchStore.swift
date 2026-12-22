@@ -10,6 +10,7 @@ struct WatchSettings: Codable, Equatable {
     var doubleTap = true      // Apple Watch double tap gesture counts (Series 9 / Ultra 2, watchOS 11)
     var showControls = false  // small undo + voice buttons on the counter page
     var keepOn = false        // keep the counter on screen while the wrist is down
+    var theme: String? = nil  // nil = same as the phone, else a Themes id
 }
 
 /// Everything the watch keeps: the phone's last snapshot, the operations the
@@ -19,6 +20,8 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     static let shared = WatchStore()
 
     @Published private(set) var view: Snapshot
+    /// The theme on screen: the watch's own choice, else the phone's.
+    var theme: WatchTheme { Themes.resolve(phone: view.theme, choice: settings.theme) }
     @Published var settings: WatchSettings { didSet { save(settings, kSettings) } }
     @Published private(set) var pending = 0
     @Published private(set) var lastSync: Date?
@@ -119,7 +122,7 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
             let id: AnyID; let name: String?; let target: Int?; let count: Int?; let pinned: Bool?; let today: Int?; let week: Int?
         }
         struct S: Decodable {
-            let activeId: AnyID?; let zikirs: [Z]?; let lang: String?; let dark: Bool?; let accent: String?; let haptic: Bool?
+            let activeId: AnyID?; let zikirs: [Z]?; let lang: String?; let dark: Bool?; let accent: String?; let theme: String?; let haptic: Bool?
             let milestones: [String: Bool]?
         }
         let rev: Double?; let snapshot: S; let acked: [String]?
@@ -144,7 +147,7 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
             activeId: s.activeId?.value,
             zikirs: (s.zikirs ?? []).map { Zikir(id: $0.id.value, name: $0.name ?? "", target: $0.target ?? 0, count: $0.count ?? 0,
                                                  pinned: $0.pinned ?? false, today: $0.today ?? 0, week: $0.week ?? 0) },
-            lang: s.lang ?? "tr", dark: s.dark ?? true, accent: s.accent ?? "", haptic: s.haptic ?? true,
+            lang: s.lang ?? "tr", dark: s.dark ?? true, accent: s.accent ?? "", theme: s.theme, haptic: s.haptic ?? true,
             milestones: ms, rev: w.rev ?? 0)
         let before = queue.sealed.count
         queue.ack(w.acked ?? [])

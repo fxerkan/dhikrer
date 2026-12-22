@@ -1,7 +1,7 @@
 # Watch apps
 
-Zikirci counts on the wrist: **Wear OS** (Pixel Watch, Galaxy Watch, …), **Apple Watch** and
-**Huawei Watch GT** (see the end of this file). Every watch counts with no phone
+Zikirci counts on the wrist: **Wear OS** (Pixel Watch, Samsung Galaxy Watch 4 and later, Xiaomi Watch 2 / 2 Pro, OnePlus, …),
+**Apple Watch** and **Huawei Watch GT** (see the end of this file). Every watch counts with no phone
 nearby and syncs both ways when the phone is back.
 
 ## What the watch does
@@ -19,9 +19,11 @@ nearby and syncs both ways when the phone is back.
 | Voice commands (dictation) | ✓ | ✓ |
 | Haptics on tap, milestones (33/66/99/100/999/1000), target | ✓ | ✓ |
 | Keep the counter on screen | screen-on flag | mindfulness session (up to 1 h) |
+| The phone's 10 themes (colours + counter button shape), same as phone or chosen on the watch | ✓ | ✓ |
 | Works offline, two-way sync | ✓ | ✓ |
 
-Watch-only settings: vibrate on tap, milestone vibration, crown counting, button / double
+Watch-only settings: theme ("same as phone" by default, tap to go through the 10 themes),
+vibrate on tap, milestone vibration, crown counting, button / double
 tap counting, small buttons on the counter (off by default so the screen stays clean), keep
 screen on. The dhikr list, targets and counts are shared with the phone. Text follows the
 phone app's language (Turkish, English, Arabic with right-to-left layout, Indonesian, Hindi, Chinese). Voice commands on the watch understand Turkish and English.
