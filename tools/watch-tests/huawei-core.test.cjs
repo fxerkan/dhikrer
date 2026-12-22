@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const src = fs.readFileSync(path.join(__dirname, '../../huawei/watch/entry/src/main/js/default/common/core.js'), 'utf8')
+const src = fs.readFileSync(path.join(__dirname, '../../huawei/watch/entry/src/main/js/MainAbility/common/core.js'), 'utf8')
   .replace(/^export default \{/m, 'module.exports = {');
 const m = { exports: {} };
 new Function('module', 'exports', src)(m, m.exports);

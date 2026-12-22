@@ -133,11 +133,15 @@ JS/HML/CSS in `huawei/watch/` (DevEco Studio) and talks to the Android phone app
   clamping, milestones); keep it in step with `Engine.kt` and `Core.swift`. `store.js` keeps
   the snapshot and unsent ops in `@system.storage`, so counting works offline.
   Pages: counter (tap = +1, long press = undo, swipe up/down = next/previous zikir, swipe
-  left = list), list (pick, target presets, reset with a second tap), stats, settings.
+  left = list), list (pick, target presets, reset with a second tap), stats, settings (theme,
+  swipe navigation). Tested in DevEco's Previewer and Huawei Lite Wearable Simulator (454×454).
 * Phone: `android/app/src/huawei/java/.../HuaweiLink.kt` passes messages to `WearSync`, so
   a Huawei watch uses the same protocol as Wear OS. It is compiled only when
   `android/huawei.properties` exists, so Play builds don't change.
-* Not on GT: voice counting and spoken commands (no microphone or speech API for
+* Themes: the phone's 10 themes (`common/themes.js`), same as phone or chosen in the watch
+  settings, like Wear OS and Apple Watch.
+* Not on GT: haptics (the GT 6 won't install apps that ask for the vibration permission),
+  voice counting and spoken commands (no microphone or speech API for
   third-party lite-wearable apps), creating new zikirs on the watch (no keyboard).
 * Steps to build, sign and run: `huawei/watch/README.md`. A Huawei developer account and
   the Wear Engine permission (approved by Huawei) are needed for the real watch.

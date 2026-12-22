@@ -54,9 +54,18 @@ ios/App/App/config.xml
 
 # Huawei watch build config (huawei/watch/README.md)
 android/huawei.properties
-huawei/watch/entry/src/main/js/default/wearengine.js
+huawei/watch/entry/src/main/js/MainAbility/wearengine/
 # sherpa-onnx AAR (tools/tts/fetch-sherpa.sh)
 android/app/libs/
 ios/App/OfflineTts/SherpaOnnxC.xcframework/
 ios/App/OfflineTts/.build/
 ios/App/OfflineTts/Package.resolved
+
+# Huawei watch: signing material (key password in Concealer: DHIKRER_WATCH_KEYSTORE_PASSWORD), build output, DevEco caches
+huawei/watch/signing/
+huawei/watch/**/build/
+huawei/watch/.hvigor/
+huawei/watch/.cache/
+huawei/watch/.idea/
+huawei/watch/entry/.preview/
+huawei/watch/**/oh_modules/

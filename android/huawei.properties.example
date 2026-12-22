@@ -1,6 +1,9 @@
 # Copy to huawei.properties (gitignored) to build the phone app with the
 # Huawei watch link. Steps: huawei/watch/README.md
-# Package name of the watch app (config.json "bundleName").
-watchPackage=com.fxerkan.dhikrer
-# Signing-certificate fingerprint of the watch app, from DevEco Studio / AppGallery Connect.
-watchFingerprint=
+# AppGallery Connect app id of the phone app (project "Dhikrer"); Wear Engine permission is per app id.
+hmsAppId=120395043
+# Package name of the watch app (huawei/watch/entry/src/main/config.json "bundleName").
+watchPackage=com.fxerkan.dhikrer.watch
+# Wear Engine fingerprint of the signed watch HAP: <bundleName>_<base64 of the signing key's EC point>.
+# From the CSR: openssl req -in huawei/watch/signing/dhikrer-watch.csr -pubkey -noout | openssl pkey -pubin -outform DER | tail -c 65 | base64
+watchFingerprint=com.fxerkan.dhikrer.watch_BJuDneLgCTEES9pTfekuBY1q/uCKnwLZ0ibsiLUSDUcuWVTJ1XnzqnUE1DBp3zWuWL6OQ7xPuXMTjfSMN965a5Y=

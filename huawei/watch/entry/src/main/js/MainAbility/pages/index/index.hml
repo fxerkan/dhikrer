@@ -1,0 +1,13 @@
+<!-- Counter: the whole round screen is the tap area; the button in the middle is the phone's
+     counter button (theme accent + theme shape). Swipe left for the list. -->
+<stack class="page" style="background-color: {{ bg }};" onswipe="swipe" onclick="tap" onlongpress="undo">
+    <progress class="ring" type="arc" percent="{{ percent }}" style="color: {{ accent }}; background-color: {{ surface }};"></progress>
+    <div class="col">
+        <text class="name" style="color: {{ muted }};">{{ name }}</text>
+        <div class="btn" style="background-color: {{ accent }}; border-radius: {{ radius }};">
+            <text class="count">{{ count }}</text>
+        </div>
+        <text class="target" style="color: {{ muted }};">{{ targetText }}</text>
+        <text class="pending" style="color: {{ muted }};">{{ pendingText }}</text>
+    </div>
+</stack>

@@ -1,20 +1,20 @@
 // Phone link over Huawei Wear Engine (P2P messages to the Zikirci phone app).
 //
-// '../wearengine.js' is Huawei's watch-side Wear Engine JS library. It is not
-// in this repo: download it from the Wear Engine "lite wearable" sample/SDK on
-// developer.huawei.com and put it at entry/src/main/js/default/wearengine.js.
-// The P2pClient calls below follow Huawei's published sample; check the names
-// against the version you download (they are the only Huawei-specific lines).
+// wearengine/wearengine.js is Huawei's watch-side Wear Engine library (from the Wear Engine
+// lite-wearable SDK, gitignored here). Receiving uses @system.wearengine.subscribeMsg directly,
+// as in our GT 6-tested hwShortcuter: the SDK's registerReceiver first calls unsubscribeMsg()
+// without callbacks, which crashes some watch service versions.
 //
 // Messages are the same JSON as the other watches (docs/watch.md):
 //   watch -> phone  {"type":"ops","ops":[...]}
 //   phone -> watch  {"type":"state", v, rev, snapshot, acked}
-import { P2pClient, Message, Builder } from '../wearengine';
+import wearengine from '@system.wearengine';
+import { P2pClient, Message, Builder } from '../wearengine/wearengine';
 
 var PHONE_PKG = 'com.fxerkan.dhikrer';
-// SHA-256 fingerprint of the phone app's signing certificate, set in
-// huawei/watch/README.md step 4. Wear Engine refuses messages without it.
-var PHONE_FINGERPRINT = '';
+// SHA-256 of the phone app's signing certificate (lowercase hex, no colons). Keep in step with
+// supportLists in config.json. Wear Engine refuses messages from any other signer.
+var PHONE_FINGERPRINT = '419dad6ab1d7eb50277a24e7a936338d8918eb17703ce6a740c25921edc53492';
 
 var client = null, started = false;
 
@@ -27,12 +27,13 @@ export default {
       client = new P2pClient();
       client.setPeerPkgName(PHONE_PKG);
       client.setPeerFingerPrint(PHONE_FINGERPRINT);
-      client.registerReceiver({
-        onSuccess: function () {}, onFailure: function () {},
-        onReceiveMessage: function (data) {
-          var m = json(data && data.isFileType ? null : (data && data.data !== undefined ? data.data : data));
+      wearengine.subscribeMsg({
+        success: function (data) {
+          if (!data || data.isRegister || data.isFileType || !data.message) return;
+          var m = json(data.message);
           if (m && m.type === 'state') store.onState(m);
-        }
+        },
+        fail: function () {}
       });
       this.hello(store);
     } catch (e) { client = null; }

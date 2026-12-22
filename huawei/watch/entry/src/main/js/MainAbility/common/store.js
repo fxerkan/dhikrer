@@ -3,9 +3,9 @@
 // store.view() and call the actions; link.js moves ops to the phone and
 // brings the phone's snapshot back (docs/watch.md).
 import storage from '@system.storage';
-import vibrator from '@system.vibrator';
 import core from './core.js';
 import link from './link.js';
+import themes from './themes.js';
 
 var K_BASE = 'zk_base', K_OPS = 'zk_ops', K_SET = 'zk_set';
 var SEAL_MS = 1500;
@@ -13,14 +13,31 @@ var SEAL_MS = 1500;
 var store = {
   base: core.defaults('tr'),
   queue: new core.Queue([]),
-  settings: { tapHaptic: true, milestoneHaptic: true, swipeNav: true },
+  settings: { theme: '', swipeNav: true }, // theme '' = same as the phone
   listeners: [],
   sealTimer: null,
   loaded: false,
 
+  // Pages import this module themselves: lite wearables give pages no app object, and each
+  // page may get its own copy of the module, so every page asks for ready() before reading.
+  waiters: [],
+  loading: false,
+  ready: function (fn) {
+    if (this.loaded) { fn(); return; }
+    this.waiters.push(fn);
+    if (!this.loading) this.load();
+  },
   load: function (done) {
+    if (this.loading) { if (done) this.waiters.push(done); return; }
+    this.loading = true;
     var self = this, left = 3;
-    function one() { if (--left === 0) { self.loaded = true; self.notify(); link.start(self); if (done) done(); } }
+    function one() {
+      if (--left !== 0) return;
+      self.loaded = true; self.notify(); link.start(self);
+      var w = self.waiters; self.waiters = [];
+      for (var i = 0; i < w.length; i++) w[i]();
+      if (done) done();
+    }
     storage.get({ key: K_BASE, success: function (v) { if (v) try { self.base = JSON.parse(v); } catch (e) {} one(); }, fail: one });
     storage.get({ key: K_OPS, success: function (v) { if (v) try { self.queue = new core.Queue(JSON.parse(v)); } catch (e) {} one(); }, fail: one });
     storage.get({ key: K_SET, success: function (v) { if (v) try { var s = JSON.parse(v); for (var k in s) self.settings[k] = s[k]; } catch (e) {} one(); }, fail: one });
@@ -38,8 +55,6 @@ var store = {
   add: function (n) {
     var before = this.active(); if (!before) return;
     this.queue.add(before.id, n, Date.now());
-    var after = this.active();
-    this.buzz(core.feedback(before, after, this.view().milestones));
     this.notify();
     var self = this;
     if (this.sealTimer) clearTimeout(this.sealTimer);
@@ -75,11 +90,9 @@ var store = {
     storage.set({ key: K_SET, value: JSON.stringify(this.settings) });
     this.notify();
   },
-  buzz: function (fb) {
-    var s = this.settings;
-    if (fb === 'tap' && s.tapHaptic) vibrator.vibrate({ mode: 'short' });
-    else if ((fb === 'milestone' || fb === 'target' || fb === 'atTarget') && s.milestoneHaptic) vibrator.vibrate({ mode: 'long' });
-  }
+  // ponytail: no haptics. GT 6 refuses to install apps that ask for ohos.permission.VIBRATE
+  // (found with hwShortcuter), so the watch counts silently; add back if Huawei allows it.
+  theme: function () { return themes.resolve(this.view().theme, this.settings.theme); }
 };
 
 export default store;

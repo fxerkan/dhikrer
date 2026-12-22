@@ -1,20 +1,38 @@
 {
   "app": {
-    "bundleName": "com.fxerkan.dhikrer",
+    "bundleName": "com.fxerkan.dhikrer.watch",
     "vendor": "fxerkan",
-    "version": { "code": 200015, "name": "1.3.2" }
+    "version": { "code": 1000015, "name": "1.3.2" }
   },
   "deviceConfig": {},
   "module": {
-    "package": "com.fxerkan.dhikrer",
-    "name": ".MyApplication",
     "deviceType": ["liteWearable"],
     "distro": { "deliveryWithInstall": true, "moduleName": "entry", "moduleType": "entry" },
     "abilities": [
-      { "name": "default", "icon": "$media:icon", "label": "Zikirci", "type": "page", "visible": true }
+      {
+        "name": ".MainAbility",
+        "srcLanguage": "js",
+        "srcPath": "MainAbility",
+        "icon": "$media:icon",
+        "label": "$string:app_label",
+        "description": "$string:app_desc",
+        "type": "page"
+      }
     ],
+    "metaData": {
+      "customizeData": [
+        {
+          "name": "supportLists",
+          "value": "com.fxerkan.dhikrer:419dad6ab1d7eb50277a24e7a936338d8918eb17703ce6a740c25921edc53492",
+          "extra": ""
+        }
+      ]
+    },
     "js": [
-      { "name": "default", "pages": ["pages/index/index", "pages/list/list", "pages/stats/stats", "pages/settings/settings"] }
+      {
+        "name": ".MainAbility",
+        "pages": ["pages/index/index", "pages/dhikrs/dhikrs", "pages/stats/stats", "pages/settings/settings"]
+      }
     ]
   }
 }

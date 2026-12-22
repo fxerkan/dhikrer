@@ -1,53 +1,75 @@
 # Zikirci for Huawei Watch GT (lite wearable)
 
 Counter, list, statistics and settings for Huawei Watch GT 6 and other lite-wearable
-watches. Counts offline and syncs both ways with the Android phone app over Wear Engine.
-Protocol and design: `docs/watch.md`.
+watches, in the phone app's 10 themes. Counts offline and syncs both ways with the Android
+phone app over Wear Engine. Protocol and design: `docs/watch.md`.
 
 ## What is here
 
 ```
+build.sh                       build (+ sign) the HAP with DevEco Studio's bundled hvigor
+tools/sign-env.js              throwaway signing config, so the key password never touches disk
+signing/                       (gitignored) dhikrer-watch.p12, -debug.cer, -debug.p7b, .csr
 entry/src/main/
-  config.json                 app id, pages (bundleName com.fxerkan.dhikrer)
-  resources/base/media/icon.png
-  js/default/
-    app.js                    loads the store at start
-    common/core.js            watch rules (same as Engine.kt / Core.swift)
-    common/store.js           snapshot + unsent ops in @system.storage, haptics
-    common/link.js            Wear Engine P2P to the phone
-    common/i18n.js            Turkish / English
-    pages/index|list|stats|settings
+  config.json                  bundleName com.fxerkan.dhikrer.watch, pages, supportLists (phone signer)
+  resources/base/media/        icon.png + icon_small.png (the GT installer needs both)
+  js/MainAbility/
+    app.js                     loads the store at start
+    common/core.js             watch rules (same as Engine.kt / Core.swift)
+    common/store.js            snapshot + unsent ops in @system.storage
+    common/themes.js           the phone's 10 themes (same as Themes.kt / Themes.swift)
+    common/link.js             Wear Engine P2P to the phone
+    common/i18n.js             tr / en / ar / id / hi / zh
+    wearengine/wearengine.js   (gitignored) Huawei's watch-side Wear Engine library
+    pages/index|dhikrs|stats|settings
 ```
 
-`wearengine.js` (Huawei's watch-side Wear Engine library) is not committed; you add it in
-step 3.
+## Rules the GT 6 enforces (learned the hard way)
+
+`tools/watch-tests/themes.test.cjs` checks the first four.
+
+* JS must be ASCII: write `\u00fc`, not `ü` (the installer rejects the package otherwise).
+* No regex literals (JerryScript on the watch), no `@system.vibrator` / `ohos.permission.VIBRATE`
+  (the GT 6 refuses to install apps that ask for it), so the watch counts silently.
+* Pages have no `this.$app`: they import `common/store.js` and call `store.ready(fn)`.
+* A page method must not be called `render` (that name is the page's own template function).
+* No page named `list` (reserved tag name). Styles bind to plain data fields
+  (`style="color: {{ accent }}"`); a nested `{{ th.accent }}` is dropped. Radii as `'66px'` strings.
 
 ## Build and run
 
-1. **DevEco Studio**: New Project → Lite Wearable → Empty Ability (JS). Use the bundle
-   name `com.fxerkan.dhikrer`. Replace the new project's `entry/src/main` with this folder.
-2. **Simulator**: run on the Lite Wearable simulator (466×466). Counting, pages and
-   settings work without a phone; the sync shows "waiting for phone".
-3. **Wear Engine library**: download the Wear Engine SDK for lite wearables from
-   developer.huawei.com and copy its `wearengine.js` to `js/default/wearengine.js`.
-   Check that `P2pClient`, `Builder` and `Message` in `common/link.js` match its API.
-4. **Signing and fingerprints** (Huawei developer account needed):
-   * Apply for the Wear Engine permission for the app in the Huawei developer console.
-   * Make a signing profile for the watch app in AppGallery Connect / DevEco.
-   * Put the phone app's SHA-256 signing fingerprint in `PHONE_FINGERPRINT` in
-     `common/link.js`.
-   * Copy `android/huawei.properties.example` to `android/huawei.properties` and put the
-     watch app's fingerprint in `watchFingerprint`.
-5. **Phone**: build the Android app (`./gradlew :app:installDebug`) with that
-   `huawei.properties` in place, so `HuaweiLink.kt` and the Wear Engine library are built
-   in. The Huawei Health app must be installed and paired with the watch. Open Zikirci once
-   and allow the Wear Engine permission.
-6. **Watch**: install from DevEco to the paired GT 6 (developer mode on the watch).
+1. **DevEco Studio 6.1+** (`/Applications/DevEco-Studio.app`). Build from the command line:
+   `sh huawei/watch/build.sh` → `entry/build/default/outputs/default/entry-default-unsigned.hap`.
+   Signed (debug profile for the registered GT 6), with the key password from Concealer:
+   `run_with_secrets names=[DHIKRER_WATCH_KEYSTORE_PASSWORD] scope */zikirci/prod/zikirci → sh huawei/watch/build.sh`.
+2. **Wear Engine library**: copy `wearengine.js` from the Wear Engine lite-wearable SDK to
+   `entry/src/main/js/MainAbility/wearengine/` (the hwShortcuter checkout has the same file).
+3. **Previewer / simulator**: open `huawei/watch` in DevEco Studio. Previewer (right sidebar)
+   renders the pages live; the device menu's *Huawei Lite Wearable Simulator* (circle 454×454)
+   runs the real HAP (Run ▶). Counting, pages, themes and settings work there without a phone.
+   The previewer's font has no Turkish ı/İ/ş (so "Sıfırla" shows as "Sfrla"); the watch's does.
+4. **Phone**: `cp android/huawei.properties.example android/huawei.properties` (app id,
+   watch package and watch fingerprint are already filled in), then build the Android app. The
+   Huawei Health app must be installed and paired with the watch.
+5. **Watch**: install the signed HAP with DevEco Assistant on the paired GT 6 (developer mode on).
+
+## AppGallery Connect (account fxerkan, project "Dhikrer", id 101653523866270468)
+
+| Item | Value |
+|---|---|
+| Android app | com.fxerkan.dhikrer, **App ID 120395043**, SHA-256: release key `41:9D:AD:6A:…:34:92` and this Mac's debug key `59:17:64:21:…:66:3A` |
+| HarmonyOS app ID (watch) | Dhikrer Watch, com.fxerkan.dhikrer.watch |
+| Debug certificate | "Dhikrer Watch debug", valid to 2027-12-21, from `signing/dhikrer-watch.csr` (EC P-256) |
+| Debug profile | dhikrer_watch_debug → `signing/dhikrer-watch-debug.p7b`, device "Watch GT 6" |
+| Wear Engine permission | apply for the **phone** app (Device basic info + Message notification) with Huawei's newer application form, phone + watch screenshots and a time range: the hwShortcuter application was rejected for missing those |
+
+Watch fingerprint for the phone (`watchFingerprint`) = `<bundleName>_` + base64 of the signing key's
+EC point; the command is in `android/huawei.properties.example`. A Play-installed phone app is
+signed by Google's app signing key: add that SHA-256 to AGC and to `supportLists` / `PHONE_FINGERPRINT`
+before shipping to Play users.
 
 ## Known limits
 
-* Large text: lite wearables render only some font sizes. If the counter looks small,
-  change `.count` `font-size` in `pages/index/index.css` to a size the watch supports.
 * No microphone or speech API for third-party lite-wearable apps, so no voice on GT.
 * New zikirs are made on the phone (no keyboard on the watch).
 * Swiping right on the counter page may leave the app (system gesture on some models).

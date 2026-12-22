@@ -1,0 +1,14 @@
+<!-- Zikir list: tap one to make it active. Swipe left for stats, right for the counter. -->
+<div class="page" style="background-color: {{ bg }};" onswipe="swipe">
+    <text class="title" style="color: {{ muted }};">{{t.list}}</text>
+    <list class="list" style="background-color: {{ bg }};">
+        <list-item class="row" for="{{rows}}" onclick="pick({{$item.id}})">
+            <text class="rowname" style="color: {{ $item.on ? accent : fg }};">{{$item.name}}</text>
+            <text class="rownum" style="color: {{ muted }};">{{$item.label}}</text>
+        </list-item>
+    </list>
+    <div class="actions">
+        <input type="button" class="btn" style="background-color: {{ surface }}; color: {{ fg }};" value="{{targetLabel}}" onclick="cycleTarget" />
+        <input type="button" class="btn danger" style="background-color: {{ surface }};" value="{{confirm ? t.resetSure : t.reset}}" onclick="reset" />
+    </div>
+</div>

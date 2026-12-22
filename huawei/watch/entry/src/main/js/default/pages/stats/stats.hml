@@ -1,7 +1,0 @@
-<div class="page" onswipe="swipe">
-    <text class="title">{{t.stats}}</text>
-    <text class="name">{{name}}</text>
-    <div class="row"><text class="k">{{t.today}}</text><text class="v">{{today}}</text></div>
-    <div class="row"><text class="k">{{t.week}}</text><text class="v">{{week}}</text></div>
-    <div class="row"><text class="k">{{t.total}}</text><text class="v">{{total}}</text></div>
-</div>

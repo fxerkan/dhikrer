@@ -35,6 +35,7 @@ android {
         versionName = "1.3.2"
         resValue("string", "huawei_watch_pkg", huaweiProps.getProperty("watchPackage") ?: "com.fxerkan.dhikrer")
         resValue("string", "huawei_watch_fingerprint", huaweiProps.getProperty("watchFingerprint") ?: "")
+        manifestPlaceholders["hmsAppId"] = huaweiProps.getProperty("hmsAppId") ?: ""
     }
     sourceSets {
         getByName("main") { if (huaweiWatch) java.srcDir("src/huawei/java") }

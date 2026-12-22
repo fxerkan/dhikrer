@@ -1,0 +1,6 @@
+{
+  "string": [
+    { "name": "app_label", "value": "Zikirci" },
+    { "name": "app_desc", "value": "Dhikr counter" }
+  ]
+}

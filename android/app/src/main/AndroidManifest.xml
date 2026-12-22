@@ -23,6 +23,8 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <!-- Huawei watch link (Wear Engine) talks to the Huawei Health app -->
+        <package android:name="com.huawei.health" />
     </queries>
 
     <application
@@ -32,6 +34,11 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.Zikirci">
+
+        <!-- AppGallery Connect app id for Wear Engine (huawei/watch/README.md); empty in Play builds -->
+        <meta-data
+            android:name="com.huawei.hms.client.appid"
+            android:value="appid=${hmsAppId}" />
 
         <activity
             android:name=".MainActivity"

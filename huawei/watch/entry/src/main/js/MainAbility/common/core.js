@@ -6,15 +6,15 @@ function copy(o) { var r = {}; for (var k in o) if (o.hasOwnProperty(k)) r[k] = 
 
 function defaults(lang) {
   return {
-    activeId: '100', lang: lang || 'tr', accent: '', rev: 0,
+    activeId: '100', lang: lang || 'tr', accent: '', theme: 'nocturne', rev: 0,
     milestones: [33, 66, 99, 100, 999, 1000],
     zikirs: [
-      { id: '100', name: ({ tr: 'Zikir', en: 'Dhikr', ar: 'ذكر', id: 'Zikir', hi: 'ज़िक्र', zh: '赞念' })[lang] || 'Dhikr', target: 99, count: 0, pinned: true, today: 0, week: 0 },
-      { id: '1', name: 'Sübhanallah', target: 33, count: 0, today: 0, week: 0 },
-      { id: '2', name: 'Elhamdülillah', target: 33, count: 0, today: 0, week: 0 },
+      { id: '100', name: ({ tr: 'Zikir', en: 'Dhikr', ar: '\u0630\u0643\u0631', id: 'Zikir', hi: '\u091c\u093c\u093f\u0915\u094d\u0930', zh: '\u8d5e\u5ff5' })[lang] || 'Dhikr', target: 99, count: 0, pinned: true, today: 0, week: 0 },
+      { id: '1', name: 'S\u00fcbhanallah', target: 33, count: 0, today: 0, week: 0 },
+      { id: '2', name: 'Elhamd\u00fclillah', target: 33, count: 0, today: 0, week: 0 },
       { id: '3', name: 'Allahu Ekber', target: 0, count: 0, today: 0, week: 0 },
       { id: '4', name: 'La ilahe illallah', target: 100, count: 0, today: 0, week: 0 },
-      { id: '5', name: 'Estağfirullah', target: 2000, count: 0, today: 0, week: 0 }
+      { id: '5', name: 'Esta\u011ffirullah', target: 2000, count: 0, today: 0, week: 0 }
     ]
   };
 }
@@ -106,7 +106,7 @@ function fromPhone(msg) {
   var sn = msg.snapshot || {}, ms = [];
   if (sn.milestones) { for (var k in sn.milestones) if (sn.milestones[k]) ms.push(parseInt(k, 10)); } else ms = defaults().milestones;
   return {
-    activeId: sn.activeId == null ? null : String(sn.activeId), lang: sn.lang || 'tr', accent: sn.accent || '', rev: msg.rev || 0,
+    activeId: sn.activeId == null ? null : String(sn.activeId), lang: sn.lang || 'tr', accent: sn.accent || '', theme: sn.theme || 'nocturne', rev: msg.rev || 0,
     milestones: ms,
     zikirs: (sn.zikirs || []).map(function (z) {
       return { id: String(z.id), name: z.name || '', target: z.target | 0, count: z.count | 0, pinned: !!z.pinned, today: z.today | 0, week: z.week | 0 };
