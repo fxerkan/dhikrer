@@ -141,24 +141,25 @@ jobs:
   # iOS → App Store Connect (TestFlight / App Store)
   # ---------------------------------------------------------------------------
   ios:
-    runs-on: macos-15
+    runs-on: xcode-27
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.android_only) }}
     steps:
       - uses: actions/checkout@v7
 
-      # App Store Connect rejects builds made with an SDK older than iOS 26
-      # (Xcode 26+). The macos-15 image defaults to Xcode 16.4, so pick the
-      # newest Xcode 26.x explicitly and fail loudly if the runner lacks it.
-      - name: Select Xcode 26+
+      # From April 2027 App Store Connect requires the iOS 27 SDK (ITMS-90725). The
+      # xcode-27 image carries the Xcode 27 line; pick the newest 27.x and fail loudly
+      # if the runner lacks it.
+      - name: Select Xcode 27+
         run: |
-          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          XC=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
           if [ -z "$XC" ]; then
-            echo "No Xcode 26.x on this runner. Installed Xcodes:"; ls -d /Applications/Xcode_*.app
+            echo "No Xcode 27.x on this runner. Installed Xcodes:"; ls -d /Applications/Xcode*.app
             exit 1
           fi
           echo "Selecting $XC"
           sudo xcode-select -s "$XC/Contents/Developer"
           xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
       - uses: actions/setup-node@v7
         with:
