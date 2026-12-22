@@ -39,6 +39,7 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
 
     private var recognizer: SpeechRecognizer? = null
     private var recognizerOnDevice = false
+    private var busyInRow = 0
     private var onDeviceFailed = false
     private var lastOpts = JSONObject()
     /** The background wake-word listener restarts the recogniser over and over; its start
@@ -281,6 +282,7 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
             override fun onEvent(eventType: Int, params: Bundle?) {}
 
             override fun onPartialResults(b: Bundle?) {
+                busyInRow = 0
                 val t = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                 if (t.isNotBlank()) { lastText = t; stt("partial", t) }
             }
@@ -302,6 +304,14 @@ class VoiceBridge(private val act: MainActivity, private val web: WebView) {
                     (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE)
                 if (useOnDevice && langMissing) {
                     onDeviceFailed = true
+                    recognizer?.destroy(); recognizer = null
+                    startRecognizer(lastOpts)
+                    return
+                }
+                // Pixel's on-device recogniser can get stuck answering RECOGNIZER_BUSY (seen after the
+                // app was reinstalled mid-session): after 3 in a row use the system (server) recogniser
+                if (useOnDevice && error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY && ++busyInRow >= 3) {
+                    onDeviceFailed = true; busyInRow = 0
                     recognizer?.destroy(); recognizer = null
                     startRecognizer(lastOpts)
                     return
