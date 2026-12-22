@@ -61,7 +61,7 @@ entry/src/main/
 | HarmonyOS app ID (watch) | Dhikrer Watch, com.fxerkan.dhikrer.watch |
 | Debug certificate | "Dhikrer Watch debug", valid to 2027-12-21, from `signing/dhikrer-watch.csr` (EC P-256) |
 | Debug profile | dhikrer_watch_debug → `signing/dhikrer-watch-debug.p7b`, device "Watch GT 6" |
-| Wear Engine permission | apply for the **phone** app (Device basic info + Message notification) with Huawei's newer application form, phone + watch screenshots and a time range: the hwShortcuter application was rejected for missing those |
+| Wear Engine permission | **applied 2026-12-22** for the phone app (Basic device information only, lightweight wearables, watch app = yes, period to 2027-12-21). HUAWEI ID capability submitted first (the product list is empty without it). Forms sent: `store/huawei/wear-engine/*.xlsx`. Result comes by email |
 
 Watch fingerprint for the phone (`watchFingerprint`) = `<bundleName>_` + base64 of the signing key's
 EC point; the command is in `android/huawei.properties.example`. A Play-installed phone app is
