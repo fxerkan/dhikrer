@@ -295,13 +295,17 @@
     recognizeOnce(lang, onPartial, opts) {
       opts = opts || {};
       return new Promise(res => {
-        let done = false; const fin = t => { if (!done) { done = true; ZKV.native.onStt = null; res(t || ''); } };
+        let done = false, tries = 0; const fin = t => { if (!done) { done = true; ZKV.native.onStt = null; res(t || ''); } };
+        const start = () => ZKV.native.sttStart(this.sttOpts({ lang: lang || this.locale(), continuous: false, silenceMs: opts.silenceMs || 0, waitMs: opts.waitMs || 8000 })).catch(() => fin(''));
         ZKV.native.onStt = ev => {
           if (ev.type === 'partial') onPartial && onPartial(ev.text);
           else if (ev.type === 'final') fin(ev.text);
+          // 5 client / 8 busy / 11 disconnected right after the wake listener let go: the system
+          // recogniser is still closing that session, so start again shortly (up to 3 times)
+          else if (ev.type === 'error' && !ev.text && [5, 8, 11].indexOf(ev.error) >= 0 && tries++ < 3) setTimeout(start, 700);
           else if (ev.type === 'error' || ev.type === 'end') fin(ev.text || '');
         };
-        ZKV.native.sttStart(this.sttOpts({ lang: lang || this.locale(), continuous: false, silenceMs: opts.silenceMs || 0, waitMs: opts.waitMs || 8000 })).catch(() => fin(''));
+        start();
         setTimeout(() => { ZKV.native.sttStop(); fin(''); }, (opts.waitMs || 8000) + 15000);
       });
     },
