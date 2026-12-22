@@ -2,13 +2,15 @@
      One page = one store in memory (separate lite pages each loaded their own copy and lost
      unsaved taps and selections) and no page-transition jump. Swipe left/right between views. -->
 <stack class="page" style="width: {{ w }}px; height: {{ h }}px; background-color: {{ bg }};">
-    <progress if="{{ view === 0 && s.ring !== 'beads' }}" class="ring" type="arc" percent="{{ percent }}"
+    <progress show="{{ view === 0 && !ask && s.ring !== 'beads' }}" class="ring" type="arc" percent="{{ percent }}"
               style="width: {{ w }}px; height: {{ h }}px; center-x: {{ cx }}px; center-y: {{ cy }}px; radius: {{ rr }}px; color: {{ accent }}; background-color: {{ surface }};"></progress>
-    <stack if="{{ view === 0 && s.ring === 'beads' }}" style="width: {{ w }}px; height: {{ h }}px;" onclick="tap" onlongpress="askRestart" onswipe="swipe">
+    <!-- ring layers use `show`, not `if`: they stay first in the stack so the counter is always on top of them
+         (an `if` layer is re-created at the end, above the counter, and swallowed taps) -->
+    <stack show="{{ view === 0 && !ask && s.ring === 'beads' }}" style="width: {{ w }}px; height: {{ h }}px;">
         <div for="{{ beads }}" class="bead" style="left: {{ $item.x }}px; top: {{ $item.y }}px; background-color: {{ $item.on ? accent : surface }};"></div>
     </stack>
 
-    <div if="{{ view === 0 }}" class="col" style="width: {{ w }}px; height: {{ h }}px;" onswipe="swipe" onclick="tap" onlongpress="askRestart">
+    <div if="{{ view === 0 && !ask }}" class="col" style="width: {{ w }}px; height: {{ h }}px;" onswipe="swipe" onclick="tap" onlongpress="askRestart">
         <text class="name" style="color: {{ muted }};">{{ name }}</text>
         <div class="btn" style="background-color: {{ accent }};">
             <text class="count">{{ count }}</text>

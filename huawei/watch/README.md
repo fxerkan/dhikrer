@@ -35,7 +35,8 @@ entry/src/main/
   page change raced the async `@system.storage` write (selected dhikr and fresh taps were lost).
   Views switch with `if="{{ view === n }}"` instead of the router.
 * `onswipe` must sit on the element under the finger (the view's container); the same handler on
-  the root too fires twice. A full-screen layer added later (beads) needs its own tap handlers on Vela.
+  the root too fires twice. An `if` element is re-created at the end of its parent, so a full-screen
+  `if` layer (the bead ring) lands above the counter and swallows taps: background layers use `show`.
 * Size from the real screen (`@system.device` windowWidth): GT screens are 454 or 466 px.
 * A page method must not be called `render` (that name is the page's own template function).
 * No page named `list` (reserved tag name). Styles bind to plain data fields

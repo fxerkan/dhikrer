@@ -12,7 +12,7 @@ var BEADS = 33;
 
 export default {
   data: {
-    view: 0, name: '', count: 0, targetText: '', percent: 0, ask: false, askText: '', beads: [],
+    view: 0, name: '', count: 0, targetText: '', percent: 0, ask: false, askText: '', beads: [], beadsFor: '',
     w: 466, h: 466, cx: 233, cy: 233, rr: 220, dotsX: 193, dotsY: 438,
     rows: [], targetLabel: '', confirm: false, today: 0, week: 0, themeLabel: '', s: {},
     bg: '#161826', surface: '#232532', accent: '#9184d9', fg: '#e9e9ed', muted: '#9a9bab', t: t('tr')
@@ -52,16 +52,22 @@ export default {
     this.dotsX = this.cx - 40; this.dotsY = h - 30;
     this.draw();
   },
-  // prayer-bead ring: 33 beads, lit up to the progress (or count mod 33 without a target)
+  // prayer-bead ring: 33 beads, lit up to the progress (or count mod 33 without a target).
+  // Bead positions are made once per screen size; a tap only flips `on`, so the 33 elements are
+  // not rebuilt on every tap (rebuilding them dropped taps on the GT simulator).
   drawBeads: function (a) {
     var lit = a.target > 0 ? Math.round(Math.min(1, a.count / a.target) * BEADS) : (a.count % BEADS);
     if (a.target <= 0 && a.count > 0 && lit === 0) lit = BEADS;
-    var r = Math.min(this.w, this.h) / 2 - 16, out = [];
-    for (var i = 0; i < BEADS; i++) {
-      var ang = (i / BEADS) * 2 * Math.PI - Math.PI / 2;
-      out.push({ x: Math.round(this.cx + r * Math.cos(ang) - 10), y: Math.round(this.cy + r * Math.sin(ang) - 10), on: i < lit });
+    if (this.beads.length !== BEADS || this.beadsFor !== this.w + 'x' + this.h) {
+      var r = Math.min(this.w, this.h) / 2 - 16, out = [];
+      for (var i = 0; i < BEADS; i++) {
+        var ang = (i / BEADS) * 2 * Math.PI - Math.PI / 2;
+        out.push({ x: Math.round(this.cx + r * Math.cos(ang) - 10), y: Math.round(this.cy + r * Math.sin(ang) - 10), on: i < lit });
+      }
+      this.beads = out; this.beadsFor = this.w + 'x' + this.h;
+      return;
     }
-    this.beads = out;
+    for (var k = 0; k < BEADS; k++) if (this.beads[k].on !== (k < lit)) this.beads[k].on = k < lit;
   },
   tap: function () {
     var a = store.active(); if (!a) return;
