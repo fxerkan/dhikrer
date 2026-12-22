@@ -314,7 +314,7 @@
     liveHide() { if (this.live) { this.live.remove(); this.live = null; } this.refresh(); },
     heard(text) { const el = this.live && this.live.querySelector('.said'); if (el) el.textContent = text; else this.hint(text); },
     // A conversation: keeps listening for the next command until the user says "tamam /
-    // kapat / bitti", says "durdur", taps Close, or stays silent twice in a row.
+    // kapat / bitti", says "durdur", taps Close, or says nothing for 45 s.
     async assist(first) {
       const en = E();
       if (this._assisting) return;
@@ -325,7 +325,8 @@
       en.stopWake(); this.close();
       const closeBtn = () => h('button', { onclick: () => { this._liveClosed = true; ZKV.native.sttStop && ZKV.native.sttStop(); this.liveHide(); } }, t('close'));
       const EXIT = /^(tamam|tamamdir|kapat|kapa|bitti|yeter|vazgec|iptal|tesekkurler|tesekkur ederim|sagol|sag ol|gorusuruz|done|close|thanks|thank you|ok|okay|cancel|thats all|that s all)( (zikirci|dhikrer))?$/;
-      let empties = 0, asking = null, chips = null;
+      const QUIET_MS = 45000;
+      let lastSaid = Date.now(), asking = null, chips = null;
       try {
         while (!this._liveClosed) {
           this.liveShow('listening', asking ? t(asking) : '', (chips || []).concat([closeBtn()])); this.refresh();
@@ -334,8 +335,8 @@
           if (this._liveClosed) break;
           if (text == null) break;                          // no mic permission
           const said = text.trim(), n = ZKV.norm(said);
-          if (!said) { if (++empties >= 2) break; asking = null; continue; }
-          empties = 0; chips = null;
+          if (!said) { if (Date.now() - lastSaid > QUIET_MS) break; await this.pause(150); continue; }
+          lastSaid = Date.now(); chips = null;
           if (EXIT.test(n)) break;
           if (/^(dur|durdur|stop|sus|kes)$/.test(n)) { this._noResume = true; break; }
           if (asking === 'sayNewName') { en.renameActive(said); this.liveShow('ok', '✓ ' + said); asking = null; await this.pause(900); continue; }
