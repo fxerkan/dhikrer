@@ -1,7 +1,7 @@
 /* Zikirci voice — downloadable natural (neural) voices for "Recite aloud".
  *
  * A gallery inside the Seslendirme settings: per language, several Piper voices with a
- * short bundled preview (voice/tts/preview/*.m4a, ~12 KB), size and licence. The user
+ * short bundled preview (voice/tts/preview/*.m4a, ~12 KB), and size. The user
  * downloads any number of them (from Hugging Face, resumable), deletes them, and picks
  * one per language; it then shows up in the normal voice picker as "neural:<id>".
  *
@@ -22,14 +22,14 @@
     tr: {
       title: 'Doğal sesler (cihazda)', help: 'Sesleri dinleyin, beğendiklerinizi indirin. İndirilen sesler internetsiz çalışır; dilediğiniz kadar indirip silebilirsiniz.',
       lang: 'Dil', listen: 'Dinle', stopPrev: 'Durdur', get: 'İndir', cancel: 'İptal', retry: 'Tekrar dene', use: 'Kullan', inUse: 'Kullanılıyor', del: 'Sil',
-      p_deep: 'Kalın ses', p_mid: 'Orta ses', p_high: 'İnce ses', licence: 'Lisans', source: 'Kaynak', installed: 'İndirilen', none: 'Henüz ses indirilmedi',
+      p_deep: 'Kalın ses', p_mid: 'Orta ses', p_high: 'İnce ses', installed: 'İndirilen', none: 'Henüz ses indirilmedi',
       unsupported: 'Bu cihazda doğal sesler kullanılamıyor.', failed: 'İndirilemedi', natural: 'Doğal (cihazda)', sizeNote: 'Wi-Fi önerilir',
       q_high: 'Yüksek kalite', q_medium: 'İyi kalite', q_low: 'Düşük kalite', q_x_low: 'Küçük boyut', downloaded: 'Ses indirildi', removed: 'Ses silindi'
     },
     en: {
       title: 'Natural voices (on device)', help: 'Listen, then download the ones you like. Downloaded voices work offline; download and delete as many as you want.',
       lang: 'Language', listen: 'Listen', stopPrev: 'Stop', get: 'Download', cancel: 'Cancel', retry: 'Retry', use: 'Use', inUse: 'In use', del: 'Delete',
-      p_deep: 'Deep voice', p_mid: 'Mid voice', p_high: 'High voice', licence: 'Licence', source: 'Source', installed: 'Downloaded', none: 'No voices downloaded yet',
+      p_deep: 'Deep voice', p_mid: 'Mid voice', p_high: 'High voice', installed: 'Downloaded', none: 'No voices downloaded yet',
       unsupported: 'Natural voices are not available on this device.', failed: 'Download failed', natural: 'Natural (on device)', sizeNote: 'Wi-Fi recommended',
       q_high: 'High quality', q_medium: 'Good quality', q_low: 'Low quality', q_x_low: 'Small size', downloaded: 'Voice downloaded', removed: 'Voice deleted'
     },
@@ -225,7 +225,6 @@
         }
         return h('div', { class: 'zkv-tts-card' + (using ? ' on' : '') },
           h('div', { class: 'zkv-tts-name' }, h('b', {}, v.name), ' · ', t('p_' + v.pitch), ' · ', q, have ? ' · ' + mb(this.installed[v.id] || v.bytes) : ''),
-          h('div', { class: 'zkv-tts-lic' }, t('licence') + ': ' + v.licence + ' · ' + t('source') + ': ' + String(v.source).replace(/^https?:\/\//, '').split('/').slice(0, 3).join('/')),
           d && !d.failed ? h('div', { class: 'zkv-lvl zkv-tts-bar' }, h('i', { style: 'width:' + (d.pct || 0) + '%' })) : null,
           h('div', { class: 'zkv-tts-acts' }, acts));
       };
@@ -246,7 +245,7 @@
 .zkv-tts-head{font-size:15px;margin-bottom:2px}
 .zkv-tts-card{border:1px solid var(--color-divider,#4446);border-radius:12px;padding:9px 10px;margin:8px 0}
 .zkv-tts-card.on{border-color:var(--color-accent,#9184d9)}
-.zkv-tts-name{font-size:14px}.zkv-tts-lic{font-size:12px;opacity:.65;margin-top:2px;word-break:break-word}
+.zkv-tts-name{font-size:14px}
 .zkv-tts-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .zkv-tts-pct{font-variant-numeric:tabular-nums;min-width:44px}
 .zkv-tts-bar{width:100%;margin-top:8px}`;

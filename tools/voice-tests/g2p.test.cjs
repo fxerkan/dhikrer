@@ -30,6 +30,10 @@ test('lexicon languages: words, numbers, unknown words → null', async () => {
   assert.ok(G.g2p('Subhanallah, thirty three.', 'en-US'));
   assert.strictEqual(G.g2p('qwxzzv', 'en'), null);
   assert.ok(G.g2p('Subhanallah 33', 'id'));
+  // Hindi: default (Turkish) names, English spellings and Devanagari all read by the neural voice
+  for (const n of ['Sübhanallah', 'Elhamdülillah', 'Allahu Ekber', 'La ilahe illallah', 'Estağfirullah', 'Zikir',
+    'Subhan Allah, 33', 'सुब्हान अल्लाह', 'अल्हम्दुलिल्लाह', 'अल्लाहु अकबर', 'अस्तग़फ़िरुल्लाह']) assert.ok(G.g2p(n, 'hi-IN'), n);
+  assert.strictEqual(G.g2p('Sübhanallah', 'hi'), G.g2p('सुब्हान अल्लाह', 'hi'));
   assert.ok(G.g2p('赞美真主。三十三', 'zh-CN'));          // longest match, down to characters
   const n = G.g2p('1033', 'en');                           // thousands are composed
   assert.ok(n && n.split(' ').length >= 3, n);

@@ -108,14 +108,14 @@ def licence(repo):
         url = re.search(r'URL:\s*(\S+)', txt)
         if m:
             lic = m.group(1).strip()
-            lic = {'See URL': 'see source', 'Unknown': 'unknown', 'public domain': 'Public domain',
+            lic = {'See URL': 'unknown', 'Unknown': 'unknown', 'public domain': 'Public domain',
                    'Attribution 4.0 International': 'CC BY 4.0',
                    'https://www.iitm.ac.in/donlab/indictts/downloads/license.pdf': 'IndicTTS (IIT Madras)',
                    'https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html': 'Blizzard 2013 (non-commercial)'}.get(lic, lic)
             if 'by-nc-sa/4.0' in lic:
                 lic = 'CC BY-NC-SA 4.0'
             return lic, url.group(1) if url else f'{HF}/csukuangfj/{repo}'
-    return 'see source', f'{HF}/csukuangfj/{repo}'
+    return 'unknown', f'{HF}/csukuangfj/{repo}'
 
 
 os.makedirs(os.path.join(TTS, 'preview'), exist_ok=True)
@@ -142,12 +142,12 @@ for lang, repo, name in VOICES:
     sf.write(wav, audio, sr)
     clip = os.path.join(TTS, 'preview', vid + '.m4a')
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', wav, '-ac', '1', '-ar', '22050', '-c:a', 'aac', '-b:a', '32k', clip], check=True)
-    lic, src_url = licence(repo)
+    lic, _ = licence(repo)
     q = re.search(r'-(x_low|low|medium|high)', repo).group(1)
     entry = {
         'id': vid, 'lang': lang, 'name': name, 'f0': round(f0), 'pitch': 'deep' if f0 < 130 else 'mid' if f0 < 180 else 'high',
         'quality': q + ('-int8' if repo.endswith('-int8') else ''),
-        'bytes': files[onnx] + files['tokens.txt'], 'licence': lic, 'source': src_url,
+        'bytes': files[onnx] + files['tokens.txt'], 'licence': lic,
         'base': f'{HF}/csukuangfj/{repo}/resolve/main/',
         'files': [{'name': 'tokens.txt', 'size': files['tokens.txt']}, {'name': onnx, 'size': files[onnx]}],
         'model': onnx, 'preview': f'voice/tts/preview/{vid}.m4a',

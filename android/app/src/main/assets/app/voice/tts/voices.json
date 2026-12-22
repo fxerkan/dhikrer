@@ -8,7 +8,6 @@
    "quality": "medium",
    "bytes": 63202376,
    "licence": "CC0",
-   "source": "https://github.com/NabuCasa/voice-datasets",
    "base": "https://huggingface.co/csukuangfj/vits-piper-tr_TR-fahrettin-medium/resolve/main/",
    "files": [
     {
@@ -32,7 +31,6 @@
    "quality": "medium",
    "bytes": 63202343,
    "licence": "CC0",
-   "source": "https://github.com/NabuCasa/voice-datasets",
    "base": "https://huggingface.co/csukuangfj/vits-piper-tr_TR-fettah-medium/resolve/main/",
    "files": [
     {
@@ -56,7 +54,6 @@
    "quality": "medium",
    "bytes": 63202343,
    "licence": "CC BY-NC-SA 4.0",
-   "source": "https://github.com/marytts/dfki-ot-data/",
    "base": "https://huggingface.co/csukuangfj/vits-piper-tr_TR-dfki-medium/resolve/main/",
    "files": [
     {
@@ -79,8 +76,7 @@
    "name": "Kareem",
    "quality": "medium",
    "bytes": 63202375,
-   "licence": "see source",
-   "source": "https://github.com/AliMokhammad/arabicttstrain/",
+   "licence": "unknown",
    "base": "https://huggingface.co/csukuangfj/vits-piper-ar_JO-kareem-medium/resolve/main/",
    "files": [
     {
@@ -103,8 +99,7 @@
    "name": "Kareem",
    "quality": "low",
    "bytes": 63202375,
-   "licence": "see source",
-   "source": "https://github.com/AliMokhammad/arabicttstrain/",
+   "licence": "unknown",
    "base": "https://huggingface.co/csukuangfj/vits-piper-ar_JO-kareem-low/resolve/main/",
    "files": [
     {
@@ -127,8 +122,7 @@
    "name": "Miro",
    "quality": "high-int8",
    "bytes": 18567218,
-   "licence": "see source",
-   "source": "https://huggingface.co/csukuangfj/vits-piper-ar_JO-SA_miro-high-int8",
+   "licence": "unknown",
    "base": "https://huggingface.co/csukuangfj/vits-piper-ar_JO-SA_miro-high-int8/resolve/main/",
    "files": [
     {
@@ -151,8 +145,7 @@
    "name": "Miro V2",
    "quality": "high-int8",
    "bytes": 18567217,
-   "licence": "see source",
-   "source": "https://huggingface.co/csukuangfj/vits-piper-ar_JO-SA_miro_V2-high-int8",
+   "licence": "unknown",
    "base": "https://huggingface.co/csukuangfj/vits-piper-ar_JO-SA_miro_V2-high-int8/resolve/main/",
    "files": [
     {
@@ -175,8 +168,7 @@
    "name": "Dii",
    "quality": "high-int8",
    "bytes": 18567221,
-   "licence": "see source",
-   "source": "https://huggingface.co/csukuangfj/vits-piper-ar_JO-SA_dii-high-int8",
+   "licence": "unknown",
    "base": "https://huggingface.co/csukuangfj/vits-piper-ar_JO-SA_dii-high-int8/resolve/main/",
    "files": [
     {
@@ -200,7 +192,6 @@
    "quality": "medium",
    "bytes": 63202346,
    "licence": "Blizzard 2013 (non-commercial)",
-   "source": "https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/",
    "base": "https://huggingface.co/csukuangfj/vits-piper-en_US-lessac-medium/resolve/main/",
    "files": [
     {
@@ -223,8 +214,7 @@
    "name": "Amy",
    "quality": "medium",
    "bytes": 63202346,
-   "licence": "see source",
-   "source": "https://github.com/MycroftAI/mimic3-voices",
+   "licence": "unknown",
    "base": "https://huggingface.co/csukuangfj/vits-piper-en_US-amy-medium/resolve/main/",
    "files": [
     {
@@ -248,7 +238,6 @@
    "quality": "medium",
    "bytes": 63202346,
    "licence": "CC BY-NC-SA 4.0",
-   "source": "https://www.kaggle.com/datasets/roholazandie/ryanspeech",
    "base": "https://huggingface.co/csukuangfj/vits-piper-en_US-ryan-medium/resolve/main/",
    "files": [
     {
@@ -272,7 +261,6 @@
    "quality": "medium",
    "bytes": 63202379,
    "licence": "CC BY-NC-SA 4.0",
-   "source": "https://ast-astrec.nict.go.jp/en/release/hi-fi-captain/",
    "base": "https://huggingface.co/csukuangfj/vits-piper-en_US-hfc_female-medium/resolve/main/",
    "files": [
     {
@@ -296,7 +284,6 @@
    "quality": "medium",
    "bytes": 63202379,
    "licence": "CC BY-NC-SA 4.0",
-   "source": "https://ast-astrec.nict.go.jp/en/release/hi-fi-captain/",
    "base": "https://huggingface.co/csukuangfj/vits-piper-en_US-hfc_male-medium/resolve/main/",
    "files": [
     {
@@ -320,7 +307,6 @@
    "quality": "medium",
    "bytes": 63532447,
    "licence": "Public domain",
-   "source": "https://librivox.org",
    "base": "https://huggingface.co/csukuangfj/vits-piper-en_US-kristin-medium/resolve/main/",
    "files": [
     {
@@ -344,7 +330,6 @@
    "quality": "medium",
    "bytes": 63202324,
    "licence": "CC0",
-   "source": "https://github.com/NabuCasa/voice-datasets",
    "base": "https://huggingface.co/csukuangfj/vits-piper-en_US-joe-medium/resolve/main/",
    "files": [
     {
@@ -368,7 +353,6 @@
    "quality": "medium",
    "bytes": 63532447,
    "licence": "Public domain",
-   "source": "https://librivox.org",
    "base": "https://huggingface.co/csukuangfj/vits-piper-en_US-norman-medium/resolve/main/",
    "files": [
     {
@@ -391,8 +375,7 @@
    "name": "News TTS",
    "quality": "medium",
    "bytes": 62947406,
-   "licence": "see source",
-   "source": "https://www.kaggle.com/code/mpwolke/indic-tts-malayalam-speech-corpus",
+   "licence": "unknown",
    "base": "https://huggingface.co/csukuangfj/vits-piper-id_ID-news_tts-medium/resolve/main/",
    "files": [
     {
@@ -416,7 +399,6 @@
    "quality": "medium",
    "bytes": 63146118,
    "licence": "CC BY-NC-SA 4.0",
-   "source": "https://huggingface.co/csukuangfj/vits-piper-hi_IN-priyamvada-medium",
    "base": "https://huggingface.co/csukuangfj/vits-piper-hi_IN-priyamvada-medium/resolve/main/",
    "files": [
     {
@@ -440,7 +422,6 @@
    "quality": "medium",
    "bytes": 63146118,
    "licence": "CC BY-NC-SA 4.0",
-   "source": "https://huggingface.co/csukuangfj/vits-piper-hi_IN-pratham-medium",
    "base": "https://huggingface.co/csukuangfj/vits-piper-hi_IN-pratham-medium/resolve/main/",
    "files": [
     {
@@ -464,7 +445,6 @@
    "quality": "medium",
    "bytes": 62947396,
    "licence": "IndicTTS (IIT Madras)",
-   "source": "https://www.iitm.ac.in/donlab/indictts",
    "base": "https://huggingface.co/csukuangfj/vits-piper-hi_IN-rohan-medium/resolve/main/",
    "files": [
     {
@@ -488,7 +468,6 @@
    "quality": "medium",
    "bytes": 63202330,
    "licence": "unknown",
-   "source": "https://github.com/PlayVoice/HuaYan_TTS",
    "base": "https://huggingface.co/csukuangfj/vits-piper-zh_CN-huayan-medium/resolve/main/",
    "files": [
     {
@@ -512,7 +491,6 @@
    "quality": "x_low",
    "bytes": 20629750,
    "licence": "unknown",
-   "source": "https://github.com/PlayVoice/HuaYan_TTS",
    "base": "https://huggingface.co/csukuangfj/vits-piper-zh_CN-huayan-x_low/resolve/main/",
    "files": [
     {
