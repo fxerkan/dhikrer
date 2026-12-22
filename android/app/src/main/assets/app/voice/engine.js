@@ -406,12 +406,13 @@
           }
           if (n) heard = Date.now();
           if (ev.type === 'segment') return;            // long session goes on (Android 13+)
-          if (ev.type === 'error') fails++; else if (ev.text) fails = 0;
+          // 8 busy / 11 disconnected: the system recogniser is still closing the last session; try again
+          const transient = ev.type === 'error' && (ev.error === 8 || ev.error === 11);
+          if (ev.type === 'error' && !transient) fails++; else if (ev.text) fails = 0;
           if (ev.type === 'end' || ev.type === 'error' || ev.type === 'final') {
             clearTimeout(this._wakeT);
-            if (fails > 5) { this._wakeStt = false; return; }   // no permission / no recogniser: give up quietly
-            if (Date.now() - heard > IDLE_MS) { rest(); return; }
-            this._wakeT = setTimeout(loop, ev.type === 'error' ? 1500 : 250);
+            if (fails > 5 || Date.now() - heard > IDLE_MS) { rest(); return; }   // rest; the next touch starts it again
+            this._wakeT = setTimeout(loop, transient ? 1200 : ev.type === 'error' ? 1500 : 250);
           }
         };
         ZKV.native.sttStart(this.sttOpts({ lang: this.sttLang('cmd'), continuous: true, segmented: true, quiet: true })).catch(() => { fails++; this._wakeT = setTimeout(loop, 2000); });
