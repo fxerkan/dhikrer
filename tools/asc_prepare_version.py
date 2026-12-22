@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare (but do NOT submit) an App Store version so a release needs only one
-manual click: "Submit for Review".
+"""Prepare an App Store version and (with SUBMIT=1) send it to App Review.
 
 Given a build already uploaded by the CI (altool), this:
   1. waits for that build to finish Apple-side processing (state VALID),
@@ -8,7 +7,8 @@ Given a build already uploaded by the CI (altool), this:
   3. attaches the build to it,
   4. writes the localized "What's New" from store/release-notes.json.
 
-It deliberately does NOT create a review submission — the human clicks Submit.
+  5. with SUBMIT=1: pastes store/ios/APP_REVIEW_NOTES.md into App Review notes and
+     submits the version for review (release after approval follows the version's setting).
 It never touches screenshots, description, keywords, or review-contact info.
 
 Auth: App Store Connect API key (ES256 JWT). Env:
@@ -128,6 +128,25 @@ def set_whats_new(token, version_id, notes):
         print(f"  {locale}: What's New set")
 
 
+def submit_for_review(token, app_id, version_id, notes_md="store/ios/APP_REVIEW_NOTES.md"):
+    import re
+    md = open(notes_md).read()
+    m = re.search(r"## Paste this.*?```\n(.*?)```", md, re.S)
+    if m:  # Apple caps notes at 4000 chars
+        rd = api(token, "GET", f"/v1/appStoreVersions/{version_id}/appStoreReviewDetail")["data"]
+        api(token, "PATCH", f"/v1/appStoreReviewDetails/{rd['id']}", {"data": {
+            "type": "appStoreReviewDetails", "id": rd["id"], "attributes": {"notes": m.group(1).strip()[:3990]}}})
+        print("  App Review notes set")
+    sub = api(token, "POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions",
+        "attributes": {"platform": "IOS"}, "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})["data"]
+    api(token, "POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+        "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub["id"]}},
+        "appStoreVersion": {"data": {"type": "appStoreVersions", "id": version_id}}}}})
+    r = api(token, "PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {
+        "type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
+    print("  submitted for review:", r["data"]["attributes"].get("state"))
+
+
 def main():
     app_id = os.environ.get("ASC_APP_ID", "6803203796")
     version = os.environ["APP_VERSION"]
@@ -156,6 +175,11 @@ def main():
     attach_build(token, version_id, build_id)
     if notes:
         set_whats_new(token, version_id, notes)
+    if os.environ.get("SUBMIT") == "1":
+        if state == "WAITING_FOR_REVIEW":
+            print("already waiting for review"); return
+        submit_for_review(token, app_id, version_id)
+        return
     print(f"\nReady. Review + click Submit: "
           f"https://appstoreconnect.apple.com/apps/{app_id}/distribution/ios/version/deliverable")
 
