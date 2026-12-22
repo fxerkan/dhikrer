@@ -27,6 +27,7 @@ data class Snapshot(
     val lang: String = "tr",
     val dark: Boolean = true,
     val accent: String = "",
+    val theme: String = "nocturne",
     val haptic: Boolean = true,
     val milestones: Set<Int> = setOf(33, 66, 99, 100, 999, 1000),
     val rev: Long = 0,

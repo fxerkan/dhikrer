@@ -30,11 +30,15 @@ struct ContentView: View {
         .overlay(alignment: .bottom) {
             if let t = store.toast {
                 Text(t).font(.footnote).padding(.horizontal, 10).padding(.vertical, 4)
-                    .background(.black.opacity(0.85), in: Capsule())
+                    .background(store.theme.surfaceColor.opacity(0.95), in: Capsule())
                     .task { try? await Task.sleep(nanoseconds: 2_200_000_000); store.toast = nil }
             }
         }
         .onChange(of: phase) { p in if p != .active { store.sealAndSend() } }
+        .scrollContentBackground(.hidden)
+        .background(store.theme.bgColor.ignoresSafeArea())
+        .tint(store.theme.accentColor)
+        .environment(\.colorScheme, store.theme.scheme)
     }
 
     /// Run a dictated command.
@@ -70,7 +74,7 @@ struct CounterPage: View {
 
     var body: some View {
         let z = store.active, lang = store.view.lang
-        let accent = Color(hex: store.view.accent)
+        let th = store.theme, accent = th.accentColor
         let progress = (z.map { $0.target > 0 ? min(1, Double($0.count) / Double($0.target)) : 0 }) ?? 0
         Button { store.add(1) } label: {
             ZStack {
@@ -79,9 +83,11 @@ struct CounterPage: View {
                     .rotationEffect(.degrees(-90)).animation(.easeOut(duration: 0.2), value: progress)
                 VStack(spacing: 0) {
                     Text(z?.name ?? "").font(.footnote).foregroundStyle(.secondary).lineLimit(1).padding(.horizontal, 22)
-                    Text("\(z?.count ?? 0)").font(.system(size: 56, weight: .light, design: .rounded)).monospacedDigit()
-                        .minimumScaleFactor(0.5).lineLimit(1)
-                    Text(z.map { $0.target > 0 ? "/ \($0.target)" : T.s(lang, "free") } ?? "").font(.footnote).foregroundStyle(accent)
+                    // the phone's counter button: theme accent, theme shape (circle / soft / square)
+                    Text("\(z?.count ?? 0)").font(.system(size: 40, weight: .medium, design: .rounded)).monospacedDigit()
+                        .minimumScaleFactor(0.4).lineLimit(1).foregroundStyle(.white).padding(10)
+                        .frame(width: 96, height: 96).background(accent, in: th.buttonShape).padding(.vertical, 3)
+                    Text(z.map { $0.target > 0 ? "/ \($0.target)" : T.s(lang, "free") } ?? "").font(.footnote).foregroundStyle(.secondary)
                 }
             }
             .padding(4)
@@ -150,7 +156,7 @@ struct ListPage: View {
     @State private var sureReset = false
 
     var body: some View {
-        let lang = store.view.lang, accent = Color(hex: store.view.accent)
+        let lang = store.view.lang, accent = store.theme.accentColor
         List {
             Section {
                 Button { editTarget = true } label: {
@@ -211,7 +217,7 @@ struct TargetEditor: View {
                     }
                 }
                 Button(T.s(lang, "free")) { target = 0 }.controlSize(.mini)
-                Button("✓") { store.setTarget(target); dismiss() }.tint(Color(hex: store.view.accent))
+                Button("✓") { store.setTarget(target); dismiss() }.tint(store.theme.accentColor)
             }
         }
         .onAppear { target = store.active?.target ?? 0 }
@@ -254,7 +260,21 @@ struct SettingsPage: View {
     @EnvironmentObject var store: WatchStore
     var body: some View {
         let lang = store.view.lang
+        let th = store.theme
         List {
+            Button { store.settings.theme = Themes.next(store.settings.theme) } label: {
+                HStack {
+                    ZStack {
+                        Circle().fill(th.bgColor).overlay(Circle().stroke(th.muted.opacity(0.4)))
+                        th.buttonShape.fill(th.accentColor).frame(width: 12, height: 12)
+                    }.frame(width: 24, height: 24)
+                    VStack(alignment: .leading) {
+                        Text(T.s(lang, "theme"))
+                        Text(store.settings.theme == nil ? T.s(lang, "followPhone") + " · " + Themes.name(th.id, lang) : Themes.name(th.id, lang))
+                            .font(.footnote).foregroundStyle(th.accentColor).lineLimit(1)
+                    }
+                }
+            }
             Toggle(T.s(lang, "tapHaptic"), isOn: $store.settings.tapHaptic)
             Toggle(T.s(lang, "milestoneHaptic"), isOn: $store.settings.milestoneHaptic)
             Toggle(T.s(lang, "crown"), isOn: $store.settings.crown)

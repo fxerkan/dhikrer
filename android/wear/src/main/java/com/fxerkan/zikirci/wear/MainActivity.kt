@@ -25,6 +25,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
@@ -69,6 +72,9 @@ import com.fxerkan.zikirci.wear.core.Cmd
 import com.fxerkan.zikirci.wear.core.Feedback
 import com.fxerkan.zikirci.wear.core.Snapshot
 import com.fxerkan.zikirci.wear.core.VoiceCommands
+import com.fxerkan.zikirci.wear.core.Shape
+import com.fxerkan.zikirci.wear.core.Themes
+import com.fxerkan.zikirci.wear.core.WatchTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.DateFormat
@@ -80,6 +86,8 @@ import java.util.Date
  * Rotating crown/bezel and extra buttons can count too; hold for a small menu
  * (undo, reset, voice command).
  */
+private val LocalTh = androidx.compose.runtime.staticCompositionLocalOf { Themes.all[0] }
+
 class MainActivity : ComponentActivity() {
     private lateinit var store: WatchStore
     private val toast = mutableStateOf<String?>(null)
@@ -190,7 +198,8 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun App() {
         val ui by store.state.collectAsState()
-        val accent = parseColor(ui.view.accent)
+        val th = Themes.resolve(ui.view.theme, ui.settings.theme)
+        val accent = Color(th.accent)
         val pager = rememberPagerState(pageCount = { 4 })
         val scope = rememberCoroutineScope()
         val jump by goToPage
@@ -204,9 +213,16 @@ class MainActivity : ComponentActivity() {
 
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides
             if (ui.view.lang == "ar") androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr) {
-        MaterialTheme {
+        val fg = Color(th.text)
+        MaterialTheme(colors = androidx.wear.compose.material.Colors(
+            primary = accent, primaryVariant = accent, secondary = accent, secondaryVariant = accent,
+            background = Color(th.bg), surface = Color(th.surface), onPrimary = Color.White, onSecondary = Color.White,
+            onBackground = fg, onSurface = fg, onSurfaceVariant = fg.copy(alpha = 0.7f),
+        )) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalTh provides th,
+            androidx.wear.compose.material.LocalContentColor provides fg) {
             Scaffold(
-                modifier = Modifier.background(Color.Black),
+                modifier = Modifier.background(Color(th.bg)),
                 timeText = { if (pager.currentPage != 0) TimeText() },
                 pageIndicator = { HorizontalPageIndicator(pageIndicatorState = pageState(pager)) },
             ) {
@@ -221,6 +237,7 @@ class MainActivity : ComponentActivity() {
                 if (editTarget.value) TargetEditor(ui, accent) { editTarget.value = false }
                 msg?.let { Toast(it) }
             }
+        }
         }
         }
     }
@@ -241,7 +258,7 @@ class MainActivity : ComponentActivity() {
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color.Black)
+                .background(Color(LocalTh.current.bg))
                 .onRotaryScrollEvent { e ->
                     if (!ui.settings.crown) return@onRotaryScrollEvent false
                     crownAcc += e.verticalScrollPixels
@@ -262,11 +279,17 @@ class MainActivity : ComponentActivity() {
                 startAngle = 0f, endAngle = 360f,
                 indicatorColor = accent, trackColor = accent.copy(alpha = 0.18f), strokeWidth = 6.dp,
             )
+            val th = LocalTh.current
+            val muted = Color(th.text).copy(alpha = 0.65f)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(z?.name ?: "", color = Color(0xFFBBBBBB), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 28.dp))
-                Text("${z?.count ?: 0}", color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.Light)
-                Text(if (z != null && z.target > 0) "/ ${z.target}" else T.s(lang, "free"), color = accent, fontSize = 14.sp)
+                Text(z?.name ?: "", color = muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 30.dp))
+                // the phone's counter button: theme accent, theme shape (circle / soft / square)
+                Box(Modifier.padding(vertical = 4.dp).size(if (ui.settings.showControls) 92.dp else 108.dp)
+                    .background(accent, shapeOf(th.shape)), contentAlignment = Alignment.Center) {
+                    Text("${z?.count ?: 0}", color = Color.White, fontSize = if ((z?.count ?: 0) > 9999) 30.sp else 40.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                }
+                Text(if (z != null && z.target > 0) "/ ${z.target}" else T.s(lang, "free"), color = muted, fontSize = 13.sp)
                 if (ui.settings.showControls) {
                     Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -283,16 +306,16 @@ class MainActivity : ComponentActivity() {
     private fun Menu(lang: String, accent: Color, close: () -> Unit) {
         var sure by remember { mutableStateOf(false) }
         Column(
-            Modifier.fillMaxSize().background(Color(0xEE000000)).padding(18.dp),
+            Modifier.fillMaxSize().background(Color(LocalTh.current.bg).copy(alpha = 0.95f)).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Chip(onClick = { store.add(-1); close() }, label = { Text(T.s(lang, "undo")) }, modifier = Modifier.fillMaxWidth(), colors = ChipDefaults.secondaryChipColors())
             Chip(onClick = { if (sure) { store.reset(); close() } else sure = true },
                 label = { Text(if (sure) T.s(lang, "resetSure") else T.s(lang, "reset"), maxLines = 2) }, modifier = Modifier.fillMaxWidth(),
-                colors = ChipDefaults.chipColors(backgroundColor = if (sure) Color(0xFF8A2B2B) else Color(0xFF303030)))
+                colors = if (sure) ChipDefaults.chipColors(backgroundColor = Color(0xFF8A2B2B), contentColor = Color.White) else ChipDefaults.secondaryChipColors())
             Chip(onClick = { close(); listen() }, label = { Text(T.s(lang, "voice")) }, modifier = Modifier.fillMaxWidth(),
-                colors = ChipDefaults.chipColors(backgroundColor = accent, contentColor = Color.Black))
+                colors = ChipDefaults.chipColors(backgroundColor = accent, contentColor = Color.White))
             CompactChip(onClick = close, label = { Text(T.s(lang, "close")) })
         }
     }
@@ -317,7 +340,7 @@ class MainActivity : ComponentActivity() {
                     label = { Text(z.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     secondaryLabel = { Text("${z.count}" + if (z.target > 0) " / ${z.target}" else "") },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = if (sel) ChipDefaults.chipColors(backgroundColor = accent, contentColor = Color.Black) else ChipDefaults.secondaryChipColors(),
+                    colors = if (sel) ChipDefaults.chipColors(backgroundColor = accent, contentColor = Color.White) else ChipDefaults.secondaryChipColors(),
                 )
             }
             item { Chip(onClick = { askName() }, label = { Text("+ " + T.s(lang, "new")) }, modifier = Modifier.fillMaxWidth()) }
@@ -340,14 +363,14 @@ class MainActivity : ComponentActivity() {
             items(zs.filter { it.week > 0 || it.count > 0 }.sortedByDescending { it.week }) { z ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(z.name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
-                    Text("${z.today} · ${z.week}", fontSize = 13.sp, color = Color(0xFFBBBBBB))
+                    Text("${z.today} · ${z.week}", fontSize = 13.sp, color = Color(LocalTh.current.text).copy(alpha = 0.65f))
                 }
             }
             item {
                 val t = if (ui.lastSync == 0L) T.s(lang, "never")
                     else T.s(lang, "synced") + " " + DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(ui.lastSync))
                 Text(t + if (ui.pending > 0) "\n${ui.pending} ${T.s(lang, "pending")}" else "",
-                    fontSize = 11.sp, color = Color(0xFF888888), textAlign = TextAlign.Center)
+                    fontSize = 11.sp, color = Color(LocalTh.current.text).copy(alpha = 0.5f), textAlign = TextAlign.Center)
             }
         }
     }
@@ -355,8 +378,8 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun Stat(label: String, n: Int) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("$n", fontSize = 26.sp)
-            Text(label, fontSize = 11.sp, color = Color(0xFFAAAAAA))
+            Text("$n", fontSize = 26.sp, color = Color(LocalTh.current.accent))
+            Text(label, fontSize = 11.sp, color = Color(LocalTh.current.text).copy(alpha = 0.6f))
         }
     }
 
@@ -366,6 +389,14 @@ class MainActivity : ComponentActivity() {
         val s = ui.settings
         ScalingLazyColumn(Modifier.fillMaxSize()) {
             item { Text(T.s(lang, "settings"), style = MaterialTheme.typography.title3) }
+            item {
+                val th = LocalTh.current
+                Chip(onClick = { store.updateSettings { it.copy(theme = Themes.next(it.theme)) } },
+                    label = { Text(T.s(lang, "theme")) },
+                    secondaryLabel = { Text(if (s.theme.isEmpty()) T.s(lang, "followPhone") + " · " + Themes.name(th.id, lang) else Themes.name(th.id, lang)) },
+                    icon = { Box(Modifier.size(22.dp).background(Color(th.bg), CircleShape).padding(5.dp).background(Color(th.accent), shapeOf(th.shape))) },
+                    modifier = Modifier.fillMaxWidth(), colors = ChipDefaults.secondaryChipColors())
+            }
             item { Toggle(T.s(lang, "tapHaptic"), s.tapHaptic) { v -> store.updateSettings { it.copy(tapHaptic = v) } } }
             item { Toggle(T.s(lang, "milestoneHaptic"), s.milestoneHaptic) { v -> store.updateSettings { it.copy(milestoneHaptic = v) } } }
             item { Toggle(T.s(lang, "crown"), s.crown) { v -> store.updateSettings { it.copy(crown = v) } } }
@@ -391,11 +422,11 @@ class MainActivity : ComponentActivity() {
         val lang = ui.view.lang
         val z = ui.view.active ?: return close()
         Column(
-            Modifier.fillMaxSize().background(Color(0xF2000000)).padding(14.dp),
+            Modifier.fillMaxSize().background(Color(LocalTh.current.bg).copy(alpha = 0.97f)).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(z.name, fontSize = 12.sp, color = Color(0xFFBBBBBB), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(z.name, fontSize = 12.sp, color = Color(LocalTh.current.text).copy(alpha = 0.65f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(if (z.target > 0) "${z.target}" else T.s(lang, "free"), fontSize = 34.sp, color = accent)
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 CompactChip(onClick = { store.setTarget(maxOf(0, z.target - 10)) }, label = { Text("−10") })
@@ -407,16 +438,22 @@ class MainActivity : ComponentActivity() {
                 for (p in listOf(0, 33, 99, 100, 1000)) CompactChip(onClick = { store.setTarget(p) },
                     label = { Text(if (p == 0) "∞" else "$p", fontSize = 11.sp) }, modifier = Modifier.width(36.dp))
             }
-            CompactChip(onClick = close, label = { Text("✓") }, colors = ChipDefaults.chipColors(backgroundColor = accent, contentColor = Color.Black))
+            CompactChip(onClick = close, label = { Text("✓") }, colors = ChipDefaults.chipColors(backgroundColor = accent, contentColor = Color.White))
         }
     }
 
     @Composable
     private fun Toast(text: String) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-            Text(text, modifier = Modifier.padding(bottom = 26.dp).background(Color(0xDD222222)).padding(horizontal = 10.dp, vertical = 4.dp),
+            Text(text, modifier = Modifier.padding(bottom = 26.dp).background(Color(LocalTh.current.surface).copy(alpha = 0.95f)).padding(horizontal = 10.dp, vertical = 4.dp),
                 fontSize = 13.sp, textAlign = TextAlign.Center)
         }
+    }
+
+    private fun shapeOf(sh: Shape): androidx.compose.ui.graphics.Shape = when (sh) {
+        Shape.CIRCLE -> CircleShape
+        Shape.SOFT -> RoundedCornerShape(30)
+        Shape.SQUARE -> RoundedCornerShape(12)
     }
 
     private fun parseColor(s: String): Color {

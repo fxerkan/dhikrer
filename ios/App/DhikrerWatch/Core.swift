@@ -23,6 +23,7 @@ struct Snapshot: Codable, Equatable {
     var lang = "tr"
     var dark = true
     var accent = ""
+    var theme: String? = nil   // the phone's theme id (Themes.swift)
     var haptic = true
     var milestones: Set<Int> = [33, 66, 99, 100, 999, 1000]
     var rev: Double = 0
