@@ -29,8 +29,11 @@
 
 - Use **Re-run failed jobs**, not "Re-run all": a Play job that already uploaded this
   versionCode fails on re-run (duplicate versionCode). `huawei` is a separate job for this reason.
-- `ios` "The job was not acquired by Runner of type hosted": GitHub-side capacity on the
-  `xcode-27` image (not a workflow error, seen 2026-12-22). Re-run failed jobs later.
+- `ios` "The job was not acquired by Runner of type hosted": GitHub has no free machine on the
+  `xcode-27` image (3 of 4 runs on 2026-12-22/23). Re-run failed jobs later, or use the
+  fallback: manual run with `ios_runner = macos-26`, or for tag pushes
+  `gh variable set IOS_RUNNER -b macos-26` (remove with `gh variable delete IOS_RUNNER`).
+  The fallback builds with Xcode 26 and warns; Apple accepts that until April 2027 (ITMS-90725).
 - After **all** stores have released, run `node tools/gen_app.mjs .` and commit
   `docs/version.json` to main: it triggers the in-app "update available" notice, so publishing
   it earlier would point users at a version they can't install yet.
