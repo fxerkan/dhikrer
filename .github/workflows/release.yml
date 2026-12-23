@@ -23,8 +23,8 @@ on:
       ios_runner:
         description: "iOS runner. macos-26 (arm64) / macos-26-intel (x64) = Xcode 26, accepted until April 2027; xcode-27 = iOS 27 SDK. Switch when GitHub has no arm64 capacity."
         type: choice
-        default: macos-26
-        options: [macos-26, macos-26-intel, xcode-27]
+        default: macos-26-intel
+        options: [macos-26-intel, macos-26, xcode-27]
 
 # Tag pushes always publish; manual runs publish only when the box is ticked.
 env:
@@ -184,8 +184,8 @@ jobs:
   # iOS → App Store Connect (TestFlight / App Store)
   # ---------------------------------------------------------------------------
   ios:
-    # Tag pushes use repo variable IOS_RUNNER if set (gh variable set IOS_RUNNER -b xcode-27), else macos-26.
-    runs-on: ${{ inputs.ios_runner || vars.IOS_RUNNER || 'macos-26' }}
+    # Tag pushes use repo variable IOS_RUNNER if set (gh variable set IOS_RUNNER -b xcode-27), else macos-26-intel (x64: GitHub arm64 macOS runners are capacity-constrained).
+    runs-on: ${{ inputs.ios_runner || vars.IOS_RUNNER || 'macos-26-intel' }}
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.android_only) }}
     steps:
       - uses: actions/checkout@v7

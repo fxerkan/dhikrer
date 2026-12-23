@@ -6,7 +6,7 @@
 |---|---|---|
 | `android` | ubuntu | phone + Wear OS AABs → Google Play **production** + **wear:production** (What's new from `store/release-notes.json`) |
 | `huawei` | ubuntu | phone APK with the Huawei watch link → AppGallery upload + **submit for review** (`tools/agc_publish.py`) |
-| `ios` | `macos-26` (Xcode 26); optional `xcode-27` (Xcode 27 / iOS 27 SDK) | archive + export + upload to App Store Connect |
+| `ios` | `macos-26-intel` (Xcode 26); optional `macos-26` (arm64) or `xcode-27` (Xcode 27 / iOS 27 SDK) | archive + export + upload to App Store Connect |
 | `ios_prepare` | ubuntu | waits for processing, creates the App Store version, attaches the build, What's New + review notes, **submits for review** |
 
 - **Push a semver tag** → builds + **publishes** everywhere.
@@ -29,11 +29,12 @@
 
 - Use **Re-run failed jobs**, not "Re-run all": a Play job that already uploaded this
   versionCode fails on re-run (duplicate versionCode). `huawei` is a separate job for this reason.
-- **iOS runner / Xcode:** default `macos-26` with Xcode 26. Apple accepts it until **April 2027**;
-  after that it requires the iOS 27 SDK (ITMS-90725, warning only for now). Switch with a manual
-  run `ios_runner = xcode-27`, or for tag pushes `gh variable set IOS_RUNNER -b xcode-27`.
-  Note: the `xcode-27` image often reports "The job was not acquired by Runner of type hosted"
-  (no free machine; 3 of 4 runs on 2026-12-22/23). That is not a workflow error: re-run failed jobs later.
+- **iOS runner / Xcode:** default `macos-26-intel` (x64) with Xcode 26. GitHub's arm64 macOS
+  runners (`macos-26`, `xcode-27`) are capacity-constrained: on 2026-12-22/23 they kept failing
+  with "The job was not acquired by Runner of type hosted", while intel got a machine within a minute.
+  Apple accepts Xcode 26 builds until **April 2027**; after that it requires the iOS 27 SDK
+  (ITMS-90725, warning only for now). Switch with a manual run `ios_runner = xcode-27`, or for
+  tag pushes `gh variable set IOS_RUNNER -b xcode-27`.
 - After **all** stores have released, run `node tools/gen_app.mjs .` and commit
   `docs/version.json` to main: it triggers the in-app "update available" notice, so publishing
   it earlier would point users at a version they can't install yet.
