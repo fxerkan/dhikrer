@@ -1,14 +1,43 @@
 # Release CI/CD
 
-`.github/workflows/release.yml` builds **and deploys both platforms**.
+`.github/workflows/release.yml` builds **and publishes all stores**. Four jobs:
 
-- **Push a semver tag** → builds + **publishes** iOS (App Store Connect) and Android (Play).
+| Job | Runner | Does |
+|---|---|---|
+| `android` | ubuntu | phone + Wear OS AABs → Google Play **production** + **wear:production** (What's new from `store/release-notes.json`) |
+| `huawei` | ubuntu | phone APK with the Huawei watch link → AppGallery upload + **submit for review** (`tools/agc_publish.py`) |
+| `ios` | `macos-26-intel` (Xcode 26); optional `macos-26` (arm64) or `xcode-27` (Xcode 27 / iOS 27 SDK) | archive + export + upload to App Store Connect |
+| `ios_prepare` | ubuntu | waits for processing, creates the App Store version, attaches the build, What's New + review notes, **submits for review** |
+
+- **Push a semver tag** → builds + **publishes** everywhere.
   ```bash
-  git tag -a v1.4.0 -m "Dhikrer 1.4.0" && git push origin v1.4.0
+  git tag -a v2.0.1 -m "Dhikrer 2.0.1" && git push origin v2.0.1   # example
   ```
 - **Actions tab → Run workflow** (manual) → **dry run by default**: builds + signs + uploads
-  the `.aab`/`.ipa` as workflow artifacts but does **not** touch the stores. Tick the
-  **publish** box to actually upload.
+  the `.aab`/`.apk`/`.ipa` as workflow artifacts but does **not** touch the stores. Tick
+  **publish** to upload. `ios_only` skips `android` + `huawei`; `android_only` skips the iOS jobs.
+
+### Before tagging
+
+- Bump the version everywhere (CLAUDE.md "Versioning") and `store/release-notes.json`.
+  **The marketing version must be new on every store**: App Store closes a version once it is
+  live (a new build for it is refused), Play/AppGallery need a higher versionCode.
+- Check no store still has the previous version **in review** (AppGallery refuses an update
+  while one is under review; App Store `ios_prepare` stops if the version is not editable).
+
+### When a job fails
+
+- Use **Re-run failed jobs**, not "Re-run all": a Play job that already uploaded this
+  versionCode fails on re-run (duplicate versionCode). `huawei` is a separate job for this reason.
+- **iOS runner / Xcode:** default `macos-26-intel` (x64) with Xcode 26. GitHub's arm64 macOS
+  runners (`macos-26`, `xcode-27`) are capacity-constrained: on 2026-12-22/23 they kept failing
+  with "The job was not acquired by Runner of type hosted", while intel got a machine within a minute.
+  Apple accepts Xcode 26 builds until **April 2027**; after that it requires the iOS 27 SDK
+  (ITMS-90725, warning only for now). Switch with a manual run `ios_runner = xcode-27`, or for
+  tag pushes `gh variable set IOS_RUNNER -b xcode-27`.
+- After **all** stores have released, run `node tools/gen_app.mjs .` and commit
+  `docs/version.json` to main: it triggers the in-app "update available" notice, so publishing
+  it earlier would point users at a version they can't install yet.
 
 ## Where the secrets live
 
@@ -17,7 +46,7 @@ Master copies are in **concealer**, scope `*/zikirci/prod/zikirci`
 the same values must also exist as **GitHub repo secrets** (Settings → Secrets and variables
 → Actions). Ask Claude to push them from concealer, or set them by hand from the table below.
 
-All 13 GitHub secrets below are **set** (pushed from concealer). Master copies live in concealer.
+All GitHub secrets below are **set** (pushed from concealer). Master copies live in concealer.
 
 | GitHub secret | Source (concealer secret → field) |
 |---|---|
@@ -34,9 +63,12 @@ All 13 GitHub secrets below are **set** (pushed from concealer). Master copies l
 | `ASC_KEY_ID` | `APPLE_ASC_API_KEY` → `key_id` (`T2SMCH6U9X`) |
 | `ASC_ISSUER_ID` | `APPLE_ASC_API_KEY` → `issuer_id` |
 | `ASC_API_KEY_BASE64` | base64 of `APPLE_ASC_API_KEY` → `p8_private_key` |
+| `IOS_WATCH_PROVISION_PROFILE_BASE64` | Apple Watch app profile (`Dhikrer Watch App Store (local)`), base64 |
+| `HUAWEI_AGC_SERVICE_ACCOUNT_JSON` | `HUAWEI_AGC_SERVICE_ACCOUNT` (AGC service-account key JSON) |
+| `HUAWEI_PROPERTIES_BASE64` | base64 of `android/huawei.properties` (watch package + fingerprint) |
 
 Android uses **Play App Signing**: this keystore is the *upload* key; Google re-signs with the
-managed app-signing key. Default track is `internal` (edit `track:` in the workflow).
+managed app-signing key. Tracks: phone → `production`, watch → `wear:production`.
 
 ## Rotating / rebuilding secrets
 

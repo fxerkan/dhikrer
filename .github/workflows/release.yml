@@ -20,6 +20,11 @@ on:
         description: "Skip the iOS jobs (e.g. re-publishing only Android after iOS already shipped this build)."
         type: boolean
         default: false
+      ios_runner:
+        description: "iOS runner. macos-26 (arm64) / macos-26-intel (x64) = Xcode 26, accepted until April 2027; xcode-27 = iOS 27 SDK. Switch when GitHub has no arm64 capacity."
+        type: choice
+        default: macos-26-intel
+        options: [macos-26-intel, macos-26, xcode-27]
 
 # Tag pushes always publish; manual runs publish only when the box is ticked.
 env:
@@ -27,7 +32,7 @@ env:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # Android → Google Play production (phone + Wear OS) and HUAWEI AppGallery
+  # Android → Google Play production (phone + Wear OS)
   # ---------------------------------------------------------------------------
   android:
     runs-on: ubuntu-latest
@@ -110,6 +115,47 @@ jobs:
           status: completed
           whatsNewDirectory: whatsnew
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dhikrer-android-aab
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/wear/build/outputs/bundle/release/wear-release.aab
+
+  # ---------------------------------------------------------------------------
+  # Android → HUAWEI AppGallery. Its own job so a failure here (e.g. the previous
+  # version still in review) never blocks Play, and "Re-run failed jobs" retries only
+  # this one (re-running the Play job would hit Play's duplicate-versionCode check).
+  # ---------------------------------------------------------------------------
+  huawei:
+    runs-on: ubuntu-latest
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.ios_only) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Restore signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > android/zikirci-release.jks
+          cat > android/keystore.properties <<EOF
+          storeFile=zikirci-release.jks
+          storePassword=$STORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+
+      - name: Fetch sherpa-onnx
+        run: sh tools/tts/fetch-sherpa.sh
+
       # AppGallery gets an APK of the phone app with the Huawei watch link (huawei.properties).
       - name: Build Huawei APK
         env:
@@ -131,34 +177,35 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: dhikrer-android-aab
-          path: |
-            android/app/build/outputs/bundle/release/app-release.aab
-            android/wear/build/outputs/bundle/release/wear-release.aab
-            ${{ runner.temp }}/Zikirci-Dhikrer-*-huawei.apk
+          name: dhikrer-huawei-apk
+          path: ${{ runner.temp }}/Zikirci-Dhikrer-*-huawei.apk
 
   # ---------------------------------------------------------------------------
   # iOS → App Store Connect (TestFlight / App Store)
   # ---------------------------------------------------------------------------
   ios:
-    runs-on: macos-15
+    # Tag pushes use repo variable IOS_RUNNER if set (gh variable set IOS_RUNNER -b xcode-27), else macos-26-intel (x64: GitHub arm64 macOS runners are capacity-constrained).
+    runs-on: ${{ inputs.ios_runner || vars.IOS_RUNNER || 'macos-26-intel' }}
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.android_only) }}
     steps:
       - uses: actions/checkout@v7
 
-      # App Store Connect rejects builds made with an SDK older than iOS 26
-      # (Xcode 26+). The macos-15 image defaults to Xcode 16.4, so pick the
-      # newest Xcode 26.x explicitly and fail loudly if the runner lacks it.
-      - name: Select Xcode 26+
+      # Newest stable Xcode 27.x if the runner has it (xcode-27 image), else newest 26.x (macos-26).
+      # From April 2027 App Store Connect requires the iOS 27 SDK (ITMS-90725): switch to xcode-27 then.
+      - name: Select Xcode
         run: |
-          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          ls -d /Applications/Xcode*.app
+          pick() { ls -d /Applications/Xcode_$1*.app 2>/dev/null | grep -v -i -E "beta|release_candidate|_rc" | sort -V | tail -1; }
+          XC=$(pick 27)
           if [ -z "$XC" ]; then
-            echo "No Xcode 26.x on this runner. Installed Xcodes:"; ls -d /Applications/Xcode_*.app
-            exit 1
+            XC=$(pick 26)
+            [ -z "$XC" ] && { echo "No Xcode 27.x or 26.x on this runner"; exit 1; }
+            echo "::warning::No Xcode 27 here, building with $XC. App Store requires the iOS 27 SDK from April 2027 (ITMS-90725)."
           fi
           echo "Selecting $XC"
           sudo xcode-select -s "$XC/Contents/Developer"
           xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
       - uses: actions/setup-node@v7
         with:
