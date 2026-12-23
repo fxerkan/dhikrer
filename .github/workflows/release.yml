@@ -21,10 +21,10 @@ on:
         type: boolean
         default: false
       ios_runner:
-        description: "iOS runner. macos-26 = Xcode 26 (accepted by Apple until April 2027); xcode-27 = iOS 27 SDK (often no free runner)."
+        description: "iOS runner. macos-26 (arm64) / macos-26-intel (x64) = Xcode 26, accepted until April 2027; xcode-27 = iOS 27 SDK. Switch when GitHub has no arm64 capacity."
         type: choice
         default: macos-26
-        options: [macos-26, xcode-27]
+        options: [macos-26, macos-26-intel, xcode-27]
 
 # Tag pushes always publish; manual runs publish only when the box is ticked.
 env:
