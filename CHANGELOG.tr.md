@@ -9,6 +9,17 @@ Her sürümde ayrıca bir **Mağaza sürüm notu** vardır — düz metin, ≤50
 
 ---
 
+## [2.0.1] — 2026-12-23 · versionCode 17
+
+- **iOS:** Xcode 27 / iOS 27 SDK ile derlendi (Nisan 2027'den itibaren App Store şartı, ITMS-90725).
+- **Yayın CI:** HUAWEI AppGallery yayını ayrı bir iş olarak çalışıyor; orada bir hata artık
+  Google Play'i durdurmuyor ve tek başına yeniden çalıştırılabiliyor. AppGallery "Yenilikler"
+  metni yalnız `store/release-notes.json` sürümü build ile eşleşince yazılıyor.
+
+**Mağaza sürüm notu:** Bakım güncellemesi: App Store uyumluluğu için en yeni iOS 27 SDK ile derlendi. 2.0'daki sesli kontrol ve saat uygulamaları aynen devam ediyor.
+
+---
+
 ## [2.0.0] — 2026-12-22 · versionCode 16
 
 - **Yeni: sesli kontrol.** Sesle say (kendi kayıtlarınla ya da konuşma tanımayla), zikri doğal

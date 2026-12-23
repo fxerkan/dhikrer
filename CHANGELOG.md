@@ -9,6 +9,17 @@ paste into the Google Play "What's new" field and the App Store "What's New" sec
 
 ---
 
+## [2.0.1] — 2026-12-23 · versionCode 17
+
+- **iOS:** built with Xcode 27 / iOS 27 SDK (App Store requirement from April 2027, ITMS-90725).
+- **Release CI:** HUAWEI AppGallery publishing runs as its own job, so a failure there no longer
+  blocks Google Play and can be re-run alone; AppGallery "What's new" is only written when
+  `store/release-notes.json` matches the build version.
+
+**Store release note:** Maintenance update: built with the latest iOS 27 SDK for continued App Store compatibility. Voice control and the watch apps from 2.0 are unchanged.
+
+---
+
 ## [2.0.0] — 2026-12-22 · versionCode 16
 
 - **New: voice control.** Count by voice (your own recordings or speech recognition), have the

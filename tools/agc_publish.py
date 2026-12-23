@@ -8,7 +8,7 @@ in env HUAWEI_AGC_SERVICE_ACCOUNT_JSON. The signed PS256 JWT itself is the beare
 
 Usage: agc_publish.py <apk> [--no-submit]
 """
-import base64, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import base64, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding
 
@@ -55,10 +55,14 @@ def main():
     print("APK uploaded:", name)
 
     rn = json.load(open("store/release-notes.json"))
-    for lang, key in LANGS.items():
-        if rn.get("notes", {}).get(key):
-            call("PUT", "/publish/v2/app-language-info", {"lang": lang, "newFeatures": rn["notes"][key][:500]})
-    print("What's new set for", rn.get("version"))
+    ver = re.search(r'versionName\s*=\s*"([^"]+)"', open("android/app/build.gradle.kts").read()).group(1)
+    if rn.get("version") != ver:  # stale notes are never shipped (same rule as Play / App Store)
+        print(f"WARNING: release-notes.json version {rn.get('version')!r} != {ver!r}, What's new skipped")
+    else:
+        for lang, key in LANGS.items():
+            if rn.get("notes", {}).get(key):
+                call("PUT", "/publish/v2/app-language-info", {"lang": lang, "newFeatures": rn["notes"][key][:500]})
+        print("What's new set for", ver)
 
     if "--no-submit" in sys.argv:
         return
