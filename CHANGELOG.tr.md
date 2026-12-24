@@ -9,6 +9,16 @@ Her sürümde ayrıca bir **Mağaza sürüm notu** vardır — düz metin, ≤50
 
 ---
 
+## [2.0.1] — 2026-12-24 · versionCode 17
+
+- **Wear OS: büyük sistem yazı boyutunda hiçbir metin kesilmiyor** (Google Play 2.0.0'ı bu yüzden
+  reddetti, Wear kalite kuralı WO-V1). Pencereler ve listeler kayıyor, etiketler alt satıra geçiyor,
+  sayaç yazısı dairesine sığacak kadar küçülüyor, hedef ekranında iki sütunlu büyük düğmeler var.
+- **Wear OS: açılışta siyah zemin üzerinde uygulama simgesi** (WO-V15, ikinci ret sebebi).
+- **Wear OS:** saat artık kayan metnin üstüne binmiyor, listelerde kaydırma çubuğu görünüyor.
+
+**Mağaza sürüm notu:** Saat uygulaması: büyük yazı boyutunda tüm metinler tam okunur, hedef ayarlama düğmeleri büyüdü, listelere kaydırma çubuğu ve açılışa uygulama simgesi eklendi. Küçük düzeltmeler.
+
 ## [2.0.0] — 2026-12-22 · versionCode 16
 
 - **Yeni: sesli kontrol.** Sesle say (kendi kayıtlarınla ya da konuşma tanımayla), zikri doğal

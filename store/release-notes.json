@@ -1,9 +1,9 @@
 {
   "_note": "App Store 'What's New' per locale for the CURRENT release. Bump `version` + all notes each release (keep in sync with CHANGELOG's store note). The CI ios_prepare job (tools/asc_prepare_version.py) only writes these when `version` matches the build's MARKETING_VERSION, so stale notes are never shipped. Keys are App Store Connect locale codes.",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "notes": {
-    "en-US": "Big update! Voice control: count by voice, natural-voice recitation, spoken commands and \"Hey Zikirci\", clap/snap shortcuts. New watch apps for Apple Watch, Wear OS (Pixel, Galaxy Watch…) and Huawei Watch GT: count on your wrist, the phone's 10 themes, prayer-bead ring, \"Start again?\" at the target, two-way sync with the phone.",
-    "tr": "Büyük güncelleme! Sesli kontrol: sesle sayma, doğal seslerle seslendirme, sesli komutlar ve \"Hey Zikirci\", el çırpma kısayolları. Yeni saat uygulamaları: Apple Watch, Wear OS (Pixel, Galaxy Watch…) ve Huawei Watch GT'de bileğinden say; telefonun 10 teması, tesbih halkası, hedefte \"Yeniden başlansın mı?\", telefonla iki yönlü eşitleme.",
-    "ar": "تحديث كبير! التحكم بالصوت: العدّ بالصوت، تلاوة بأصوات طبيعية، أوامر صوتية و«Hey Zikirci»، واختصارات بالتصفيق وطقطقة الأصابع. تطبيقات جديدة للساعات Apple Watch وWear OS (Pixel وGalaxy Watch…) وHuawei Watch GT: عُدّ من معصمك، سمات الهاتف العشر، حلقة المسبحة، «البدء من جديد؟» عند الهدف، ومزامنة في الاتجاهين مع الهاتف."
+    "en-US": "Watch app: every text stays fully readable with large system fonts, bigger buttons for setting the target, a scroll bar on the lists and the app icon at startup. Small fixes.",
+    "tr": "Saat uygulaması: büyük yazı boyutunda tüm metinler tam okunur, hedef ayarlama düğmeleri büyüdü, listelere kaydırma çubuğu ve açılışa uygulama simgesi eklendi. Küçük düzeltmeler.",
+    "ar": "تطبيق الساعة: تظهر كل النصوص كاملة مع الخط الكبير، وأزرار أكبر لضبط الهدف، وشريط تمرير في القوائم، وأيقونة التطبيق عند البدء. إصلاحات صغيرة."
   }
 }

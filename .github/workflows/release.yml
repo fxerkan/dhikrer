@@ -20,6 +20,10 @@ on:
         description: "Skip the iOS jobs (e.g. re-publishing only Android after iOS already shipped this build)."
         type: boolean
         default: false
+      play_hold_review:
+        description: "After a Play rejection: upload only, then press 'Send for review' in Play Console (Google refuses automatic review then)."
+        type: boolean
+        default: false
 
 # Tag pushes always publish; manual runs publish only when the box is ticked.
 env:
@@ -96,6 +100,7 @@ jobs:
           tracks: production
           status: completed
           whatsNewDirectory: whatsnew
+          changesNotSentForReview: ${{ inputs.play_hold_review || false }}
 
       # Wear OS bundles go to Play's dedicated Wear OS tracks ("wear:<track>"); a phone track
       # refuses them ("requires the Wear OS system feature android.hardware.type.watch").
@@ -106,9 +111,11 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.fxerkan.dhikrer
           releaseFiles: android/wear/build/outputs/bundle/release/wear-release.aab
-          tracks: wear:production
+          # internal too: Play wants a rejected bundle replaced on every track that has it
+          tracks: wear:internal,wear:production
           status: completed
           whatsNewDirectory: whatsnew
+          changesNotSentForReview: ${{ inputs.play_hold_review || false }}
 
       # AppGallery gets an APK of the phone app with the Huawei watch link (huawei.properties).
       - name: Build Huawei APK
