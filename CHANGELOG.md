@@ -9,6 +9,16 @@ paste into the Google Play "What's new" field and the App Store "What's New" sec
 
 ---
 
+## [2.0.1] — 2026-12-24 · versionCode 17
+
+- **Wear OS: nothing is cut off with a large system font** (Google Play rejected 2.0.0 for this,
+  Wear quality WO-V1). Dialogs and lists scroll, labels wrap, the counter text shrinks to fit its
+  circle, and the target editor has large two-column buttons.
+- **Wear OS: the launcher icon on black while the app starts** (WO-V15, second rejection reason).
+- **Wear OS:** the time no longer covers scrolled text, and the lists show a scroll bar.
+
+**Store release note:** Watch app: every text stays fully readable with large system fonts, bigger buttons for setting the target, a scroll bar on the lists and the app icon at startup. Small fixes.
+
 ## [2.0.0] — 2026-12-22 · versionCode 16
 
 - **New: voice control.** Count by voice (your own recordings or speech recognition), have the

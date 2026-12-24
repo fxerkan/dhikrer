@@ -23,8 +23,8 @@ android {
         targetSdk = 36
         // versionName follows the phone app (CLAUDE.md "Versioning").
         // versionCode = 100000 + phone versionCode: Play needs a distinct code per form factor.
-        versionCode = 100016
-        versionName = "2.0.0"
+        versionCode = 100017
+        versionName = "2.0.1"
     }
 
     signingConfigs {
@@ -57,7 +57,10 @@ dependencies {
     implementation("androidx.wear.compose:compose-foundation:1.4.1")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.core:core-splashscreen:1.2.0")
     implementation("androidx.wear:wear-input:1.1.0")
     implementation("com.google.android.gms:play-services-wearable:19.0.0")
+    // play-services pulls an old Fragment; lint stops the release build below 1.3.0
+    constraints { implementation("androidx.fragment:fragment:1.8.5") }
     testImplementation("junit:junit:4.13.2")
 }

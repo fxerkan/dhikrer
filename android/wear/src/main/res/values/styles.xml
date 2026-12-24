@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.App" parent="@android:style/Theme.DeviceDefault" />
+
+    <!-- Play Wear quality WO-V15: 48x48dp launcher icon on black while the app starts. -->
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@android:color/black</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_screen</item>
+        <item name="postSplashScreenTheme">@style/Theme.App</item>
+    </style>
+</resources>

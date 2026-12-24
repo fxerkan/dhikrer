@@ -10,6 +10,7 @@ import android.speech.RecognizerIntent
 import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -17,15 +18,17 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.pager.HorizontalPager
@@ -46,27 +49,37 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import android.app.RemoteInput
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
+import androidx.wear.compose.foundation.lazy.ScalingLazyListScope
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.Chip
 import androidx.wear.compose.material.ChipDefaults
 import androidx.wear.compose.material.CircularProgressIndicator
-import androidx.wear.compose.material.CompactChip
 import androidx.wear.compose.material.HorizontalPageIndicator
+import androidx.wear.compose.material.LocalTextStyle
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.PageIndicatorState
+import androidx.wear.compose.material.PositionIndicator
 import androidx.wear.compose.material.Scaffold
 import androidx.wear.compose.material.Text
 import androidx.wear.compose.material.TimeText
 import androidx.wear.compose.material.ToggleChip
 import androidx.wear.compose.material.ToggleChipDefaults
+import androidx.wear.compose.material.scrollAway
 import androidx.wear.input.RemoteInputIntentHelper
 import com.fxerkan.zikirci.wear.core.Cmd
 import com.fxerkan.zikirci.wear.core.Feedback
@@ -111,6 +124,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         store = WatchStore.get(this)
         store.onFeedback = { haptic(it) }
@@ -224,8 +238,9 @@ class MainActivity : ComponentActivity() {
             androidx.wear.compose.material.LocalContentColor provides fg) {
             Scaffold(
                 modifier = Modifier.background(Color(th.bg)),
-                timeText = { if (pager.currentPage != 0) TimeText() },
-                pageIndicator = { HorizontalPageIndicator(pageIndicatorState = pageState(pager)) },
+                pageIndicator = {
+                    if (!editTarget.value && askRestart.value == null) HorizontalPageIndicator(pageIndicatorState = pageState(pager))
+                },
             ) {
                 HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
                     when (page) {
@@ -248,6 +263,64 @@ class MainActivity : ComponentActivity() {
         override val pageOffset: Float get() = p.currentPageOffsetFraction
         override val selectedPage: Int get() = p.currentPage
         override val pageCount: Int get() = p.pageCount
+    }
+
+    /**
+     * Every page but the counter: a scrolling list, so text can grow with the system font size
+     * (Play Wear quality WO-V1). The time scrolls away with the list instead of covering it, and
+     * the scroll bar shows while scrolling (WO-V8). [dialog] = opaque overlay without the time.
+     */
+    @Composable
+    private fun Page(dialog: Boolean = false, content: ScalingLazyListScope.() -> Unit) {
+        val list = rememberScalingLazyListState()
+        Scaffold(
+            modifier = if (dialog) Modifier.background(Color(LocalTh.current.bg)) else Modifier,
+            timeText = { if (!dialog) TimeText(Modifier.scrollAway(list)) },
+            positionIndicator = { PositionIndicator(list) },
+        ) {
+            // the bottom strip belongs to the page dots
+            ScalingLazyColumn(Modifier.fillMaxSize().padding(bottom = if (dialog) 0.dp else 14.dp), state = list, content = content)
+        }
+    }
+
+    /** Text for a place that cannot grow (inside the ring): shrinks until it fits, never cut or broken inside a word. */
+    @Composable
+    private fun FitText(text: String, size: TextUnit, modifier: Modifier = Modifier, color: Color = Color.Unspecified,
+                        weight: FontWeight? = null, maxLines: Int = 1) {
+        val measurer = rememberTextMeasurer()
+        val density = LocalDensity.current
+        val style = LocalTextStyle.current.copy(lineHeight = 1.2.em, fontWeight = weight, textAlign = TextAlign.Center)
+        BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+            val width = constraints.maxWidth
+            // measured before drawing, so a cut text never shows, not even for one frame
+            val fit = remember(text, size, width, density, style) {
+                var s = size
+                while (s.value > 10f) {
+                    val l = measurer.measure(text, style.copy(fontSize = s), maxLines = maxLines, constraints = Constraints(maxWidth = width))
+                    val broken = (0 until l.lineCount - 1).any { i ->
+                        val c = text[l.getLineEnd(i) - 1]
+                        !c.isWhitespace() && !Character.isIdeographic(c.code)
+                    }
+                    if (!l.hasVisualOverflow && !broken) break
+                    s *= 0.92f
+                }
+                s
+            }
+            Text(text, color = color, fontSize = fit, style = style, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+        }
+    }
+
+    /** Two equal buttons side by side; they get taller, not cut, with a large font. */
+    @Composable
+    private fun ButtonRow(vararg buttons: Triple<String, Color?, () -> Unit>) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for ((label, bg, click) in buttons) Chip(
+                onClick = click, modifier = Modifier.weight(1f),
+                label = { Text(label, Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                colors = if (bg == null) ChipDefaults.secondaryChipColors() else ChipDefaults.chipColors(backgroundColor = bg, contentColor = Color.White),
+            )
+        }
     }
 
     @Composable
@@ -284,16 +357,19 @@ class MainActivity : ComponentActivity() {
             val th = LocalTh.current
             val muted = Color(th.text).copy(alpha = 0.65f)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(z?.name ?: "", color = muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 30.dp))
+                val conf = androidx.compose.ui.platform.LocalConfiguration.current
+                val side = min(118.dp, (minOf(conf.screenWidthDp, conf.screenHeightDp) * 0.52f).dp)
+                FitText(z?.name ?: "", 13.sp, Modifier.width(side), color = muted, maxLines = 2)
                 // counter button follows the watch's screen: a circle on round watches, rounded square otherwise;
                 // the target sits inside it under the count
-                val round = androidx.compose.ui.platform.LocalConfiguration.current.isScreenRound
-                Box(Modifier.padding(vertical = 4.dp).size(118.dp)
+                val round = conf.isScreenRound
+                Box(Modifier.padding(vertical = 4.dp).size(side)
                     .background(accent, if (round) CircleShape else RoundedCornerShape(26)), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("${z?.count ?: 0}", color = Color.White, fontSize = if ((z?.count ?: 0) > 9999) 30.sp else 40.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                        Text(if (z != null && z.target > 0) "/ ${z.target}" else T.s(lang, "free"), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, maxLines = 1)
+                        // grows with the system font size up to what the button can hold
+                        val big = with(LocalDensity.current) { minOf(40.sp.toPx(), (side * 0.42f).toPx()).toSp() }
+                        FitText("${z?.count ?: 0}", big, Modifier.width(side * 0.84f), color = Color.White, weight = FontWeight.Medium)
+                        FitText(if (z != null && z.target > 0) "/ ${z.target}" else T.s(lang, "free"), 13.sp, Modifier.width(side * 0.66f), color = Color.White.copy(alpha = 0.8f))
                     }
                 }
             }
@@ -318,18 +394,17 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun RestartDialog(lang: String, done: Boolean, accent: Color) {
-        val th = LocalTh.current
-        Column(
-            Modifier.fillMaxSize().background(Color(th.bg).copy(alpha = 0.97f)).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            if (done) Text(T.s(lang, "restartDone"), color = accent, fontSize = 16.sp, textAlign = TextAlign.Center)
-            Text(T.s(lang, "restart"), fontSize = 15.sp, textAlign = TextAlign.Center)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Chip(onClick = { askRestart.value = null }, label = { Text(T.s(lang, "no")) }, colors = ChipDefaults.secondaryChipColors())
-                Chip(onClick = { store.reset(); askRestart.value = null }, label = { Text(T.s(lang, "yes")) },
-                    colors = ChipDefaults.chipColors(backgroundColor = accent, contentColor = Color.White))
+        BackHandler { askRestart.value = null }
+        Page(dialog = true) {
+            item {
+                Column(Modifier.padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (done) Text(T.s(lang, "restartDone"), color = accent, fontSize = 16.sp, textAlign = TextAlign.Center)
+                    Text(T.s(lang, "restart"), fontSize = 15.sp, textAlign = TextAlign.Center)
+                }
+            }
+            item {
+                ButtonRow(Triple(T.s(lang, "no"), null) { askRestart.value = null },
+                    Triple(T.s(lang, "yes"), accent) { store.reset(); askRestart.value = null })
             }
         }
     }
@@ -337,21 +412,20 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun ListPage(ui: WatchUi, accent: Color, toCounter: () -> Unit) {
         val lang = ui.view.lang
-        val list = rememberScalingLazyListState()
-        ScalingLazyColumn(Modifier.fillMaxSize(), state = list) {
+        Page {
             item { Text(T.s(lang, "dhikrs"), style = MaterialTheme.typography.title3) }
             item {
                 val z = ui.view.active
                 Chip(onClick = { editTarget.value = true },
                     label = { Text(T.s(lang, "target") + ": " + (if (z != null && z.target > 0) z.target.toString() else T.s(lang, "free"))) },
-                    secondaryLabel = { Text(z?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    secondaryLabel = { Text(z?.name ?: "") },
                     modifier = Modifier.fillMaxWidth(), colors = ChipDefaults.secondaryChipColors())
             }
             items(ui.view.zikirs.sortedByDescending { it.pinned }) { z ->
                 val sel = z.id == ui.view.active?.id
                 Chip(
                     onClick = { store.select(z.id); toCounter() },
-                    label = { Text(z.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = { Text(z.name) },
                     secondaryLabel = { Text("${z.count}" + if (z.target > 0) " / ${z.target}" else "") },
                     modifier = Modifier.fillMaxWidth(),
                     colors = if (sel) ChipDefaults.chipColors(backgroundColor = accent, contentColor = Color.White) else ChipDefaults.secondaryChipColors(),
@@ -366,17 +440,17 @@ class MainActivity : ComponentActivity() {
     private fun StatsPage(ui: WatchUi) {
         val lang = ui.view.lang
         val zs = ui.view.zikirs
-        ScalingLazyColumn(Modifier.fillMaxSize()) {
+        Page {
             item { Text(T.s(lang, "stats"), style = MaterialTheme.typography.title3) }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Stat(T.s(lang, "today"), zs.sumOf { it.today })
-                    Stat(T.s(lang, "week"), zs.sumOf { it.week })
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Stat(T.s(lang, "today"), zs.sumOf { it.today }, Modifier.weight(1f))
+                    Stat(T.s(lang, "week"), zs.sumOf { it.week }, Modifier.weight(1f))
                 }
             }
             items(zs.filter { it.week > 0 || it.count > 0 }.sortedByDescending { it.week }) { z ->
-                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(z.name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
+                Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(z.name, fontSize = 13.sp, lineHeight = 1.2.em, textAlign = TextAlign.Center)
                     Text("${z.today} · ${z.week}", fontSize = 13.sp, color = Color(LocalTh.current.text).copy(alpha = 0.65f))
                 }
             }
@@ -390,10 +464,10 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun Stat(label: String, n: Int) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("$n", fontSize = 26.sp, color = Color(LocalTh.current.accent))
-            Text(label, fontSize = 11.sp, color = Color(LocalTh.current.text).copy(alpha = 0.6f))
+    private fun Stat(label: String, n: Int, modifier: Modifier) {
+        Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+            FitText("$n", 26.sp, color = Color(LocalTh.current.accent))
+            Text(label, fontSize = 11.sp, color = Color(LocalTh.current.text).copy(alpha = 0.6f), textAlign = TextAlign.Center)
         }
     }
 
@@ -401,7 +475,7 @@ class MainActivity : ComponentActivity() {
     private fun SettingsPage(ui: WatchUi) {
         val lang = ui.view.lang
         val s = ui.settings
-        ScalingLazyColumn(Modifier.fillMaxSize()) {
+        Page {
             item { Text(T.s(lang, "settings"), style = MaterialTheme.typography.title3) }
             item {
                 val th = LocalTh.current
@@ -445,7 +519,7 @@ class MainActivity : ComponentActivity() {
     private fun Toggle(label: String, on: Boolean, set: (Boolean) -> Unit) {
         ToggleChip(
             checked = on, onCheckedChange = set,
-            label = { Text(label, maxLines = 2) },
+            label = { Text(label) },
             toggleControl = { androidx.wear.compose.material.Icon(imageVector = ToggleChipDefaults.switchIcon(on), contentDescription = null) },
             modifier = Modifier.fillMaxWidth(),
         )
@@ -455,31 +529,24 @@ class MainActivity : ComponentActivity() {
     private fun TargetEditor(ui: WatchUi, accent: Color, close: () -> Unit) {
         val lang = ui.view.lang
         val z = ui.view.active ?: return close()
-        Column(
-            Modifier.fillMaxSize().background(Color(LocalTh.current.bg).copy(alpha = 0.97f)).padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(z.name, fontSize = 12.sp, color = Color(LocalTh.current.text).copy(alpha = 0.65f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (z.target > 0) "${z.target}" else T.s(lang, "free"), fontSize = 34.sp, color = accent)
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                CompactChip(onClick = { store.setTarget(maxOf(0, z.target - 10)) }, label = { Text("−10") })
-                CompactChip(onClick = { store.setTarget(maxOf(0, z.target - 1)) }, label = { Text("−1") })
-                CompactChip(onClick = { store.setTarget(z.target + 1) }, label = { Text("+1") })
-                CompactChip(onClick = { store.setTarget(z.target + 10) }, label = { Text("+10") })
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                for (p in listOf(0, 33, 99, 100, 1000)) CompactChip(onClick = { store.setTarget(p) },
-                    label = { Text(if (p == 0) "∞" else "$p", fontSize = 11.sp) }, modifier = Modifier.width(36.dp))
-            }
-            CompactChip(onClick = close, label = { Text("✓") }, colors = ChipDefaults.chipColors(backgroundColor = accent, contentColor = Color.White))
+        BackHandler { close() }
+        fun set(n: Int): () -> Unit = { store.setTarget(maxOf(0, n)) }
+        Page(dialog = true) {
+            item { Text(z.name, Modifier.padding(horizontal = 24.dp), fontSize = 12.sp, color = Color(LocalTh.current.text).copy(alpha = 0.65f), textAlign = TextAlign.Center) }
+            item { FitText(if (z.target > 0) "${z.target}" else T.s(lang, "free"), 34.sp, Modifier.padding(horizontal = 16.dp), color = accent) }
+            item { ButtonRow(Triple("−1", accent, set(z.target - 1)), Triple("+1", accent, set(z.target + 1))) }
+            item { ButtonRow(Triple("−10", accent, set(z.target - 10)), Triple("+10", accent, set(z.target + 10))) }
+            item { ButtonRow(Triple("33", null, set(33)), Triple("99", null, set(99))) }
+            item { ButtonRow(Triple("100", null, set(100)), Triple("1000", null, set(1000))) }
+            item { ButtonRow(Triple("∞", null, set(0)), Triple("✓", accent, close)) }
         }
     }
 
     @Composable
     private fun Toast(text: String) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-            Text(text, modifier = Modifier.padding(bottom = 26.dp).background(Color(LocalTh.current.surface).copy(alpha = 0.95f)).padding(horizontal = 10.dp, vertical = 4.dp),
+        // centered: the bottom of a round screen is too narrow for a long message
+        Box(Modifier.fillMaxSize().padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+            Text(text, modifier = Modifier.background(Color(LocalTh.current.surface), RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
                 fontSize = 13.sp, textAlign = TextAlign.Center)
         }
     }
