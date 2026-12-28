@@ -9,6 +9,14 @@ paste into the Google Play "What's new" field and the App Store "What's New" sec
 
 ---
 
+## [2.0.2] — 2026-12-28 · versionCode 18
+
+- **Wear OS: black background in all 10 themes** (Google Play Wear quality WO-V13). Each theme
+  keeps its accent color and button shape; the five light themes now use light text on black.
+  The phone, Apple Watch, Huawei and Xiaomi apps look the same as before.
+
+**Store release note:** Watch app: every theme now uses a black background with your theme's accent color, easier to read and easier on the battery. Text stays fully readable with large system fonts, and the app icon shows at startup.
+
 ## [2.0.1] — 2026-12-24 · versionCode 17
 
 - **Wear OS: nothing is cut off with a large system font** (Google Play rejected 2.0.0 for this,

@@ -19,7 +19,7 @@ nearby and syncs both ways when the phone is back.
 | Voice commands (dictation) | ✓ | ✓ |
 | Haptics on tap, milestones (33/66/99/100/999/1000), target | ✓ | ✓ |
 | Keep the counter on screen | screen-on flag | mindfulness session (up to 1 h) |
-| The phone's 10 themes (colours), same as phone or chosen on the watch | ✓ | ✓ |
+| The phone's 10 themes, same as phone or chosen on the watch | accent colours on black (Play rule WO-V13) | full colours |
 | Ring and counter button follow the screen (circle on round watches, rounded rectangle on Apple Watch); ring as a line or 33 prayer beads | ✓ | ✓ |
 | Target reached / long press on the counter: "Start again?" | ✓ | ✓ |
 | Works offline, two-way sync | ✓ | ✓ |
