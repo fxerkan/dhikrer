@@ -1,9 +1,9 @@
 {
   "_note": "App Store 'What's New' per locale for the CURRENT release. Bump `version` + all notes each release (keep in sync with CHANGELOG's store note). The CI ios_prepare job (tools/asc_prepare_version.py) only writes these when `version` matches the build's MARKETING_VERSION, so stale notes are never shipped. Keys are App Store Connect locale codes.",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "notes": {
-    "en-US": "Watch app: every text stays fully readable with large system fonts, bigger buttons for setting the target, a scroll bar on the lists and the app icon at startup. Small fixes.",
-    "tr": "Saat uygulaması: büyük yazı boyutunda tüm metinler tam okunur, hedef ayarlama düğmeleri büyüdü, listelere kaydırma çubuğu ve açılışa uygulama simgesi eklendi. Küçük düzeltmeler.",
-    "ar": "تطبيق الساعة: تظهر كل النصوص كاملة مع الخط الكبير، وأزرار أكبر لضبط الهدف، وشريط تمرير في القوائم، وأيقونة التطبيق عند البدء. إصلاحات صغيرة."
+    "en-US": "Watch app: every theme now uses a black background with your theme's accent color, easier to read and easier on the battery. Text stays fully readable with large system fonts, and the app icon shows at startup.",
+    "tr": "Saat uygulaması: tüm temalar artık siyah zemin üzerinde, temanın kendi vurgu rengiyle; daha rahat okunur, pili daha az yorar. Büyük yazı boyutunda metinler tam okunur, açılışta uygulama simgesi görünür.",
+    "ar": "تطبيق الساعة: كل السمات الآن بخلفية سوداء مع لون السمة المميز، أسهل للقراءة وأخف على البطارية. تظهر النصوص كاملة مع الخط الكبير، وتظهر أيقونة التطبيق عند البدء."
   }
 }

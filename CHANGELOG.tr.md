@@ -9,6 +9,14 @@ Her sürümde ayrıca bir **Mağaza sürüm notu** vardır — düz metin, ≤50
 
 ---
 
+## [2.0.2] — 2026-12-28 · versionCode 18
+
+- **Wear OS: 10 temanın hepsinde siyah zemin** (Google Play Wear kalite kuralı WO-V13). Her tema
+  kendi vurgu rengini ve düğme biçimini koruyor; beş açık temada yazılar artık siyah üzerinde açık renk.
+  Telefon, Apple Watch, Huawei ve Xiaomi uygulamalarının görünümü değişmedi.
+
+**Mağaza sürüm notu:** Saat uygulaması: tüm temalar artık siyah zemin üzerinde, temanın kendi vurgu rengiyle; daha rahat okunur, pili daha az yorar. Büyük yazı boyutunda metinler tam okunur, açılışta uygulama simgesi görünür.
+
 ## [2.0.1] — 2026-12-24 · versionCode 17
 
 - **Wear OS: büyük sistem yazı boyutunda hiçbir metin kesilmiyor** (Google Play 2.0.0'ı bu yüzden

@@ -35,13 +35,15 @@ test('Huawei palette = phone palette', () => {
   assert.strictEqual(hw.next(c), '');
 });
 
-test('Wear OS and Apple Watch palettes = phone palette', () => {
+test('Wear OS (accents on black) and Apple Watch palettes = phone palette', () => {
   const kt = read('android/wear/src/main/java/com/fxerkan/zikirci/wear/core/Themes.kt');
   const sw = read('ios/App/DhikrerWatch/Themes.swift');
+  // Play Wear quality WO-V13: Wear OS keeps a black background in every theme
+  assert.ok(kt.includes('val bg: Long get() = 0xFF000000'), 'kotlin black background');
   for (const [id, t] of Object.entries(phone)) {
     const hex = (h) => h.slice(1).toUpperCase();
     const ktLine = kt.split('\n').find((l) => l.includes(`WatchTheme("${id}"`));
-    assert.ok(ktLine && ktLine.includes(`0xFF${hex(t.bg)}`) && ktLine.includes(`0xFF${hex(t.accent)}`) && ktLine.includes(`Shape.${t.shape.toUpperCase()}`) && ktLine.includes(String(t.dark)), `kotlin ${id}`);
+    assert.ok(ktLine && ktLine.includes(`0xFF${hex(t.accent)}`) && ktLine.includes(`Shape.${t.shape.toUpperCase()}`), `kotlin ${id}`);
     const swLine = sw.split('\n').find((l) => l.includes(`"${id}"`) && l.includes('WatchTheme('));
     assert.ok(swLine && swLine.includes(`0x${hex(t.bg)}`) && swLine.includes(`0x${hex(t.accent)}`) && swLine.includes(`.${t.shape}`) && swLine.includes(String(t.dark)), `swift ${id}`);
   }
