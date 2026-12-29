@@ -25,6 +25,7 @@
         </intent>
         <!-- Huawei watch link (Wear Engine) talks to the Huawei Health app -->
         <package android:name="com.huawei.health" />
+        <package android:name="com.huawei.hwid" /> <!-- HMS Core, needed for it on other brands' phones -->
     </queries>
 
     <application

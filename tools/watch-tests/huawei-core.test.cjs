@@ -32,3 +32,33 @@ test('feedback and phone snapshot parsing', () => {
   const f = c.fromPhone({ rev: 5, snapshot: { activeId: 4, milestones: { 33: true, 99: false }, zikirs: [{ id: 4, name: 'x', target: 100, count: 7 }] } });
   assert.equal(f.activeId, '4'); assert.deepEqual(f.milestones, [33]); assert.equal(f.zikirs[0].id, '4');
 });
+
+// ---- 1 KB messages (common/packet.js on the watch, WatchPacket.kt on the phone)
+const pm = { exports: {} };
+new Function('module', 'exports', fs.readFileSync(path.join(__dirname, '../../huawei/watch/entry/src/main/js/MainAbility/common/packet.js'), 'utf8')
+  .replace(/^export default \{/m, 'module.exports = {'))(pm, pm.exports);
+const packet = pm.exports;
+
+test('a long offline queue is sent in messages under 1 KB, oldest ops first', () => {
+  const q = new c.Queue([]);
+  for (let i = 0; i < 200; i++) q.push('select', String(1734500000000 + i), 1798534745961 + i);
+  const sent = [];
+  while (q.sealed.length) {
+    const b = packet.batch(q.sealed);
+    assert.ok(Buffer.byteLength(JSON.stringify({ type: 'ops', ops: b })) <= 1000);
+    b.forEach(o => sent.push(o.id)); q.ack(b.map(o => o.id));
+  }
+  assert.equal(new Set(sent).size, 200);
+  assert.equal(packet.batch([]).length, 0);
+});
+
+test('state pieces are joined in any order; a newer state replaces a half one', () => {
+  const full = JSON.stringify({ type: 'state', rev: 7, snapshot: { zikirs: [{ id: 1, name: 'Sübhanallah' }] }, acked: [] });
+  const p = (k, i, n, d) => ({ type: 'part', k, i, n, d });
+  assert.equal(packet.join(p(6, 0, 2, '{"old"')), null);
+  assert.equal(packet.join(p(7, 1, 2, full.slice(30))), null);
+  assert.equal(packet.join(p(7, 1, 2, full.slice(30))), null);
+  assert.deepEqual(packet.join(p(7, 0, 2, full.slice(0, 30))), JSON.parse(full));
+  assert.deepEqual(packet.join({ type: 'state', rev: 8 }), { type: 'state', rev: 8 });
+  assert.equal(packet.join(null), null);
+});

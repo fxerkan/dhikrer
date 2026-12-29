@@ -1,5 +1,6 @@
 package com.fxerkan.zikirci
 
+import android.app.Activity
 import android.content.Context
 import android.webkit.JavascriptInterface
 import com.google.android.gms.wearable.DataEvent
@@ -33,11 +34,31 @@ object WearSync {
     private const val K_PENDING = "pending"
     private const val K_STATE = "state"
     private const val K_ACKED = "acked"
+    private const val K_LAST_IN = "lastIn"
 
     private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    /** Extra watch transport (Huawei Wear Engine, src/huawei); gets every state push. */
-    @Volatile var extra: ((Context, String) -> Unit)? = null
+    /** Second watch transport (Huawei Wear Engine, src/huawei); gets every state push. */
+    @Volatile var link: WatchLink? = null
+
+    fun lastState(c: Context): String? = prefs(c).getString(K_STATE, null)
+
+    // ---- for the watch card in Settings (assets/app/watch-card.js)
+    @Volatile private var wearNames = ""
+    fun status(c: Context): String = JSONObject()
+        .put("huawei", link?.status() ?: JSONObject.NULL)
+        .put("wear", wearNames)
+        .put("lastIn", prefs(c).getLong(K_LAST_IN, 0)).toString()
+
+    /** Look for watches again; the answers show up in status(). */
+    fun refresh(c: Context) {
+        link?.refresh()
+        try {
+            Wearable.getNodeClient(c.applicationContext).connectedNodes
+                .addOnSuccessListener { l -> wearNames = l.joinToString(", ") { it.displayName } }
+                .addOnFailureListener { wearNames = "" }
+        } catch (e: Exception) { /* no Play services */ }
+    }
 
     /** Send the snapshot (built by sync.js) to every connected watch. */
     fun pushState(c: Context, json: String) {
@@ -47,7 +68,7 @@ object WearSync {
             req.dataMap.putString("json", json)
             Wearable.getDataClient(c.applicationContext).putDataItem(req.asPutDataRequest().setUrgent())
         } catch (e: Exception) { /* no Play services / no watch */ }
-        try { extra?.invoke(c.applicationContext, json) } catch (e: Exception) {}
+        try { link?.send(json) } catch (e: Exception) {}
     }
 
     /** Return and clear the ops kept while the web app was closed. */
@@ -76,7 +97,8 @@ object WearSync {
             acked.add(id)
         }
         while (acked.size > 400) acked.remove(acked.first())
-        p.edit().putString(K_PENDING, pending.toString()).putString(K_ACKED, JSONArray(acked.toList()).toString()).apply()
+        p.edit().putString(K_PENDING, pending.toString()).putString(K_ACKED, JSONArray(acked.toList()).toString())
+            .putLong(K_LAST_IN, System.currentTimeMillis()).apply()
 
         if (MainActivity.isAlive()) MainActivity.pullWatchOps()
         // Answer the watch now from the cached snapshot so it shows the right numbers;
@@ -119,8 +141,20 @@ object WearSync {
     }
 }
 
-/** JS interface "ZikirWear" used by assets/app/sync.js. */
-class WearBridge(private val c: Context) {
+/** A watch transport next to the Data Layer (HuaweiLink). */
+interface WatchLink {
+    fun send(stateJson: String)
+    fun refresh()
+    fun connect(a: Activity)
+    fun status(): JSONObject
+}
+
+/** JS interface "ZikirWear" used by assets/app/sync.js and watch-card.js. */
+class WearBridge(private val a: Activity) {
+    private val c = a.applicationContext
+    @JavascriptInterface fun watchStatus(): String = WearSync.status(c)
+    @JavascriptInterface fun refreshWatch() = WearSync.refresh(c)
+    @JavascriptInterface fun connectWatch() { WearSync.link?.connect(a) }
     @JavascriptInterface fun pushState(json: String) = WearSync.pushState(c, json)
     @JavascriptInterface fun takePending(): String? = WearSync.takePending(c)
 }

@@ -128,7 +128,8 @@ Wear OS must share the phone's applicationId and signing key. The Apple Watch Xc
 is added once on the Mac (steps in `docs/watch.md`). Huawei Watch GT: `huawei/watch/`
 (lite-wearable JS, third copy of the core rules in `common/core.js`) plus
 `android/app/src/huawei/java/HuaweiLink.kt`, built only when `android/huawei.properties`
-exists. Tests: `npm run test:watch`, `./gradlew :wear:test`.
+exists; messages there stay under 1 KB (`WatchPacket.kt` / `common/packet.js`). Settings > Watch
+card: `assets/app/watch-card.js`. Tests: `npm run test:watch`, `./gradlew :wear:test`.
 
 ## Roadmap (planned, not yet built)
 

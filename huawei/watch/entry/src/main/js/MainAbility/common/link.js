@@ -8,8 +8,12 @@
 // Messages are the same JSON as the other watches (docs/watch.md):
 //   watch -> phone  {"type":"ops","ops":[...]}
 //   phone -> watch  {"type":"state", v, rev, snapshot, acked}
+// Wear Engine takes at most 1 KB per message. The watch sends its queue a few ops at a time (the
+// phone acknowledges them, then store.onState sends the rest); a long state arrives in pieces:
+//   phone -> watch  {"type":"part", k, i, n, d}  (WatchPacket.kt)
 import wearengine from '@system.wearengine';
 import { P2pClient, Message, Builder } from '../wearengine/wearengine';
+import packet from './packet.js';
 
 var PHONE_PKG = 'com.fxerkan.dhikrer';
 // SHA-256 of the phone app's signing certificate (lowercase hex, no colons). Keep in step with
@@ -30,7 +34,7 @@ export default {
       wearengine.subscribeMsg({
         success: function (data) {
           if (!data || data.isRegister || data.isFileType || !data.message) return;
-          var m = json(data.message);
+          var m = packet.join(json(data.message));
           if (m && m.type === 'state') store.onState(m);
         },
         fail: function () {}
@@ -39,14 +43,14 @@ export default {
     } catch (e) { client = null; }
   },
   /** Ask the phone for a fresh snapshot (and hand over anything unsent). */
-  hello: function (store) { this.raw({ type: 'ops', ops: store.queue.sealed }); },
-  send: function (store) { this.raw({ type: 'ops', ops: store.queue.sealed }); },
+  hello: function (store) { this.raw({ type: 'ops', ops: packet.batch(store.queue.sealed) }); },
+  send: function (store) { this.raw({ type: 'ops', ops: packet.batch(store.queue.sealed) }); },
   /** "Sync with phone": send now and report 'ok', 'fail' or 'noLink' (no Wear Engine on this watch). */
   ping: function (store, cb) {
     if (!client) { cb('noLink'); return; }
     var done = false, end = function (r) { if (!done) { done = true; cb(r); } };
     setTimeout(function () { end('fail'); }, 8000);
-    this.raw({ type: 'ops', ops: store.queue.sealed }, function () { end('ok'); }, function () { end('fail'); });
+    this.raw({ type: 'ops', ops: packet.batch(store.queue.sealed) }, function () { end('ok'); }, function () { end('fail'); });
   },
   raw: function (obj, ok, bad) {
     if (!client) { if (bad) bad(); return; }

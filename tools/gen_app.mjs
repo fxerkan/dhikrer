@@ -132,7 +132,7 @@ if (!scriptBlock.includes('componentDidMount(){')) throw new Error('could not lo
 scriptBlock = scriptBlock.replace('componentDidMount(){', 'componentDidMount(){window.__zkApp=this;');
 const voice = ['text', 'g2p', 'commands', 'dsp', 'bridge', 'i18n-more', 'engine', 'ui', 'tts-gallery']
   .map(n => `<script src="voice/${n}.js"></script>`).join('\n')
-  + '\n<script src="sync.js"></script>'; // watch sync (docs/watch.md)
+  + '\n<script src="sync.js"></script>\n<script src="watch-card.js"></script>'; // watch sync + its Settings card (docs/watch.md)
 
 // native bridge: mirror counter state to native, and let native drive taps
 const bridge = `<script>
