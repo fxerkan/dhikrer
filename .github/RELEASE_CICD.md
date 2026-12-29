@@ -9,6 +9,9 @@
 - **Actions tab → Run workflow** (manual) → **dry run by default**: builds + signs + uploads
   the `.aab`/`.ipa` as workflow artifacts but does **not** touch the stores. Tick the
   **publish** box to actually upload.
+- **Only HUAWEI AppGallery** (its job is separate): tick **huawei_only**. Without **publish** it
+  prints the review state; with it, it uploads and submits, and stops early while AppGallery
+  still has the previous version in review (`gh workflow run release.yml -f huawei_only=true -f publish=true`).
 
 ## Where the secrets live
 

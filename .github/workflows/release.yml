@@ -20,6 +20,10 @@ on:
         description: "Skip the iOS jobs (e.g. re-publishing only Android after iOS already shipped this build)."
         type: boolean
         default: false
+      huawei_only:
+        description: "Only HUAWEI AppGallery (skip Play + iOS). Without 'publish' it prints the review state and does a dry-run build."
+        type: boolean
+        default: false
       play_hold_review:
         description: "After a Play rejection: upload only, then press 'Send for review' in Play Console (Google refuses automatic review then)."
         type: boolean
@@ -31,12 +35,12 @@ env:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # Android → Google Play production (phone + Wear OS) and HUAWEI AppGallery
+  # Android → Google Play production (phone + Wear OS)
   # ---------------------------------------------------------------------------
   android:
     runs-on: ubuntu-latest
     # Skip on a manual "ios_only" re-publish; tag pushes always build both.
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.ios_only) }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.ios_only || inputs.huawei_only)) }}
     steps:
       - uses: actions/checkout@v7
 
@@ -117,6 +121,56 @@ jobs:
           whatsNewDirectory: whatsnew
           changesNotSentForReview: ${{ inputs.play_hold_review || false }}
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dhikrer-android-aab
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/wear/build/outputs/bundle/release/wear-release.aab
+
+  # ---------------------------------------------------------------------------
+  # Android → HUAWEI AppGallery. Its own job: a failure here never blocks Play, and it can
+  # be repeated alone (re-running the Play upload fails on a duplicate versionCode).
+  # ---------------------------------------------------------------------------
+  huawei:
+    runs-on: ubuntu-latest
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.ios_only) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Read only. AppGallery refuses changes while a version is in review, so stop here then.
+      - name: AppGallery review state
+        env:
+          HUAWEI_AGC_SERVICE_ACCOUNT_JSON: ${{ secrets.HUAWEI_AGC_SERVICE_ACCOUNT_JSON }}
+        run: |
+          pip install -q cryptography
+          python3 tools/agc_publish.py --status ${{ env.PUBLISH == 'true' && '--require-editable' || '' }}
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # Decode the signing keystore + write keystore.properties (both gitignored in the repo).
+      - name: Restore signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > android/zikirci-release.jks
+          cat > android/keystore.properties <<EOF
+          storeFile=zikirci-release.jks
+          storePassword=$STORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+
+      # sherpa-onnx native libraries for natural voices are not in git (docs/offline-tts.md)
+      - name: Fetch sherpa-onnx
+        run: sh tools/tts/fetch-sherpa.sh
+
       # AppGallery gets an APK of the phone app with the Huawei watch link (huawei.properties).
       - name: Build Huawei APK
         env:
@@ -133,23 +187,19 @@ jobs:
         env:
           HUAWEI_AGC_SERVICE_ACCOUNT_JSON: ${{ secrets.HUAWEI_AGC_SERVICE_ACCOUNT_JSON }}
         run: |
-          pip install -q cryptography
           python3 tools/agc_publish.py "$RUNNER_TEMP"/Zikirci-Dhikrer-*-huawei.apk
 
       - uses: actions/upload-artifact@v7
         with:
-          name: dhikrer-android-aab
-          path: |
-            android/app/build/outputs/bundle/release/app-release.aab
-            android/wear/build/outputs/bundle/release/wear-release.aab
-            ${{ runner.temp }}/Zikirci-Dhikrer-*-huawei.apk
+          name: dhikrer-huawei-apk
+          path: ${{ runner.temp }}/Zikirci-Dhikrer-*-huawei.apk
 
   # ---------------------------------------------------------------------------
   # iOS → App Store Connect (TestFlight / App Store)
   # ---------------------------------------------------------------------------
   ios:
     runs-on: macos-15
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.android_only) }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.android_only || inputs.huawei_only)) }}
     steps:
       - uses: actions/checkout@v7
 
