@@ -55,7 +55,9 @@ android {
         // (com.fxerkan.dhikrer.dev) so testing on a real phone never wipes its data.
         debug { if (project.hasProperty("devSuffix")) applicationIdSuffix = ".dev" }
         release {
-            isMinifyEnabled = false
+            // R8: Google Play wants >= 25% optimized / obfuscated / shrunk code from February 2027.
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
