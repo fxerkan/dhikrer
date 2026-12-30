@@ -123,7 +123,10 @@ object WearSync {
         when (op.optString("kind")) {
             "add" -> if (z != null) {
                 val n = op.optInt("n"); val count = z.optInt("count"); val target = z.optInt("target")
-                if (n > 0) {
+                if (op.has("to")) {
+                    z.put("count", maxOf(0, op.optInt("to")))
+                    if (n > 0) { z.put("today", z.optInt("today") + n); z.put("week", z.optInt("week") + n) }
+                } else if (n > 0) {
                     val k = if (target > 0) minOf(n, maxOf(0, target - count)) else n
                     z.put("count", count + k); z.put("today", z.optInt("today") + k); z.put("week", z.optInt("week") + k)
                 } else if (n < 0) z.put("count", maxOf(0, count + n))

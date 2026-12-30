@@ -62,3 +62,13 @@ test('state pieces are joined in any order; a newer state replaces a half one', 
   assert.deepEqual(packet.join({ type: 'state', rev: 8 }), { type: 'state', rev: 8 });
   assert.equal(packet.join(null), null);
 });
+
+test('the watch keeps showing its own value over a newer phone snapshot until the phone answers', () => {
+  const q = new c.Queue([]);
+  q.add('1', 1, 1, 8); q.add('1', 1, 2, 9); q.seal();
+  assert.deepEqual([q.sealed[0].n, q.sealed[0].to, q.sealed[0].at], [2, 9, 2]);
+  const b = c.defaults('tr'); b.zikirs[1].count = 20;
+  assert.equal(c.view(b, q.all()).zikirs[1].count, 9);
+  q.ack([q.sealed[0].id]);
+  assert.equal(c.view(b, q.all()).zikirs[1].count, 20);
+});

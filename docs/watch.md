@@ -45,7 +45,7 @@ the watch's speech input (usually through the phone or the internet); counting i
 phone -> watch   state  {v:1, rev, snapshot:{activeId, lang, dark, theme, accent, haptic,
                                              milestones, zikirs:[{id,name,target,count,pinned,today,week}]},
                          acked:[opId, ...]}
-watch -> phone   ops    [{id, t, kind: add|reset|setTarget|select|create, zikirId, n?, target?, name?}, ...]
+watch -> phone   ops    [{id, t, kind: add|reset|setTarget|select|create, zikirId, n?, to?, at?, target?, name?}, ...]
 ```
 
 * The watch shows **phone snapshot + its unacknowledged ops**. Taps on one dhikr are
@@ -54,8 +54,12 @@ watch -> phone   ops    [{id, t, kind: add|reset|setTarget|select|create, zikirI
 * The phone applies each op id **once** (`assets/app/sync.js`, ids kept in localStorage
   `zikirci-sync-v1`), through the same data a finger tap uses: counts stop at the target
   and each counted tap is written to the statistics log with the watch's time.
+* Huawei and Xiaomi watches add `to` (the value their counter shows after the taps) and `at` (time of
+  the last tap) to `add`. The phone then takes that value instead of adding the difference, unless
+  the same dhikr was counted on the phone after `at`; every tap still goes to the statistics. Phone
+  apps up to 2.0.4 ignore `to` and add `n`.
 * The phone answers with a fresh snapshot listing the ids it applied; the watch drops them.
-  Counting on both sides while apart simply adds up. A dhikr made on the watch gets a
+  Wear OS and Apple Watch send no `to`: counting on both sides while apart adds up there. A dhikr made on the watch gets a
   timestamp id, like one made on the phone.
 * When the phone app is closed, native code keeps the ops (`WearSync.kt` /
   `WatchSync` in `ZikirWatchPlugin.swift`), applies them to the last snapshot so the

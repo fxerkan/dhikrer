@@ -29,7 +29,10 @@ function apply(s, op) {
   switch (op.kind) {
     case 'add':
       if (!z) break;
-      if (op.n > 0) {
+      if (op.to !== undefined) { // the counter's value itself, not the difference
+        z.count = Math.max(0, op.to | 0);
+        if (op.n > 0) { z.today = (z.today || 0) + op.n; z.week = (z.week || 0) + op.n; }
+      } else if (op.n > 0) {
         var k = z.target > 0 ? Math.min(op.n, Math.max(0, z.target - z.count)) : op.n;
         z.count += k; z.today = (z.today || 0) + k; z.week = (z.week || 0) + k;
       } else if (op.n < 0) z.count = Math.max(0, z.count + op.n);
@@ -76,11 +79,13 @@ function newId(now) { seq = (seq + 1) % 100000; return 'h' + now.toString(36) + 
 /** Queue with tap coalescing: quick taps stay in an unsent draft; seal() freezes it. */
 function Queue(sealed) { this.sealed = sealed || []; this.draft = null; }
 Queue.prototype.all = function () { return this.draft ? this.sealed.concat([this.draft]) : this.sealed.slice(); };
-Queue.prototype.add = function (zikirId, n, now) {
+/** n = taps made, to = the value the counter shows after them, at = time of the last tap. */
+Queue.prototype.add = function (zikirId, n, now, to) {
   var d = this.draft;
-  if (d && d.kind === 'add' && String(d.zikirId) === String(zikirId) && (d.n > 0) === (n > 0)) { d.n += n; return; }
+  if (d && d.kind === 'add' && String(d.zikirId) === String(zikirId) && (d.n > 0) === (n > 0)) { d.n += n; if (to !== undefined) { d.to = to; d.at = now; } return; }
   this.seal();
   this.draft = { id: newId(now), t: now, kind: 'add', zikirId: String(zikirId), n: n };
+  if (to !== undefined) { this.draft.to = to; this.draft.at = now; }
 };
 Queue.prototype.push = function (kind, zikirId, now, target, name) {
   this.seal();

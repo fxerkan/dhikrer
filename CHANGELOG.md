@@ -9,10 +9,15 @@ paste into the Google Play "What's new" field and the App Store "What's New" sec
 
 ---
 
-## [2.0.4] — unreleased · versionCode 20
+## [2.0.5] — unreleased · versionCode 21
 
-(2.0.3 / 19 went to Play internal testing only.)
+(2.0.3 / 19 and 2.0.4 / 20 went to Play internal testing only.)
 
+- **Huawei Watch GT: counts made on the watch reach the phone.** The watch sends one message at a
+  time, waits until the signing key is set, and tries it in upper and lower case.
+- **The counter's value is synced instead of the difference** (Huawei, Xiaomi): counting goes on from
+  there on either device. If both counted while apart, the last one counted on decides the count;
+  taps on the watch still go to the statistics.
 - **New: Watch section in Settings** (Android): the paired watch, connected or not, last sync, and
   what to do when something is missing.
 - **Huawei Watch GT syncs with the Google Play app too.** Until now only the AppGallery build had the
