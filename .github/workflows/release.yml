@@ -20,6 +20,11 @@ on:
         description: "Skip the iOS jobs (e.g. re-publishing only Android after iOS already shipped this build)."
         type: boolean
         default: false
+      ios_runner:
+        description: "iOS runner. macos-26 (arm64) / macos-26-intel (x64) = Xcode 26, accepted until April 2027; xcode-27 = iOS 27 SDK. Switch when GitHub has no arm64 capacity."
+        type: choice
+        default: macos-26-intel
+        options: [macos-26-intel, macos-26, xcode-27]
       huawei_only:
         description: "Only HUAWEI AppGallery (skip Play + iOS). Without 'publish' it prints the review state and does a dry-run build."
         type: boolean
@@ -210,24 +215,28 @@ jobs:
   # iOS → App Store Connect (TestFlight / App Store)
   # ---------------------------------------------------------------------------
   ios:
-    runs-on: macos-15
+    # Tag pushes use repo variable IOS_RUNNER if set (gh variable set IOS_RUNNER -b xcode-27), else macos-26-intel (x64: GitHub arm64 macOS runners are capacity-constrained).
+    runs-on: ${{ inputs.ios_runner || vars.IOS_RUNNER || 'macos-26-intel' }}
     if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.android_only || inputs.huawei_only)) }}
     steps:
       - uses: actions/checkout@v7
 
-      # App Store Connect rejects builds made with an SDK older than iOS 26
-      # (Xcode 26+). The macos-15 image defaults to Xcode 16.4, so pick the
-      # newest Xcode 26.x explicitly and fail loudly if the runner lacks it.
-      - name: Select Xcode 26+
+      # Newest stable Xcode 27.x if the runner has it (xcode-27 image), else newest 26.x (macos-26).
+      # From April 2027 App Store Connect requires the iOS 27 SDK (ITMS-90725): switch to xcode-27 then.
+      - name: Select Xcode
         run: |
-          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          ls -d /Applications/Xcode*.app
+          pick() { ls -d /Applications/Xcode_$1*.app 2>/dev/null | grep -v -i -E "beta|release_candidate|_rc" | sort -V | tail -1; }
+          XC=$(pick 27)
           if [ -z "$XC" ]; then
-            echo "No Xcode 26.x on this runner. Installed Xcodes:"; ls -d /Applications/Xcode_*.app
-            exit 1
+            XC=$(pick 26)
+            [ -z "$XC" ] && { echo "No Xcode 27.x or 26.x on this runner"; exit 1; }
+            echo "::warning::No Xcode 27 here, building with $XC. App Store requires the iOS 27 SDK from April 2027 (ITMS-90725)."
           fi
           echo "Selecting $XC"
           sudo xcode-select -s "$XC/Contents/Developer"
           xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
       - uses: actions/setup-node@v7
         with:
