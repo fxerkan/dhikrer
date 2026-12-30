@@ -13,6 +13,13 @@ Her sürümde ayrıca bir **Mağaza sürüm notu** vardır — düz metin, ≤50
 
 (2.0.3 / 19 yalnızca Play dahili testine gitti.)
 
+- **Yeni telefonda uygulama kendi dilinle açılır.** İlk açılışta telefonun dili seçilir (uygulamanın 5
+  dilinden biri değilse İngilizce); örnek zikirler ve hatırlatıcılar da o dildedir. Şimdiye kadar hep
+  Türkçe açılıyordu. Mevcut kullanıcılarda bir şey değişmez.
+- **Yeni: Ayarlar'dan Zikirci'yi paylaş.** Android'de ayrıca tek dokunuşla Google Play puanlama
+  penceresi; en fazla 120 günde bir ve yalnız bir hedef tamamlandığında çıkar.
+- **Android ve Wear OS derlemeleri R8 ile küçültüldü** (optimizasyon %71, karartma %73, küçültme %71;
+  Wear OS %96/98/97). Google Play Şubat 2027'den itibaren en az %25 istiyor.
 - **Yeni: Ayarlar'da Saat bölümü** (Android): eşleşen saat, bağlı olup olmadığı, son eşitleme ve
   eksik bir şey varsa ne yapılacağı.
 - **Huawei Watch GT artık Google Play sürümüyle de eşitleniyor.** Bugüne kadar bağlantı yalnızca

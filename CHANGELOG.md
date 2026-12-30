@@ -13,6 +13,13 @@ paste into the Google Play "What's new" field and the App Store "What's New" sec
 
 (2.0.3 / 19 went to Play internal testing only.)
 
+- **New phones start in your own language.** On first start the app now opens in the phone's language
+  (English when it isn't one of the app's 5), with sample dhikrs and reminders in that language.
+  Until now it always opened in Turkish. Existing users see no change.
+- **New: share Dhikrer** from Settings, and on Android a one-tap Google Play rating sheet that appears
+  at most once every 120 days, only after a finished target.
+- **Android and Wear OS builds are optimized with R8** (optimization 71%, obfuscation 73%, shrinking
+  71%; Wear OS 96/98/97%). Google Play asks for at least 25% from February 2027.
 - **New: Watch section in Settings** (Android): the paired watch, connected or not, last sync, and
   what to do when something is missing.
 - **Huawei Watch GT syncs with the Google Play app too.** Until now only the AppGallery build had the

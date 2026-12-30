@@ -61,6 +61,20 @@ volume key — you focus on the dhikr, let Dhikrer handle the counting.
 
 ---
 
+## Play'e giden liste / What Play gets
+
+Play listesinin kaynağı `store/android/listings/<play-dili>.json` (16 dil: başlık, kısa ve tam açıklama,
+video, görseller). Yukarıdaki iki metin eski elle yapıştırma sürümüdür.
+
+- `python3 tools/play_listing.py check` karakter sınırlarını denetler (ağ yok).
+- `python3 tools/play_listing.py push` Google'a doğrulatır, **yayınlamaz**; `push --commit` incelemeye gönderir.
+- Görseller: `node tools/play_shots.mjs` → `store/android/play/<dil>/1-8.jpg` (1080x1920) ve `feature.jpg`
+  (tr, en, ar, id, hi). Öteki diller varsayılan dilin (en-US) görsellerini gösterir.
+- Tanıtım videosu: `node tools/play_video.mjs en|tr out.mp4` (1920x1080, yaklaşık 32 sn). Play yalnız YouTube
+  bağlantısı alır; bağlantı JSON'daki `video` alanına yazılır, videoda reklam kapalı olmalı.
+- Hint, Urdu, Bengal, Fars, Endonezya, Malay, Azeri, Arnavut, Svahili, Rusça, Almanca, Fransızca ve
+  Felemenkçe metinleri ana dili olan biri henüz okumadı.
+
 ## Görseller / Assets
 
 Tüm metin **tek kaynak** `store/shared/copy.json`. Üretim: `node tools/gen_app.mjs .`

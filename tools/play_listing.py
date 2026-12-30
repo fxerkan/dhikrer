@@ -82,6 +82,8 @@ def main():
                     for p, f in zip(paths, files):
                         call("POST", f"{UP}/{e.split('/')[-1]}/listings/{lang}/{typ}?uploadType=media", f, "image/png" if p.endswith("png") else "image/jpeg")
                 print("set", lang)
+            # languages without their own text or images see the default one, so it is English
+            call("PATCH", e + "/details", {"defaultLanguage": "en-US", "contactWebsite": "https://dhikrer.fxerkan.com/"})
             call("POST", e + ":validate")
             print("Google validated the edit.")
             if "--commit" in sys.argv:
