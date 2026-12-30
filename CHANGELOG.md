@@ -14,7 +14,7 @@ paste into the Google Play "What's new" field and the App Store "What's New" sec
 (2.0.3 / 19 went to Play internal testing only.)
 
 - **New phones start in your own language.** On first start the app now opens in the phone's language
-  (English when it isn't one of the app's 5), with sample dhikrs and reminders in that language.
+  (English when it isn't one of the app's 6), with sample dhikrs and reminders in that language.
   Until now it always opened in Turkish. Existing users see no change.
 - **New: share Dhikrer** from Settings, and on Android a one-tap Google Play rating sheet that appears
   at most once every 120 days, only after a finished target.

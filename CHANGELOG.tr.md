@@ -13,7 +13,7 @@ Her sürümde ayrıca bir **Mağaza sürüm notu** vardır — düz metin, ≤50
 
 (2.0.3 / 19 yalnızca Play dahili testine gitti.)
 
-- **Yeni telefonda uygulama kendi dilinle açılır.** İlk açılışta telefonun dili seçilir (uygulamanın 5
+- **Yeni telefonda uygulama kendi dilinle açılır.** İlk açılışta telefonun dili seçilir (uygulamanın 6
   dilinden biri değilse İngilizce); örnek zikirler ve hatırlatıcılar da o dildedir. Şimdiye kadar hep
   Türkçe açılıyordu. Mevcut kullanıcılarda bir şey değişmez.
 - **Yeni: Ayarlar'dan Zikirci'yi paylaş.** Android'de ayrıca tek dokunuşla Google Play puanlama
