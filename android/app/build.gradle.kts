@@ -87,6 +87,8 @@ dependencies {
     if (huaweiWatch) implementation("com.huawei.hms:wearengine:5.0.3.300")
     // new-version reminder: asks Google Play whether a newer version is live (update.js)
     implementation("com.google.android.play:app-update:2.1.0")
+    // Google Play's own rating sheet, asked for at a good moment (review.js)
+    implementation("com.google.android.play:review:2.0.2")
     // on-device AI for spoken commands the parser does not know (Gemini Nano, no internet): DeviceAi.kt
     implementation("com.google.mlkit:genai-prompt:1.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")

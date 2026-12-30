@@ -312,6 +312,32 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        /** Google Play's in-app rating sheet (review.js decides when). Google limits how often it
+         *  appears and does not say whether it did; off Play nothing happens. */
+        @JavascriptInterface
+        fun askReview() {
+            runOnUiThread {
+                try {
+                    val m = com.google.android.play.core.review.ReviewManagerFactory.create(this@MainActivity)
+                    m.requestReviewFlow().addOnSuccessListener { info ->
+                        if (!isFinishing && resumed) m.launchReviewFlow(this@MainActivity, info)
+                    }
+                } catch (e: Exception) { /* no Play services */ }
+            }
+        }
+
+        /** "Share the app" in Settings: the system share sheet. */
+        @JavascriptInterface
+        fun share(text: String) {
+            runOnUiThread {
+                try {
+                    startActivity(android.content.Intent.createChooser(
+                        android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                            .putExtra(android.content.Intent.EXTRA_TEXT, text), null))
+                } catch (e: Exception) { /* nothing to share with */ }
+            }
+        }
+
         @JavascriptInterface
         fun restore(): String =
             try { File(filesDir, BACKUP_FILE).let { if (it.exists()) it.readText() else "" } }

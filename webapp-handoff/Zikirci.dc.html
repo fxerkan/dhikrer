@@ -567,6 +567,13 @@ input[type=range]{accent-color:var(--color-accent);width:100%}
           <i class="ph ph-caret-right" style="font-size:16px;color:color-mix(in srgb,var(--color-text) 45%, transparent)"></i>
         </div>
       </div>
+      <div class="card" onClick="{{ shareApp }}" style="box-shadow:var(--shadow-sm);cursor:pointer" style-hover="border-color:var(--color-accent)">
+        <div style="display:flex;align-items:center;gap:10px">
+          <i class="ph ph-share-network" style="color:var(--color-accent);font-size:19px"></i>
+          <div style="flex:1"><div style="font-weight:600;font-size:14px">{{ t.paylas }}</div><div style="font-size:11.5px;color:color-mix(in srgb,var(--color-text) 55%, transparent)">{{ t.paylasD }}</div></div>
+          <i class="ph ph-caret-right" style="font-size:16px;color:color-mix(in srgb,var(--color-text) 45%, transparent)"></i>
+        </div>
+      </div>
       <div style="text-align:center;font-size:11px;color:color-mix(in srgb,var(--color-text) 40%, transparent);padding:4px 0 8px"><span style="font-weight:700;color:color-mix(in srgb,var(--color-text) 60%, transparent)">{{ appHead }}<span style="color:var(--color-accent)">{{ appTail }}</span></span>{{ t.dev }}<a href="https://fxerkan.com" style="color:var(--color-accent);text-decoration:none;font-weight:600">@FXerkan</a></div>
     </div>
   </sc-if>
@@ -750,7 +757,7 @@ const L = {
     vibStil:'Titreşim Şekli',kisa:'Kısa',cift:'Çift',uzun:'Uzun',
     siddet:'Titreşim Şiddeti',hafif:'Hafif',guclu:'Güçlü',
     hedefTamam:'Hedef Tamamlandı',bin:'bin',tamamlandi:'tamamlandı',aktifHatir:'hatırlatıcı aktif',
-    yardim:'Yardım & Destek',yardimD:'Bize e-posta gönderin',puanla:'Mağazada Puan Verin',puanlaD:'5 yıldız çok sevindirir',
+    yardim:'Yardım & Destek',yardimD:'Bize e-posta gönderin',puanla:'Mağazada Puan Verin',puanlaD:'5 yıldız çok sevindirir',paylas:'Zikirci\'yi Paylaş',paylasD:'Ailene ve arkadaşlarına gönder',paylasM:'Zikirci: reklamsız zikirmatik ve dijital tesbih',
     her100:'Her 100',
     dev:' · v1.0 · ',
     dayRows:['Pzt','Çar','Cum'],
@@ -792,7 +799,7 @@ const L = {
     vibStil:'Vibration Style',kisa:'Short',cift:'Double',uzun:'Long',
     siddet:'Vibration Intensity',hafif:'Light',guclu:'Strong',
     hedefTamam:'Target Completed',bin:'k',tamamlandi:'completed',aktifHatir:'reminders active',
-    yardim:'Help & Support',yardimD:'Send us an email',puanla:'Rate on Store',puanlaD:'A 5-star rating helps a lot',
+    yardim:'Help & Support',yardimD:'Send us an email',puanla:'Rate on Store',puanlaD:'A 5-star rating helps a lot',paylas:'Share Dhikrer',paylasD:'Send it to family and friends',paylasM:'Dhikrer: ad-free tasbih and dhikr counter',
     her100:'Every 100',
     dev:' · v1.0 · ',
     dayRows:['Mon','Wed','Fri'],
@@ -808,24 +815,35 @@ function morphPoly(k){
   }
   return `polygon(${pts.join(',')})`;
 }
+// First start (nothing saved yet): the phone's language when the app speaks it, English otherwise,
+// with the sample dhikrs written the way that language writes them.
+const LANG0=(()=>{const l=((typeof navigator!=='undefined'&&navigator.language)||'en').slice(0,2).toLowerCase(),k=l==='in'?'id':l;return L[k]?k:'en'})();
+const FIRST={
+  tr:{z:['Zikir','Sübhanallah','Elhamdülillah','Allahu Ekber','La ilahe illallah','Estağfirullah'],r:['Sabah','Öğle','Yatsı']},
+  en:{z:['Dhikr','Subhanallah','Alhamdulillah','Allahu Akbar','La ilaha illallah','Astaghfirullah'],r:['Morning','Noon','Night']},
+  ar:{z:['ذِكر','سبحان الله','الحمد لله','الله أكبر','لا إله إلا الله','أستغفر الله'],r:['الصباح','الظهر','العشاء']},
+  id:{z:['Dzikir','Subhanallah','Alhamdulillah','Allahu Akbar','La ilaha illallah','Astaghfirullah'],r:['Pagi','Siang','Malam']},
+  hi:{z:['ज़िक्र','सुब्हान अल्लाह','अल्हम्दुलिल्लाह','अल्लाहु अकबर','ला इलाहा इल्लल्लाह','अस्तग़फ़िरुल्लाह'],r:['सुबह','दोपहर','रात']},
+  zh:{z:['赞念','Subhanallah','Alhamdulillah','Allahu Akbar','La ilaha illallah','Astaghfirullah'],r:['早晨','中午','晚上']}};
+const D0=FIRST[LANG0]||FIRST.en;
 class Component extends DCLogic {
   constructor(props){
     super(props);
     let saved=null; try{saved=JSON.parse(localStorage.getItem('zikirci-v1'))}catch(e){}
     this.state=Object.assign({
-      tab:'sayac',theme:this.props.defaultTheme??'nocturne',lang:this.props.defaultLang??'tr',
+      tab:'sayac',theme:this.props.defaultTheme??'nocturne',lang:LANG0,
       zikirs:[
-        {id:100,name:'Zikir',target:99,count:0,cat:'daily',sound:'soft',vib:{on:true,style:'kisa',str:'orta'},pinned:true},
-        {id:1,name:'Sübhanallah',target:33,count:0,cat:'daily',sound:'soft',vib:{on:true,style:'kisa',str:'orta'}},
-        {id:2,name:'Elhamdülillah',target:33,count:0,cat:'daily',sound:'soft',vib:{on:false,style:'kisa',str:'orta'}},
-        {id:3,name:'Allahu Ekber',target:0,count:0,cat:'daily',sound:'drop',vib:{on:true,style:'cift',str:'guclu'}},
-        {id:4,name:'La ilahe illallah',target:100,count:0,cat:'prayer',sound:'beads',vib:{on:true,style:'kisa',str:'hafif'}},
-        {id:5,name:'Estağfirullah',target:2000,count:0,cat:'custom',sound:'soft',vib:{on:true,style:'kisa',str:'orta'}}],
+        {id:100,name:D0.z[0],target:99,count:0,cat:'daily',sound:'soft',vib:{on:true,style:'kisa',str:'orta'},pinned:true},
+        {id:1,name:D0.z[1],target:33,count:0,cat:'daily',sound:'soft',vib:{on:true,style:'kisa',str:'orta'}},
+        {id:2,name:D0.z[2],target:33,count:0,cat:'daily',sound:'soft',vib:{on:false,style:'kisa',str:'orta'}},
+        {id:3,name:D0.z[3],target:0,count:0,cat:'daily',sound:'drop',vib:{on:true,style:'cift',str:'guclu'}},
+        {id:4,name:D0.z[4],target:100,count:0,cat:'prayer',sound:'beads',vib:{on:true,style:'kisa',str:'hafif'}},
+        {id:5,name:D0.z[5],target:2000,count:0,cat:'custom',sound:'soft',vib:{on:true,style:'kisa',str:'orta'}}],
       activeId:100,mode:'up',showRemaining:true,
       haptic:true,sound:true,volumeKeys:true,volume:60,clickSound:'soft',
       milestones:{'33':true,'66':true,'99':true,'100':true,'999':true,'1000':true},
       effect:'ring',btn:Object.assign({},PRESETS.klasik),
-      reminders:[{id:1,time:'05:45',label:'Sabah',on:true},{id:2,time:'13:30',label:'Öğle',on:true},{id:3,time:'21:00',label:'Yatsı',on:false}],
+      reminders:[{id:1,time:'05:45',label:D0.r[0],on:true},{id:2,time:'13:30',label:D0.r[1],on:true},{id:3,time:'21:00',label:D0.r[2],on:false}],
       statRange:'daily',view:'main',modal:null,flash:null,
       editVal:'',targetVal:'',newRemTime:'07:00',newRemLabel:'',nzName:'',nzTarget:'',nzCat:'daily',libFilter:'all',
       zeId:null,zeName:'',zeTarget:'',zeSound:'soft',zeVibOn:true,zeStyle:'kisa',zeStr:'orta',
@@ -1171,6 +1189,7 @@ class Component extends DCLogic {
       isDark:dark,appClass:meta.cls,t,lang:s.lang,appRef:this.appRef,
       appHead:(bt=>bt?t.app.slice(0,-bt.length):t.app)({Dhikrer:'er',Zikirci:'ci'}[t.app]||''),appTail:{Dhikrer:'er',Zikirci:'ci'}[t.app]||'',
       supportEmail:'dhikrer@fxerkan.com',
+      shareApp:()=>{const u='https://dhikrer.fxerkan.com/',m=t.paylasM;if(window.ZikirNative&&ZikirNative.share)ZikirNative.share(m+'\n'+u);else if(navigator.share)navigator.share({title:t.app,text:m,url:u}).catch(()=>{});else location.href='mailto:?subject='+encodeURIComponent(t.app)+'&body='+encodeURIComponent(m+'\n'+u);},
       mailHelp:()=>{const ver=(t.dev.match(/v[\d.]+/)||[''])[0];const subj=encodeURIComponent(t.app+' – '+t.yardim);const body=encodeURIComponent('\n\n\n— '+t.app+' '+ver);location.href='mailto:dhikrer@fxerkan.com?subject='+subj+'&body='+body;},
       rateApp:()=>{const ios=/iP(hone|ad|od)/.test(navigator.userAgent);location.href=ios?'https://apps.apple.com/us/app/dhikrer/id6803203796':'https://play.google.com/store/apps/details?id=com.fxerkan.dhikrer';},
       contentOverflow:s.tab==='sayac'?'hidden':'auto',

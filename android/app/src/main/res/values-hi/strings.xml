@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Dhikrer</string>
+    <string name="free">मुक्त</string>
+    <string name="reminder_title">ज़िक्र का समय</string>
+    <string name="reminder_text">क्या आप अपना ज़िक्र जारी रखना चाहेंगे?</string>
+    <string name="svc_title">Dhikrer काउंटर चालू है</string>
+    <string name="svc_text">वॉल्यूम बटन से गिनें</string>
+    <string name="widget_desc">ज़िक्र काउंटर</string>
+</resources>

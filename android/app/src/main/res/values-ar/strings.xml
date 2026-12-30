@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">الذّاكِر</string>
+    <string name="free">حر</string>
+    <string name="reminder_title">حان وقت الذكر</string>
+    <string name="reminder_text">هل تودّ متابعة ذكرك؟</string>
+    <string name="svc_title">عدّاد الذكر يعمل</string>
+    <string name="svc_text">عُدّ بأزرار الصوت</string>
+    <string name="widget_desc">عدّاد الأذكار</string>
+</resources>

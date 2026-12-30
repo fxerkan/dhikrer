@@ -205,6 +205,7 @@ ${bridge}
 ${voice}
 <script>window.ZK_VERSION={name:${JSON.stringify(ver)},code:${code}};</script>
 <script src="update.js"></script>
+<script src="review.js"></script>
 </body>
 </html>
 `;
