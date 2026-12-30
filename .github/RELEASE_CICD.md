@@ -32,6 +32,12 @@
 - Check no store still has the previous version **in review** (AppGallery refuses an update
   while one is under review; App Store `ios_prepare` stops if the version is not editable).
 
+### R8 scores
+
+Google Play asks for at least 25% optimization, obfuscation and shrinking from February 2027. The release
+build prints all three for the phone and Wear OS bundles (`tools/r8_score.py`) and stops when one is under 25%.
+Classes reached from JavaScript or native code are kept in `android/app/proguard-rules.pro`; add new ones there.
+
 ### When a job fails
 
 - Use **Re-run failed jobs**, not "Re-run all": a Play job that already uploaded this

@@ -95,6 +95,10 @@ jobs:
           echo "Permissions:"; grep -ho 'uses-permission[^>]*android:name="[^"]*"' -r app/build/intermediates/merged_manifests/release --include=AndroidManifest.xml | sort -u
         working-directory: android
 
+      # Google Play refuses visibility / uploads below 25% from February 2027.
+      - name: R8 optimization scores
+        run: python3 tools/r8_score.py android/app/build/outputs/bundle/release/app-release.aab android/wear/build/outputs/bundle/release/wear-release.aab
+
       # Play "What's new" from store/release-notes.json (only when its version matches the build).
       - name: Write Play release notes
         run: |

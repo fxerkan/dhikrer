@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Dhikrer</string>
+    <string name="free">Bebas</string>
+    <string name="reminder_title">Waktunya dzikir</string>
+    <string name="reminder_text">Lanjutkan dzikirmu?</string>
+    <string name="svc_title">Penghitung Dhikrer aktif</string>
+    <string name="svc_text">Hitung dengan tombol volume</string>
+    <string name="widget_desc">Penghitung dzikir</string>
+</resources>

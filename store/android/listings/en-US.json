@@ -1,0 +1,21 @@
+{
+  "title": "Dhikrer: Tasbih Counter & Zikr",
+  "shortDescription": "Ad-free digital tasbih. Count dhikr by tap, volume key, voice or watch. Offline.",
+  "fullDescription": "Dhikrer is an ad-free digital tasbih and dhikr counter. Tap the screen, press a volume key or say the dhikr, and it keeps the count for you.\n\nEASY WAYS TO COUNT\n• Tap one large button\n• Use the volume keys, even with the screen off\n• Count by voice: the counter goes up as you say the dhikr\n• Count on a Wear OS watch and sync with your phone\n\nTASBIH AND GOALS\n• Markers at 33, 66, 99 and 100 with vibration and sound\n• A separate goal for each zikr, or free counting\n• Tasbeeh after prayer, daily azkar and any dhikr you add\n• Beads, classic and all-in-one counter styles\n• Lock mode stops accidental taps\n\nMADE YOUR WAY\n• 10 themes, 3 counter styles, button size and position\n• Left-hand and right-hand layouts\n• Home screen counter widget and dhikr reminders\n• Dhikr read aloud, plus voice commands\n\nSEE YOUR PROGRESS\n• Heatmap with daily, weekly and monthly statistics\n• Longest streak and total dhikr\n\nPRIVATE\n• No ads, no account, no tracking\n• Your counts stay on your device and it works offline\n\nInterface in English, Arabic, Turkish, Indonesian, Hindi and Chinese, with full right-to-left support.\n\nSubhanallah, Alhamdulillah, Allahu Akbar: focus on your remembrance and let Dhikrer do the counting.",
+  "video": "https://www.youtube.com/watch?v=zI3cCKIWDgE",
+  "images": {
+    "phoneScreenshots": [
+      "store/android/play/en/1.jpg",
+      "store/android/play/en/2.jpg",
+      "store/android/play/en/3.jpg",
+      "store/android/play/en/4.jpg",
+      "store/android/play/en/5.jpg",
+      "store/android/play/en/6.jpg",
+      "store/android/play/en/7.jpg",
+      "store/android/play/en/8.jpg"
+    ],
+    "featureGraphic": [
+      "store/android/play/en/feature.jpg"
+    ]
+  }
+}

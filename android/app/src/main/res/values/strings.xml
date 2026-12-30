@@ -1,9 +1,9 @@
 <resources>
-    <string name="app_name">Zikirci</string>
-    <string name="free">Serbest</string>
-    <string name="reminder_title">Zikir vakti</string>
-    <string name="reminder_text">Zikrine devam etmek ister misin?</string>
-    <string name="svc_title">Zikirci sayaç aktif</string>
-    <string name="svc_text">Ses tuşlarıyla sayabilirsin</string>
-    <string name="widget_desc">Zikir sayacı</string>
+    <string name="app_name">Dhikrer</string>
+    <string name="free">Free</string>
+    <string name="reminder_title">Time for dhikr</string>
+    <string name="reminder_text">Would you like to continue your dhikr?</string>
+    <string name="svc_title">Dhikrer counter active</string>
+    <string name="svc_text">Count with the volume keys</string>
+    <string name="widget_desc">Dhikr counter</string>
 </resources>
