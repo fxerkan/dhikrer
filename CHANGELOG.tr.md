@@ -9,14 +9,18 @@ Her sürümde ayrıca bir **Mağaza sürüm notu** vardır — düz metin, ≤50
 
 ---
 
-## [2.0.3] — yayınlanmadı · versionCode 19
+## [2.0.4] — yayınlanmadı · versionCode 20
+
+(2.0.3 / 19 yalnızca Play dahili testine gitti.)
 
 - **Yeni: Ayarlar'da Saat bölümü** (Android): eşleşen saat, bağlı olup olmadığı, son eşitleme ve
   eksik bir şey varsa ne yapılacağı.
 - **Huawei Watch GT artık Google Play sürümüyle de eşitleniyor.** Bugüne kadar bağlantı yalnızca
   AppGallery sürümünde vardı ve saat yalnızca o sürümün imzasını kabul ediyordu ("Telefona ulaşılamadı").
 - **Huawei eşitleme düzeltmeleri:** mesajlar Wear Engine'in 1 KB sınırının altında kalıyor, telefon
-  her açılışta saati yeniden arıyor, telefonda uygulamayı açmak yetiyorsa saat bunu söylüyor.
+  her açılışta saati yeniden arıyor, telefonda uygulamayı açmak yetiyorsa saat bunu söylüyor. Saat, Google
+  Play'in yeni imza anahtarını da kabul ediyor.
+- **Düzeltme:** Ayarlar'daki sayaç önizlemesi kaydırırken artık kartının dışına taşmıyor.
 
 **Mağaza sürüm notu:** Ayarlar'da yeni Saat bölümü: eşleşen saatini, bağlı olup olmadığını ve son eşitlemeyi gör. Google Play'den yüklenen Zikirci artık Huawei Watch GT saatlerle de eşitlenebiliyor, eşitleme daha güvenilir.
 

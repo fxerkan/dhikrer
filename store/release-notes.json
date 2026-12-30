@@ -1,6 +1,6 @@
 {
   "_note": "App Store 'What's New' per locale for the CURRENT release. Bump `version` + all notes each release (keep in sync with CHANGELOG's store note). The CI ios_prepare job (tools/asc_prepare_version.py) only writes these when `version` matches the build's MARKETING_VERSION, so stale notes are never shipped. Keys are App Store Connect locale codes.",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "notes": {
     "en-US": "New Watch section in Settings: see your paired watch, whether it is connected and when it last synced. Dhikrer from Google Play can now sync with Huawei Watch GT watches too, and syncing is more reliable.",
     "tr": "Ayarlar'da yeni Saat bölümü: eşleşen saatini, bağlı olup olmadığını ve son eşitlemeyi gör. Google Play'den yüklenen Zikirci artık Huawei Watch GT saatlerle de eşitlenebiliyor, eşitleme daha güvenilir.",

@@ -19,10 +19,14 @@ var PHONE_PKG = 'com.fxerkan.dhikrer';
 // SHA-256 of the certificates the phone app is signed with (lowercase hex, no colons): Google Play
 // signs its installs with Google's key, AppGallery and GitHub ones carry the release key. Wear
 // Engine delivers only when the set one matches, so a failed send is tried with the other one and
-// the one that works is kept. Both must be registered in AppGallery Connect (Project settings).
+// the one that works is kept. The first two are registered in AppGallery Connect (Project settings).
 var PHONE_FINGERPRINTS = [
   '145e59d4304b510f0bfbd63bb73fd55528c2b5148e3777e7fa9a4c7afc5a3145', // Google Play
-  '419dad6ab1d7eb50277a24e7a936338d8918eb17703ce6a740c25921edc53492'  // AppGallery, GitHub
+  '419dad6ab1d7eb50277a24e7a936338d8918eb17703ce6a740c25921edc53492', // AppGallery, GitHub
+  // Google Play rotates its key: on newer Android the same install reports the last of these as its
+  // current certificate and the first one as a past one (dumpsys package, Pixel 10).
+  '966f7d2ed513388f4a64a9ccecd5b2c50d1ad5bc7125b3e0580f1d07165e3a49', // Google Play, current
+  '2632783bab313088003f2b6439ebabb356be46cd224b8b4d5939f4b7ce31b852'  // Google Play, in between
 ];
 var fp = 0;
 

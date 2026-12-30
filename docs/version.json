@@ -1,9 +1,9 @@
 {
-  "version": "2.0.3",
-  "code": 19,
+  "version": "2.0.2",
+  "code": 18,
   "notes": {
-    "en-US": "New Watch section in Settings: see your paired watch, whether it is connected and when it last synced. Dhikrer from Google Play can now sync with Huawei Watch GT watches too, and syncing is more reliable.",
-    "tr": "Ayarlar'da yeni Saat bölümü: eşleşen saatini, bağlı olup olmadığını ve son eşitlemeyi gör. Google Play'den yüklenen Zikirci artık Huawei Watch GT saatlerle de eşitlenebiliyor, eşitleme daha güvenilir.",
-    "ar": "قسم جديد للساعة في الإعدادات: شاهد ساعتك المقترنة وهل هي متصلة ومتى تمت آخر مزامنة. النسخة من Google Play يمكنها الآن المزامنة أيضًا مع ساعات Huawei Watch GT، والمزامنة أكثر ثباتًا."
+    "en-US": "Watch app: every theme now uses a black background with your theme's accent color, easier to read and easier on the battery. Text stays fully readable with large system fonts, and the app icon shows at startup.",
+    "tr": "Saat uygulaması: tüm temalar artık siyah zemin üzerinde, temanın kendi vurgu rengiyle; daha rahat okunur, pili daha az yorar. Büyük yazı boyutunda metinler tam okunur, açılışta uygulama simgesi görünür.",
+    "ar": "تطبيق الساعة: كل السمات الآن بخلفية سوداء مع لون السمة المميز، أسهل للقراءة وأخف على البطارية. تظهر النصوص كاملة مع الخط الكبير، وتظهر أيقونة التطبيق عند البدء."
   }
 }

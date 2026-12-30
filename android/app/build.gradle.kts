@@ -31,8 +31,8 @@ android {
         targetSdk = 36
         // versionName = MAJOR.MINOR.PATCH (see CLAUDE.md "Versioning").
         // versionCode = monotonic build counter, +1 every release (Play Store requirement).
-        versionCode = 19
-        versionName = "2.0.3"
+        versionCode = 20
+        versionName = "2.0.4"
         resValue("string", "huawei_watch_pkg", huaweiProps.getProperty("watchPackage") ?: "com.fxerkan.dhikrer")
         resValue("string", "huawei_watch_fingerprint", huaweiProps.getProperty("watchFingerprint") ?: "")
         manifestPlaceholders["hmsAppId"] = huaweiProps.getProperty("hmsAppId") ?: ""

@@ -24,7 +24,7 @@ Rules:
   - `android/wear/build.gradle.kts` → `versionName` (= `versionName`) + `versionCode` (= 100000 + `versionCode`; Play needs a distinct code per form factor)
   - `huawei/watch/entry/src/main/config.json` → `name` (= `versionName`) + `code` (= 1000000 + `versionCode`)
   - the Apple Watch target (`DhikrerWatch`, once added in Xcode) → same `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` as the iOS app
-- Current: `2.0.3` / code `19`. History `1.0`–`1.5` (old 2-part scheme) maps to `1.0.0`–`1.0.5`.
+- Current: `2.0.4` / code `20`. History `1.0`–`1.5` (old 2-part scheme) maps to `1.0.0`–`1.0.5`.
 - Name release APKs `Zikirci-Dhikrer-<versionName>.apk`.
 - On every release, add the entry to `CHANGELOG.md` (EN) **and** `CHANGELOG.tr.md` (TR),
   including the ≤500-char Play Store / App Store "What's new" note. Also bump

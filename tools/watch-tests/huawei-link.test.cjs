@@ -27,7 +27,7 @@ function watch(phone) {
 const keys = src.match(/'[0-9a-f]{64}'/g).map(s => s.slice(1, -1));
 
 test('finds the phone app whether Google Play or AppGallery installed it, then keeps that certificate', () => {
-  assert.equal(keys.length, 2);
+  assert.equal(keys.length, 4);
   for (const key of keys) {
     const w = watch({ key, open: true });
     assert.deepEqual(w.sync(), ['ok', 0]);
