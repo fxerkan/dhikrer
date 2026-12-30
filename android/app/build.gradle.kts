@@ -13,7 +13,7 @@ val keystoreProps = Properties().apply {
 }
 
 // Huawei watch link (Wear Engine) is built in only when android/huawei.properties
-// exists (or -PhuaweiWatch). Play builds stay unchanged. See huawei/watch/README.md.
+// exists (or -PhuaweiWatch); the release workflow has it for Google Play and AppGallery. See huawei/watch/README.md.
 val huaweiProps = Properties().apply {
     val f = rootProject.file("huawei.properties")
     if (f.exists()) f.inputStream().use { load(it) }
@@ -31,8 +31,8 @@ android {
         targetSdk = 36
         // versionName = MAJOR.MINOR.PATCH (see CLAUDE.md "Versioning").
         // versionCode = monotonic build counter, +1 every release (Play Store requirement).
-        versionCode = 18
-        versionName = "2.0.2"
+        versionCode = 20
+        versionName = "2.0.4"
         resValue("string", "huawei_watch_pkg", huaweiProps.getProperty("watchPackage") ?: "com.fxerkan.dhikrer")
         resValue("string", "huawei_watch_fingerprint", huaweiProps.getProperty("watchFingerprint") ?: "")
         manifestPlaceholders["hmsAppId"] = huaweiProps.getProperty("hmsAppId") ?: ""

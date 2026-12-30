@@ -19,6 +19,7 @@ entry/src/main/
     common/store.js            snapshot + unsent ops in @system.storage
     common/themes.js           the phone's 10 themes (same as Themes.kt / Themes.swift)
     common/link.js             Wear Engine P2P to the phone
+    common/packet.js           keeps messages under Wear Engine's 1 KB limit
     common/i18n.js             tr / en / ar / id / hi / zh
     wearengine/wearengine.js   (gitignored) Huawei's watch-side Wear Engine library
     pages/index                the whole app: counter, dhikr list, stats, settings are views of one page
@@ -61,6 +62,28 @@ entry/src/main/
    Huawei Health app must be installed and paired with the watch.
 5. **Watch**: install the signed HAP with DevEco Assistant on the paired GT 6 (developer mode on).
 
+## Test phone and watch together
+
+The phone needs **2.0.3 or newer**, from Google Play or AppGallery / the release workflow
+(`dhikrer-huawei-apk`). Up to 2.0.2 the Google Play build had no Huawei link, and watch apps older
+than 2.0.3 accept only the release key (the watch then says "Phone not reachable", seen on
+2026-12-30 with watch app 1.3.2). A `.dev` / debug build can't talk to the watch.
+
+1. Phone, any brand but Huawei: install Huawei Health **and HMS Core**, sign in to Huawei Health, pair
+   the watch, allow Huawei Health to run in the background (Huawei's requirement for these phones).
+2. Update in place: Play install -> Play, AppGallery install -> AppGallery. Android refuses to install
+   one over the other (different signature), and removing the app removes its counts from the phone.
+3. Watch: the current HAP from this folder, opened once.
+4. Phone: Settings > Watch > **Connect the watch**, allow the question from Huawei Health. The card
+   shows the watch's name and "Connected".
+5. Check: (a) count on the watch, the phone shows it; (b) count, change the target and pick another
+   dhikr on the phone, the watch follows; (c) Bluetooth off, count on both, Bluetooth on: they add up,
+   nothing twice; (d) phone app closed, count on the watch, open the phone app; (e) more than ten
+   dhikrs, to use the `part` messages.
+
+A number in brackets on the card is Huawei's result code: 8 = permission, app id or signature not
+accepted, 16 = watch not connected, 206 = message not delivered (watch app closed), 200 = not installed.
+
 ## AppGallery Connect (account fxerkan, project "Dhikrer", id 101653523866270468)
 
 | Item | Value |
@@ -69,12 +92,14 @@ entry/src/main/
 | HarmonyOS app ID (watch) | Dhikrer Watch, com.fxerkan.dhikrer.watch |
 | Debug certificate | "Dhikrer Watch debug", valid to 2027-12-21, from `signing/dhikrer-watch.csr` (EC P-256) |
 | Debug profile | dhikrer_watch_debug → `signing/dhikrer-watch-debug.p7b`, device "Watch GT 6" |
-| Wear Engine permission | **applied 2026-12-22** for the phone app (Basic device information only, lightweight wearables, watch app = yes, period to 2027-12-21). HUAWEI ID capability submitted first (the product list is empty without it). Forms sent: `store/huawei/wear-engine/*.xlsx`. Result comes by email |
+| Wear Engine permission | **approved 2026-12-29** (applied 2026-12-22) for the phone app (Basic device information only, lightweight wearables, watch app = yes, period to 2027-12-21). HUAWEI ID capability submitted first (the product list is empty without it). Forms sent: `store/huawei/wear-engine/*.xlsx`. Result comes by email |
 
 Watch fingerprint for the phone (`watchFingerprint`) = `<bundleName>_` + base64 of the signing key's
 EC point; the command is in `android/huawei.properties.example`. A Play-installed phone app is
-signed by Google's app signing key: add that SHA-256 to AGC and to `supportLists` / `PHONE_FINGERPRINT`
-before shipping to Play users.
+signed by Google's app signing key, SHA-256 `14:5E:59:D4:…:5A:31:45` (Play Console > App signing). It has
+to be in AGC (Project settings > SHA-256 certificate fingerprint) next to the release key, and
+`common/link.js` tries both. `supportLists` holds only the release key: Huawei documents it for watch
+versions older than 10.1.3.28, newer ones use `setPeerFingerPrint`.
 
 ## Known limits
 

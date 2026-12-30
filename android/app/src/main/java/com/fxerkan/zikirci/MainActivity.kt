@@ -138,7 +138,7 @@ class MainActivity : AppCompatActivity() {
         voice = VoiceBridge(this, web)
         web.addJavascriptInterface(voice, "ZikirVoice")
         // Watch sync (Wear OS): snapshot out, watch counts in (see WearSync).
-        web.addJavascriptInterface(WearBridge(applicationContext), "ZikirWear")
+        web.addJavascriptInterface(WearBridge(this), "ZikirWear")
         // Huawei watches: only in builds made with huawei.properties (see huawei/watch/README.md).
         try {
             Class.forName("com.fxerkan.zikirci.HuaweiLink").getMethod("start", android.content.Context::class.java)
@@ -204,6 +204,7 @@ class MainActivity : AppCompatActivity() {
         // Screen is on and we're foreground → onKeyDown handles counting. Tear down
         // any screen-off service (and its lock-screen media control / notification).
         VolumeKeyService.stop(this)
+        WearSync.refresh(applicationContext) // the watch may have come into range meanwhile
         if (::voice.isInitialized) voice.resume()
     }
 

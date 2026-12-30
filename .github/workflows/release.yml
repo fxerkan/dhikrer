@@ -29,6 +29,12 @@ on:
         type: boolean
         default: false
 
+      play_track:
+        description: "Google Play track. 'internal' = testers only: phone app only, AppGallery is left alone; promote it to production in Play Console afterwards."
+        type: choice
+        options: [production, internal]
+        default: production
+
 # Tag pushes always publish; manual runs publish only when the box is ticked.
 env:
   PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
@@ -74,8 +80,14 @@ jobs:
       - name: Fetch sherpa-onnx
         run: sh tools/tts/fetch-sherpa.sh
 
+      # huawei.properties adds the Huawei Watch link (Wear Engine), as in the AppGallery build.
       - name: Build release AABs (phone + Wear OS)
-        run: ./gradlew :app:bundleRelease :wear:bundleRelease
+        env:
+          HUAWEI_PROPERTIES_BASE64: ${{ secrets.HUAWEI_PROPERTIES_BASE64 }}
+        run: |
+          echo "$HUAWEI_PROPERTIES_BASE64" | base64 -d > huawei.properties
+          ./gradlew :app:bundleRelease :wear:bundleRelease
+          echo "Permissions:"; grep -ho 'uses-permission[^>]*android:name="[^"]*"' -r app/build/intermediates/merged_manifests/release --include=AndroidManifest.xml | sort -u
         working-directory: android
 
       # Play "What's new" from store/release-notes.json (only when its version matches the build).
@@ -101,7 +113,7 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.fxerkan.dhikrer
           releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
-          tracks: production
+          tracks: ${{ inputs.play_track || 'production' }}
           status: completed
           whatsNewDirectory: whatsnew
           changesNotSentForReview: ${{ inputs.play_hold_review || false }}
@@ -109,7 +121,7 @@ jobs:
       # Wear OS bundles go to Play's dedicated Wear OS tracks ("wear:<track>"); a phone track
       # refuses them ("requires the Wear OS system feature android.hardware.type.watch").
       - name: Upload to Google Play (Wear OS)
-        if: env.PUBLISH == 'true'
+        if: env.PUBLISH == 'true' && inputs.play_track != 'internal'
         uses: r0adkll/upload-google-play@v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
@@ -144,7 +156,7 @@ jobs:
           HUAWEI_AGC_SERVICE_ACCOUNT_JSON: ${{ secrets.HUAWEI_AGC_SERVICE_ACCOUNT_JSON }}
         run: |
           pip install -q cryptography
-          python3 tools/agc_publish.py --status ${{ env.PUBLISH == 'true' && '--require-editable' || '' }}
+          python3 tools/agc_publish.py --status ${{ env.PUBLISH == 'true' && inputs.play_track != 'internal' && '--require-editable' || '' }}
 
       - uses: actions/setup-java@v6
         with:
@@ -183,7 +195,7 @@ jobs:
         working-directory: android
 
       - name: Publish to HUAWEI AppGallery
-        if: env.PUBLISH == 'true'
+        if: env.PUBLISH == 'true' && inputs.play_track != 'internal'
         env:
           HUAWEI_AGC_SERVICE_ACCOUNT_JSON: ${{ secrets.HUAWEI_AGC_SERVICE_ACCOUNT_JSON }}
         run: |
