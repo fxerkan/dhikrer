@@ -19,7 +19,7 @@ nearby and syncs both ways when the phone is back.
 | Voice commands (dictation) | ✓ | ✓ |
 | Haptics on tap, milestones (33/66/99/100/999/1000), target | ✓ | ✓ |
 | Keep the counter on screen | screen-on flag | mindfulness session (up to 1 h) |
-| The phone's 10 themes (colours), same as phone or chosen on the watch | ✓ | ✓ |
+| The phone's 10 themes, same as phone or chosen on the watch | accent colours on black (Play rule WO-V13) | full colours |
 | Ring and counter button follow the screen (circle on round watches, rounded rectangle on Apple Watch); ring as a line or 33 prayer beads | ✓ | ✓ |
 | Target reached / long press on the counter: "Start again?" | ✓ | ✓ |
 | Works offline, two-way sync | ✓ | ✓ |
@@ -76,7 +76,7 @@ when the phone is reachable.
 | iOS phone | `ios/App/App/ZikirWatchPlugin.swift` (registered in `MainViewController`, activated in `AppDelegate`) |
 | Apple Watch app | `ios/App/DhikrerWatch/` (SwiftUI) |
 
-Tests: `npm run test:watch` (web), `cd android && ./gradlew :wear:test` (watch core).
+Settings card: `assets/app/watch-card.js`. Tests: `npm run test:watch` (web), `cd android && ./gradlew :wear:test` (watch core).
 
 ## Building
 
@@ -139,7 +139,14 @@ JS/HML/CSS in `huawei/watch/` (DevEco Studio) and talks to the Android phone app
   on, sync). Tested in DevEco's Previewer and Huawei Lite Wearable Simulator (454×454).
 * Phone: `android/app/src/huawei/java/.../HuaweiLink.kt` passes messages to `WearSync`, so
   a Huawei watch uses the same protocol as Wear OS. It is compiled only when
-  `android/huawei.properties` exists, so Play builds don't change.
+  `android/huawei.properties` exists, which the release workflow writes for both Google Play and AppGallery.
+* Wear Engine takes at most **1 KB per message**. `WatchPacket.kt` shortens the phone's state
+  (defaults left out, only the ids the watch just sent are acknowledged; about ten dhikrs fit) and
+  cuts longer ones into `part` messages that `common/packet.js` joins; the watch sends its queue a
+  few ops at a time.
+* Pairing status: Settings > Watch card (`assets/app/watch-card.js`, Android): name, connected or
+  not, last sync, and what to do when something is missing. `HuaweiLink.kt` never asks for the
+  Huawei Health permission by itself, only the card's Connect button does.
 * Themes: the phone's 10 themes (`common/themes.js`), same as phone or chosen in the watch
   settings, like Wear OS and Apple Watch.
 * Not on GT: haptics (the GT 6 won't install apps that ask for the vibration permission),

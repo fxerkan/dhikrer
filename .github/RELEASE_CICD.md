@@ -16,6 +16,13 @@
 - **Actions tab → Run workflow** (manual) → **dry run by default**: builds + signs + uploads
   the `.aab`/`.apk`/`.ipa` as workflow artifacts but does **not** touch the stores. Tick
   **publish** to upload. `ios_only` skips `android` + `huawei`; `android_only` skips the iOS jobs.
+- **Test on a real phone first**: tick **publish** + **android_only** and set **play_track** to
+  `internal`. Only the phone app goes to Play's internal testers, usually within minutes and with
+  Google's own signature (needed to test the Huawei Watch link). Promote it to production in Play
+  Console afterwards: the same versionCode can't be uploaded twice.
+- **Only HUAWEI AppGallery** (its job is separate): tick **huawei_only**. Without **publish** it
+  prints the review state; with it, it uploads and submits, and stops early while AppGallery
+  still has the previous version in review (`gh workflow run release.yml -f huawei_only=true -f publish=true`).
 
 ### Before tagging
 

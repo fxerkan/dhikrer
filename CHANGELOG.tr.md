@@ -9,6 +9,39 @@ Her sürümde ayrıca bir **Mağaza sürüm notu** vardır — düz metin, ≤50
 
 ---
 
+## [2.0.4] — yayınlanmadı · versionCode 20
+
+(2.0.3 / 19 yalnızca Play dahili testine gitti.)
+
+- **Yeni: Ayarlar'da Saat bölümü** (Android): eşleşen saat, bağlı olup olmadığı, son eşitleme ve
+  eksik bir şey varsa ne yapılacağı.
+- **Huawei Watch GT artık Google Play sürümüyle de eşitleniyor.** Bugüne kadar bağlantı yalnızca
+  AppGallery sürümünde vardı ve saat yalnızca o sürümün imzasını kabul ediyordu ("Telefona ulaşılamadı").
+- **Huawei eşitleme düzeltmeleri:** mesajlar Wear Engine'in 1 KB sınırının altında kalıyor, telefon
+  her açılışta saati yeniden arıyor, telefonda uygulamayı açmak yetiyorsa saat bunu söylüyor. Saat, Google
+  Play'in yeni imza anahtarını da kabul ediyor.
+- **Düzeltme:** Ayarlar'daki sayaç önizlemesi kaydırırken artık kartının dışına taşmıyor.
+
+**Mağaza sürüm notu:** Ayarlar'da yeni Saat bölümü: eşleşen saatini, bağlı olup olmadığını ve son eşitlemeyi gör. Google Play'den yüklenen Zikirci artık Huawei Watch GT saatlerle de eşitlenebiliyor, eşitleme daha güvenilir.
+
+## [2.0.2] — 2026-12-28 · versionCode 18
+
+- **Wear OS: 10 temanın hepsinde siyah zemin** (Google Play Wear kalite kuralı WO-V13). Her tema
+  kendi vurgu rengini ve düğme biçimini koruyor; beş açık temada yazılar artık siyah üzerinde açık renk.
+  Telefon, Apple Watch, Huawei ve Xiaomi uygulamalarının görünümü değişmedi.
+
+**Mağaza sürüm notu:** Saat uygulaması: tüm temalar artık siyah zemin üzerinde, temanın kendi vurgu rengiyle; daha rahat okunur, pili daha az yorar. Büyük yazı boyutunda metinler tam okunur, açılışta uygulama simgesi görünür.
+
+## [2.0.1] — 2026-12-24 · versionCode 17
+
+- **Wear OS: büyük sistem yazı boyutunda hiçbir metin kesilmiyor** (Google Play 2.0.0'ı bu yüzden
+  reddetti, Wear kalite kuralı WO-V1). Pencereler ve listeler kayıyor, etiketler alt satıra geçiyor,
+  sayaç yazısı dairesine sığacak kadar küçülüyor, hedef ekranında iki sütunlu büyük düğmeler var.
+- **Wear OS: açılışta siyah zemin üzerinde uygulama simgesi** (WO-V15, ikinci ret sebebi).
+- **Wear OS:** saat artık kayan metnin üstüne binmiyor, listelerde kaydırma çubuğu görünüyor.
+
+**Mağaza sürüm notu:** Saat uygulaması: büyük yazı boyutunda tüm metinler tam okunur, hedef ayarlama düğmeleri büyüdü, listelere kaydırma çubuğu ve açılışa uygulama simgesi eklendi. Küçük düzeltmeler.
+
 ## [2.0.0] — 2026-12-22 · versionCode 16
 
 - **Yeni: sesli kontrol.** Sesle say (kendi kayıtlarınla ya da konuşma tanımayla), zikri doğal

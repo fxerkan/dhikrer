@@ -9,6 +9,39 @@ paste into the Google Play "What's new" field and the App Store "What's New" sec
 
 ---
 
+## [2.0.4] — unreleased · versionCode 20
+
+(2.0.3 / 19 went to Play internal testing only.)
+
+- **New: Watch section in Settings** (Android): the paired watch, connected or not, last sync, and
+  what to do when something is missing.
+- **Huawei Watch GT syncs with the Google Play app too.** Until now only the AppGallery build had the
+  link, and the watch accepted only that build's signature ("Phone not reachable").
+- **Huawei sync fixes:** messages stay under Wear Engine's 1 KB limit, the phone looks for the watch
+  again whenever it is opened, and the watch says when the phone app only needs to be opened. The watch also accepts Google
+  Play's newer signing key.
+- **Fix:** the counter preview in Settings no longer sticks out of its card while scrolling.
+
+**Store release note:** New Watch section in Settings: see your paired watch, whether it is connected and when it last synced. Dhikrer from Google Play can now sync with Huawei Watch GT watches too, and syncing is more reliable.
+
+## [2.0.2] — 2026-12-28 · versionCode 18
+
+- **Wear OS: black background in all 10 themes** (Google Play Wear quality WO-V13). Each theme
+  keeps its accent color and button shape; the five light themes now use light text on black.
+  The phone, Apple Watch, Huawei and Xiaomi apps look the same as before.
+
+**Store release note:** Watch app: every theme now uses a black background with your theme's accent color, easier to read and easier on the battery. Text stays fully readable with large system fonts, and the app icon shows at startup.
+
+## [2.0.1] — 2026-12-24 · versionCode 17
+
+- **Wear OS: nothing is cut off with a large system font** (Google Play rejected 2.0.0 for this,
+  Wear quality WO-V1). Dialogs and lists scroll, labels wrap, the counter text shrinks to fit its
+  circle, and the target editor has large two-column buttons.
+- **Wear OS: the launcher icon on black while the app starts** (WO-V15, second rejection reason).
+- **Wear OS:** the time no longer covers scrolled text, and the lists show a scroll bar.
+
+**Store release note:** Watch app: every text stays fully readable with large system fonts, bigger buttons for setting the target, a scroll bar on the lists and the app icon at startup. Small fixes.
+
 ## [2.0.0] — 2026-12-22 · versionCode 16
 
 - **New: voice control.** Count by voice (your own recordings or speech recognition), have the

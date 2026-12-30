@@ -1,9 +1,9 @@
 {
-  "version": "2.0.0",
-  "code": 16,
+  "version": "2.0.2",
+  "code": 18,
   "notes": {
-    "en-US": "Big update! Voice control: count by voice, natural-voice recitation, spoken commands and \"Hey Zikirci\", clap/snap shortcuts. New watch apps for Apple Watch, Wear OS (Pixel, Galaxy Watch…) and Huawei Watch GT: count on your wrist, the phone's 10 themes, prayer-bead ring, \"Start again?\" at the target, two-way sync with the phone.",
-    "tr": "Büyük güncelleme! Sesli kontrol: sesle sayma, doğal seslerle seslendirme, sesli komutlar ve \"Hey Zikirci\", el çırpma kısayolları. Yeni saat uygulamaları: Apple Watch, Wear OS (Pixel, Galaxy Watch…) ve Huawei Watch GT'de bileğinden say; telefonun 10 teması, tesbih halkası, hedefte \"Yeniden başlansın mı?\", telefonla iki yönlü eşitleme.",
-    "ar": "تحديث كبير! التحكم بالصوت: العدّ بالصوت، تلاوة بأصوات طبيعية، أوامر صوتية و«Hey Zikirci»، واختصارات بالتصفيق وطقطقة الأصابع. تطبيقات جديدة للساعات Apple Watch وWear OS (Pixel وGalaxy Watch…) وHuawei Watch GT: عُدّ من معصمك، سمات الهاتف العشر، حلقة المسبحة، «البدء من جديد؟» عند الهدف، ومزامنة في الاتجاهين مع الهاتف."
+    "en-US": "Watch app: every theme now uses a black background with your theme's accent color, easier to read and easier on the battery. Text stays fully readable with large system fonts, and the app icon shows at startup.",
+    "tr": "Saat uygulaması: tüm temalar artık siyah zemin üzerinde, temanın kendi vurgu rengiyle; daha rahat okunur, pili daha az yorar. Büyük yazı boyutunda metinler tam okunur, açılışta uygulama simgesi görünür.",
+    "ar": "تطبيق الساعة: كل السمات الآن بخلفية سوداء مع لون السمة المميز، أسهل للقراءة وأخف على البطارية. تظهر النصوص كاملة مع الخط الكبير، وتظهر أيقونة التطبيق عند البدء."
   }
 }
