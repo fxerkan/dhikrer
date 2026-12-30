@@ -3,8 +3,8 @@
     "bundleName": "com.fxerkan.dhikrer.watch",
     "vendor": "fxerkan",
     "version": {
-      "code": 1000020,
-      "name": "2.0.4"
+      "code": 1000021,
+      "name": "2.0.5"
     }
   },
   "deviceConfig": {},
@@ -32,7 +32,7 @@
       "customizeData": [
         {
           "name": "supportLists",
-          "value": "com.fxerkan.dhikrer:419dad6ab1d7eb50277a24e7a936338d8918eb17703ce6a740c25921edc53492",
+          "value": "com.fxerkan.dhikrer:145e59d4304b510f0bfbd63bb73fd55528c2b5148e3777e7fa9a4c7afc5a3145",
           "extra": ""
         }
       ]

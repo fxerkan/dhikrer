@@ -60,3 +60,11 @@ test('snapshot reports today and this week from the tap log', () => {
   assert.equal(snap.dark, true); assert.equal(snap.activeId, 100);
   assert.equal(snap.zikirs.find(z => z.id === 1).today, 1);
 });
+
+test('an add with `to` sets the counter to the watch value; a later tap on the phone wins; all taps are logged', () => {
+  const s = base(); s.zikirs[1].lastUsed = 5000;
+  const late = sync.applyTo(s, [{ id: 'to1', t: 5500, at: 6000, kind: 'add', zikirId: 1, n: 3, to: 12 }]);
+  assert.equal(late.state.zikirs[1].count, 12); assert.equal(late.state.logs.length, 3);
+  const early = sync.applyTo(late.state, [{ id: 'to2', t: 5600, at: 5900, kind: 'add', zikirId: 1, n: 2, to: 7 }]);
+  assert.equal(early.state.zikirs[1].count, 12); assert.equal(early.state.logs.length, 5);
+});

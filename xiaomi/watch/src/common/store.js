@@ -73,7 +73,9 @@ var store = {
 
   add: function (n) {
     var before = this.active(); if (!before) return;
-    this.queue.add(before.id, n, Date.now());
+    var to = Math.max(0, before.count + n);
+    if (n > 0 && before.target > 0) to = Math.min(to, Math.max(before.target, before.count));
+    if (to !== before.count) this.queue.add(before.id, to - before.count, Date.now(), to);
     var after = this.active();
     if (n > 0 && after && after.count > before.count) {
       var day = dayKey(new Date()), h = this.hist[day] || (this.hist[day] = {});

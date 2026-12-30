@@ -9,7 +9,8 @@
  * app uses for a tap, so counts, statistics and saving stay consistent. The
  * phone then sends a fresh snapshot plus the ids it applied; the watch drops
  * those from its queue and shows snapshot + whatever is still queued.
- * Counting on both sides while disconnected just adds up.
+ * An add with `to` carries the counter's value: the side counted on last decides the
+ * count (every tap still goes to the statistics). Without `to`, counts add up.
  */
 (function (root) {
   'use strict';
@@ -67,6 +68,14 @@
         case 'add': {
           if (!z) break;
           const n = op.n | 0;
+          if (typeof op.to === 'number') {
+            // The watch sends the value its counter shows: the side counted on last decides the count.
+            const at = op.at || op.t || Date.now();
+            if ((z.lastUsed || 0) <= at) z.count = Math.max(0, op.to | 0);
+            for (let i = 0; i < n; i++) logs.push([(op.t || at) + i, z.id]);
+            z.lastUsed = Math.max(z.lastUsed || 0, at);
+            break;
+          }
           if (n > 0) {
             const room = z.target ? Math.max(0, z.target - z.count) : n;
             const k = Math.min(n, room);

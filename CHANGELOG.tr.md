@@ -9,10 +9,15 @@ Her sürümde ayrıca bir **Mağaza sürüm notu** vardır — düz metin, ≤50
 
 ---
 
-## [2.0.4] — yayınlanmadı · versionCode 20
+## [2.0.5] — yayınlanmadı · versionCode 21
 
-(2.0.3 / 19 yalnızca Play dahili testine gitti.)
+(2.0.3 / 19 ve 2.0.4 / 20 yalnızca Play dahili testine gitti.)
 
+- **Huawei Watch GT: saatte sayılanlar telefona ulaşıyor.** Saat mesajları sırayla gönderiyor, imza
+  anahtarı ayarlanana kadar bekliyor ve anahtarı büyük ve küçük harfle deniyor.
+- **Fark yerine sayacın değeri eşitleniyor** (Huawei, Xiaomi): iki cihazda da sayım kalan yerden
+  sürüyor. Bağlantı yokken ikisinde de sayıldıysa en son sayılan cihazın değeri geçerli oluyor;
+  saatteki dokunuşlar yine istatistiğe ekleniyor.
 - **Yeni: Ayarlar'da Saat bölümü** (Android): eşleşen saat, bağlı olup olmadığı, son eşitleme ve
   eksik bir şey varsa ne yapılacağı.
 - **Huawei Watch GT artık Google Play sürümüyle de eşitleniyor.** Bugüne kadar bağlantı yalnızca

@@ -854,7 +854,7 @@ class Component extends DCLogic {
   persist(){const o={};PERSIST.forEach(k=>o[k]=this.state[k]);try{localStorage.setItem('zikirci-v1',JSON.stringify(o))}catch(e){}}
   set(patch){this.setState(patch,()=>this.persist())}
   active(){return this.state.zikirs.find(z=>z.id===this.state.activeId)||this.state.zikirs[0]}
-  updActive(patch){if(patch&&patch.count===0&&this.active().count>0)this.logEv('reset');this.set({zikirs:this.state.zikirs.map(z=>z.id===this.active().id?Object.assign({},z,patch):z)})}
+  updActive(patch){if(patch&&patch.count===0&&this.active().count>0)this.logEv('reset');this.set({zikirs:this.state.zikirs.map(z=>z.id===this.active().id?Object.assign({},z,patch,patch&&patch.count!==undefined?{lastUsed:Date.now()}:{}):z)})}
   beep(freq,dur,type,vol){
     if(!this.state.sound)return;
     try{
