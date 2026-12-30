@@ -139,7 +139,7 @@ JS/HML/CSS in `huawei/watch/` (DevEco Studio) and talks to the Android phone app
   on, sync). Tested in DevEco's Previewer and Huawei Lite Wearable Simulator (454×454).
 * Phone: `android/app/src/huawei/java/.../HuaweiLink.kt` passes messages to `WearSync`, so
   a Huawei watch uses the same protocol as Wear OS. It is compiled only when
-  `android/huawei.properties` exists, so Play builds don't change.
+  `android/huawei.properties` exists, which the release workflow writes for both Google Play and AppGallery.
 * Wear Engine takes at most **1 KB per message**. `WatchPacket.kt` shortens the phone's state
   (defaults left out, only the ids the watch just sent are acknowledged; about ten dhikrs fit) and
   cuts longer ones into `part` messages that `common/packet.js` joins; the watch sends its queue a

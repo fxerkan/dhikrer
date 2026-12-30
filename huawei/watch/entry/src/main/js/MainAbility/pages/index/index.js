@@ -132,6 +132,8 @@ export default {
     var self = this;
     store.flush();
     this.syncText = this.t.sending;
-    link.ping(store, function (r) { self.syncText = r === 'ok' ? self.t.sentOk : r === 'noLink' ? self.t.noLink : self.t.sentFail; });
+    link.ping(store, function (r, code) {
+      self.syncText = r === 'ok' ? self.t.sentOk : r === 'noLink' ? self.t.noLink : (r === 'closed' ? self.t.openPhone : self.t.sentFail) + (code ? ' (' + code + ')' : '');
+    });
   }
 };

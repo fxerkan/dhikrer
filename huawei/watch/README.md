@@ -64,14 +64,15 @@ entry/src/main/
 
 ## Test phone and watch together
 
-Not done on real devices yet. The phone needs the **Huawei build** (`dhikrer-huawei-apk` from the
-release workflow, signed with the release key). Neither the Google Play install (no Huawei link,
-other signature) nor a `.dev` / debug build can talk to the watch.
+The phone needs **2.0.3 or newer**, from Google Play or AppGallery / the release workflow
+(`dhikrer-huawei-apk`). Up to 2.0.2 the Google Play build had no Huawei link, and watch apps older
+than 2.0.3 accept only the release key (the watch then says "Phone not reachable", seen on
+2026-12-30 with watch app 1.3.2). A `.dev` / debug build can't talk to the watch.
 
 1. Phone, any brand but Huawei: install Huawei Health **and HMS Core**, sign in to Huawei Health, pair
    the watch, allow Huawei Health to run in the background (Huawei's requirement for these phones).
-2. Android refuses to install the Huawei build over the Play one (different signature); removing the
-   Play app removes its counts from the phone.
+2. Update in place: Play install -> Play, AppGallery install -> AppGallery. Android refuses to install
+   one over the other (different signature), and removing the app removes its counts from the phone.
 3. Watch: the current HAP from this folder, opened once.
 4. Phone: Settings > Watch > **Connect the watch**, allow the question from Huawei Health. The card
    shows the watch's name and "Connected".
@@ -95,8 +96,10 @@ accepted, 16 = watch not connected, 206 = message not delivered (watch app close
 
 Watch fingerprint for the phone (`watchFingerprint`) = `<bundleName>_` + base64 of the signing key's
 EC point; the command is in `android/huawei.properties.example`. A Play-installed phone app is
-signed by Google's app signing key: add that SHA-256 to AGC and to `supportLists` / `PHONE_FINGERPRINT`
-before shipping to Play users.
+signed by Google's app signing key, SHA-256 `14:5E:59:D4:…:5A:31:45` (Play Console > App signing). It has
+to be in AGC (Project settings > SHA-256 certificate fingerprint) next to the release key, and
+`common/link.js` tries both. `supportLists` holds only the release key: Huawei documents it for watch
+versions older than 10.1.3.28, newer ones use `setPeerFingerPrint`.
 
 ## Known limits
 

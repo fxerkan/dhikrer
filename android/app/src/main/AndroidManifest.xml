@@ -36,7 +36,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Zikirci">
 
-        <!-- AppGallery Connect app id for Wear Engine (huawei/watch/README.md); empty in Play builds -->
+        <!-- AppGallery Connect app id for Wear Engine (huawei/watch/README.md); empty without huawei.properties -->
         <meta-data
             android:name="com.huawei.hms.client.appid"
             android:value="appid=${hmsAppId}" />

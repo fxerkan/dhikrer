@@ -9,6 +9,17 @@ paste into the Google Play "What's new" field and the App Store "What's New" sec
 
 ---
 
+## [2.0.3] — unreleased · versionCode 19
+
+- **New: Watch section in Settings** (Android): the paired watch, connected or not, last sync, and
+  what to do when something is missing.
+- **Huawei Watch GT syncs with the Google Play app too.** Until now only the AppGallery build had the
+  link, and the watch accepted only that build's signature ("Phone not reachable").
+- **Huawei sync fixes:** messages stay under Wear Engine's 1 KB limit, the phone looks for the watch
+  again whenever it is opened, and the watch says when the phone app only needs to be opened.
+
+**Store release note:** New Watch section in Settings: see your paired watch, whether it is connected and when it last synced. Dhikrer from Google Play can now sync with Huawei Watch GT watches too, and syncing is more reliable.
+
 ## [2.0.2] — 2026-12-28 · versionCode 18
 
 - **Wear OS: black background in all 10 themes** (Google Play Wear quality WO-V13). Each theme
